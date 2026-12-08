@@ -15,6 +15,7 @@ This documentation describes the application **as it is implemented**, not as it
 | 03 | [Game logic and the Nim algorithm](03_game_logic_and_algorithm.md) | Board model, selection, turns, end of game, default and random boards, Bouton's theory and its implementation |
 | 04 | [Rendering, assets and configuration](04_rendering_assets_and_configuration.md) | Renderer settings, lights, materials, shader, particles, meshes, video, performance, requirements to open/run |
 | 05 | [Issues, discrepancies and recommendations](05_issues_and_recommendations.md) | Discrepancies with the specs, defects, risks, open questions, advisory recommendations |
+| 06 | [Art budget for the low-poly redesign](06_art_budget.md) | Limits for lights, shadows, materials, triangles and textures on the reference phone (added 2026-12-08, English only) |
 
 ## Evidence labels
 

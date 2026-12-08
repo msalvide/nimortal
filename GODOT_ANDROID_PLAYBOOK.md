@@ -138,3 +138,13 @@ Set up for Nimortal on 2026-12-08 (Task 2). Repeat for every new app on day 1, b
 - Close Godot or save all scenes before committing, so the commit has the saved state.
 - LFS quota: every committed change to a big binary stores a new full copy. Avoid committing `.blend` files for every small edit; commit them at milestones. Check usage under Settings → Billing.
 - Tag store releases: `git tag v1.0.0 && git push --tags` (version = `config/version` and Android version code).
+
+## 10. Lessons from Nimortal (2026-12-08)
+
+- **Galaxy A11 (SM-A115M) runs 32-bit Android** (`ro.product.cpu.abilist = armeabi-v7a`) although its CPU is 64-bit: an arm64-only APK fails with `INSTALL_FAILED_NO_MATCHING_ABIS`. Check with `adb shell getprop ro.product.cpu.abilist`; store builds need both ABIs.
+- **Low-end GPUs are limited per pixel, not per triangle.** On the A11 (Adreno 506): every extra light and every real-time shadow adds cost for every pixel; large surfaces cost more than detailed small objects; `GPUParticles3D` fire was unusable. Bake lighting, one light at most, no real-time shadows, simple materials on big surfaces. Compatibility renderer ≈ 2× faster than Mobile there.
+- **Editor start-up ≠ exported start-up**: the export converts text scenes to binary (Nimortal: 29 s in the PC editor, 9 s on the A11).
+- Godot export filter "selected scenes" does not follow script `preload`s: list those resources explicitly.
+- Frame rate without code: `adb shell am start -n <pkg>/com.godot.game.GodotApp --esa command_line_params --print-fps`, then `adb logcat -s godot`.
+- One project, several test builds: custom feature tags in the export preset override project settings (`application/run/main_scene.<tag>`, `rendering/renderer/rendering_method.<tag>`).
+- A locked phone pauses the app right after launch: turn on Developer options → Stay awake while testing over USB.

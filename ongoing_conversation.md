@@ -162,3 +162,9 @@ Define Task 4 with the user.
 
 **Resume point**
 Define Task 5.
+
+**Update (2026-12-08, Task 5 closed, Task 6 defined)**
+- Perf probe on the A11: cost is per pixel (lights, shadows, large surfaces, particles), not per triangle. Table in `TASKS.md` Task 5.
+- Decision (user): low-poly redesign of the visuals (user models in Blender) following `docs/en/06_art_budget.md`; next task = shader fire in the game + B24.
+- Added: `docs/en/06_art_budget.md` (English only), playbook §10 (lessons of Tasks 4–5).
+- Task 6 drafted; decisions pending (vessel files, preview camera/light, billboard type, scale).

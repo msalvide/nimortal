@@ -368,7 +368,7 @@ On the Galaxy A11 (32-bit Android, Adreno 506):
 
 ---
 
-# Task 5: Frame rate on phones — measure what costs what (B9) — In progress
+# Task 5: Frame rate on phones — measure what costs what (B9) — Completed [x] (2026-12-08, v0.1.1)
 
 ## Origin
 
@@ -386,7 +386,8 @@ On the Galaxy A11 (32-bit Android, Adreno 506):
 
 - [x] `app/tests/perf_probe/`: runs the real `main.tscn` and measures 14 configurations automatically (5 s each, after 2 s settling); feature tag `perfprobe`; preset "Android perf probe - Compatibility" (package `.debug`).
 - [x] Run on the A11 (results below).
-- [ ] Decide the direction (redesign vs reduce the current assets) and the next steps.
+- [x] Decide the direction: 2026-12-08 (user) = low-poly redesign of the visuals (option a), following `docs/en/06_art_budget.md`; the user models in Blender, each new asset is checked with the perf probe.
+- [x] Budget sheet `docs/en/06_art_budget.md`; playbook §10 with the lessons of Tasks 4–5.
 
 ## Result (measurement, Galaxy A11, Compatibility, 2026-12-08)
 
@@ -413,3 +414,38 @@ Reading:
 - **Particle fire** ≈ 95 ms on its own. 34 vessels without fire and without shadows run at the 60 fps cap.
 - MSAA makes no difference here.
 - Correction to the chat explanation of 2026-12-08: triangle counts matter far less than lighting per pixel on this phone; they still matter for start-up time and APK size.
+
+---
+
+# Task 6: Shader fire in the game + B24 (billboard) — Defining
+
+## Origin
+
+- Task 4 (2026-12-08): particle fire rejected (looks bad on the phone, < 10 fps; ≈ 95 ms per frame on the A11). Shader fire chosen.
+- B24 (found by the user on the phone): the shader flame turns with each vessel's random Y rotation.
+- User decision 2026-12-08: this task next, while the user works on the low-poly art.
+
+## Analysis (2026-12-08, code read)
+
+- `main.gd` uses the particle node directly in 13 places: reads `fatuo.emitting` as the "lit" state (selection guard, end-of-game check after each move) and writes `emitting`/`lifetime` to light (4.5), extinguish with a fade (1.0) or extinguish at once on reset (0.1).
+- `vase_alternative.tscn` (shader fire): `fatuo` is a `MeshInstance3D` quad with a local `ShaderMaterial` (dissolve per vessel); `vase_alternative.gd` animates `dissolve_amount` (1.5 s) and `fire_time`, and toggles the fire on click (test behaviour; the game needs `EventBus.SymbolSelected` instead, as in `vase.gd`).
+- `vase_alternative.tscn` contains its own `Camera3D` and `DirectionalLight3D` (for running it alone): 34 instances would add 34 lights.
+- Root scale: `vase.tscn` 0.8, `vase_alternative.tscn` 1.0 (same mesh, 4,352 triangles).
+- B24 cause: `quadMeshShader.gdshader` does `VERTEX = mat3(INV_VIEW_MATRIX) * VERTEX` in model space; the model matrix (vessel rotation and scale) is applied afterwards.
+
+## Proposed design
+
+- The vessel script owns its fire: `set_lit(lit: bool, animate: bool)` and `is_lit() -> bool`. `main.gd` calls these instead of touching `fatuo` (13 places), so the game no longer depends on how the fire is drawn.
+- Shader: billboard built from the model position (and scale) only, so the vessel's rotation no longer reaches the flame.
+
+## Decisions
+
+- Pending (chat 2026-12-08).
+
+## Steps
+
+(after decisions)
+
+## Result
+
+(pending)
