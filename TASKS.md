@@ -473,3 +473,30 @@ Reading:
 - Bug found and fixed during the test: shared fire material (all fires went out together).
 - Solver's red unified, B17 fixed.
 - Later: fade look (faster, random mask); B5 decision for Task C (UI disabled until the final scene); black side bars (UI task); A11 still 3–4 fps until the art redesign.
+
+---
+
+# Task 7: Compatibility as the project's default renderer — Paused, not started (2026-12-08)
+
+## Origin
+
+- User decision 2026-12-08 (Task 4): renderer = Compatibility (`gl_compatibility`); on the A11 it is ≈ 2× faster than Mobile and starts in 9 s instead of 17 s.
+- Until now only the test builds switched to it (feature tag `compat`); the project default and the editor still use Mobile.
+- User decision 2026-12-08: this task before Task C.
+
+## Changes (planned)
+
+- `project.godot`: `renderer/rendering_method="gl_compatibility"` and `renderer/rendering_method.mobile="gl_compatibility"` (the `.mobile` override defaults to `"mobile"` on phones); `config/features` "Mobile" → "GL Compatibility" (as the editor's own switch does); remove the `.compat` override (now redundant).
+- Remove `anti_aliasing/quality/screen_space_aa=1` (FXAA): unavailable in Compatibility, it only logs "Screen space AA is currently unavailable on the Compatibility renderer". MSAA 2× stays (no measurable cost on the A11).
+- `export_presets.cfg`: remove "Android debug - Mobile"; "Android debug - Compatibility" → "Android debug", no custom feature; perf probe keeps only `perfprobe`.
+
+## Steps
+
+- [ ] User: close the Godot editor (it can overwrite `project.godot`).
+- [ ] Apply the changes; export; check the log on the A11 says "Compatibility" with no AA error.
+- [ ] User: open the editor (it restarts in Compatibility) and check the game on the PC.
+- [ ] Commit and push.
+
+## Result
+
+(pending)

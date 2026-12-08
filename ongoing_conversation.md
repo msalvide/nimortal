@@ -180,3 +180,17 @@ Define Task 5.
 
 **Resume point**
 Confirm the next task with the user.
+
+**Update (2026-12-08, pause)**
+- Task 7 (Compatibility as default renderer) defined in `TASKS.md`, **not applied**: the Godot editor was open (it can overwrite `project.godot`). No project file changed for Task 7.
+- The user starts the low-poly redesign in Blender (`docs/en/06_art_budget.md`).
+- User question: the temple's inscriptions were made with the Multires modifier (relief look) and exported to `.glb`; is that what makes it heavy? How to see a mesh's topology in Godot? Answered in chat: yes, the exported Multires level is the probable cause of the temple's ≈ 1.3 M triangles; bake the relief into the low-poly's texture (colour with the shading baked in, or a normal map only on the inscription panels); Godot wireframe: 3D viewport menu "Perspective" → Display Wireframe; triangle counts: Blender Statistics overlay, or Godot Debugger → Monitors → "Total Primitives" while the game runs.
+
+**Open items**
+1. Task 7: close the editor, apply, export, check on the A11, user checks the PC editor.
+2. Task C (B5 with the user's decision: UI disabled from a win until the final scene; B7; B22).
+3. Later: fire fade look (faster + random mask); UI task (black bars, reset centring, `settingButton`, B15); docs update (D3–D9, incl. the XState line in `CLAUDE.md`); `appStatus.md` entry for the changes of 2026-12-08.
+4. User: art redesign in Blender; each new asset checked with the perf probe (≥ 45 fps on the A11).
+
+**Resume point**
+When the user returns with art updates: read this file and `TASKS.md`; first apply Task 7 (editor must be closed), then integrate/measure the new assets, then Task C.
