@@ -1,0 +1,139 @@
+[gd_scene load_steps=14 format=3 uid="uid://d0yedivfq2ex0"]
+
+[ext_resource type="Script" uid="uid://bji1l6ma4v0q1" path="res://scripts/UI.gd" id="1_jyu73"]
+[ext_resource type="Texture2D" uid="uid://c11xf227nb1xr" path="res://images/randomNormal.png" id="2_e1i1e"]
+[ext_resource type="Texture2D" uid="uid://bopc2n51yvkrf" path="res://images/lightFrame.png" id="3_cw163"]
+[ext_resource type="Texture2D" uid="uid://cgkgut4a02q0g" path="res://images/randomPressed.png" id="3_oqr7x"]
+[ext_resource type="Texture2D" uid="uid://bly67vh6neqq6" path="res://images/resetNormal.png" id="4_e6fax"]
+[ext_resource type="Texture2D" uid="uid://bf7sbgiib6oji" path="res://images/deletePressed.png" id="4_iu3sq"]
+[ext_resource type="Texture2D" uid="uid://cxg7ibgqgo6f1" path="res://images/deleteNormal.png" id="5_tcagj"]
+[ext_resource type="Texture2D" uid="uid://caq1lwyafj7cm" path="res://images/resetPressed.png" id="5_utbvb"]
+[ext_resource type="Texture2D" uid="uid://djyt0bs3kvqj0" path="res://images/exitNormal.png" id="9_5sqrc"]
+[ext_resource type="Texture2D" uid="uid://oefrjaah817p" path="res://images/exitPressed.png" id="10_ilk7v"]
+[ext_resource type="Texture2D" uid="uid://bfaykolsxvwjd" path="res://images/exitDisabled.png" id="11_flkkw"]
+[ext_resource type="Texture2D" uid="uid://mi8r33snbw5e" path="res://images/settingNormal.png" id="11_g5y43"]
+[ext_resource type="Texture2D" uid="uid://bfunqe3dgil60" path="res://images/settingPressed.png" id="12_igpx4"]
+
+[node name="UI" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_jyu73")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 600.0
+offset_right = 800.0
+offset_bottom = 700.0
+alignment = 1
+
+[node name="randomButton" type="TextureButton" parent="HBoxContainer"]
+custom_minimum_size = Vector2(91, 91)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+toggle_mode = true
+texture_normal = ExtResource("2_e1i1e")
+texture_pressed = ExtResource("3_oqr7x")
+texture_disabled = ExtResource("2_e1i1e")
+ignore_texture_size = true
+stretch_mode = 4
+
+[node name="light" type="TextureRect" parent="HBoxContainer/randomButton"]
+modulate = Color(1, 1, 1, 0)
+custom_minimum_size = Vector2(192, 192)
+layout_mode = 0
+texture = ExtResource("3_cw163")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="deleteButton" type="TextureButton" parent="HBoxContainer"]
+custom_minimum_size = Vector2(91, 91)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+disabled = true
+texture_normal = ExtResource("4_iu3sq")
+texture_pressed = ExtResource("4_iu3sq")
+texture_disabled = ExtResource("5_tcagj")
+ignore_texture_size = true
+stretch_mode = 4
+
+[node name="light" type="TextureRect" parent="HBoxContainer/deleteButton"]
+modulate = Color(1, 1, 1, 0)
+custom_minimum_size = Vector2(192, 192)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("3_cw163")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="resetButton" type="TextureButton" parent="HBoxContainer"]
+custom_minimum_size = Vector2(91, 91)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture_normal = ExtResource("4_e6fax")
+texture_pressed = ExtResource("5_utbvb")
+texture_disabled = ExtResource("4_e6fax")
+ignore_texture_size = true
+stretch_mode = 4
+
+[node name="light" type="TextureRect" parent="HBoxContainer/resetButton"]
+modulate = Color(1, 1, 1, 0)
+custom_minimum_size = Vector2(192, 192)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("3_cw163")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="resultLabel" type="Label" parent="."]
+visible = false
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 0
+offset_left = 500.0
+offset_top = 250.0
+offset_right = 700.0
+offset_bottom = 450.0
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_font_sizes/font_size = 60
+text = "YOU
+LOST"
+horizontal_alignment = 1
+
+[node name="quitButton" type="TextureButton" parent="."]
+custom_minimum_size = Vector2(91, 91)
+layout_mode = 0
+offset_left = 50.0
+offset_top = 50.0
+offset_right = 141.0
+offset_bottom = 141.0
+texture_normal = ExtResource("9_5sqrc")
+texture_pressed = ExtResource("10_ilk7v")
+texture_disabled = ExtResource("11_flkkw")
+ignore_texture_size = true
+stretch_mode = 4
+
+[node name="settingButton" type="TextureButton" parent="."]
+custom_minimum_size = Vector2(192, 192)
+layout_mode = 0
+offset_left = 2260.0
+offset_top = 50.0
+offset_right = 2452.0
+offset_bottom = 242.0
+toggle_mode = true
+texture_normal = ExtResource("11_g5y43")
+texture_pressed = ExtResource("12_igpx4")
+texture_disabled = ExtResource("11_g5y43")
+ignore_texture_size = true
+stretch_mode = 4
+
+[connection signal="pressed" from="HBoxContainer/randomButton" to="." method="_on_random_button_pressed"]
+[connection signal="pressed" from="HBoxContainer/deleteButton" to="." method="_on_delete_button_pressed"]
+[connection signal="pressed" from="HBoxContainer/resetButton" to="." method="_on_reset_button_pressed"]
+[connection signal="pressed" from="quitButton" to="." method="_on_quit_button_pressed"]

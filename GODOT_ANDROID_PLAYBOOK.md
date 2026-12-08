@@ -1,0 +1,111 @@
+# Godot → Google Play playbook
+
+Lessons from **Join the Points!** (Godot 4.7.2, Android, free + one-time purchase + AdMob), from first build (2026-11-11) to production (2026-12-01). Written 2026-12-03 to reuse in other projects. Copy this file into the new project and point to it from that project's `CLAUDE.md`.
+
+Details and exact history: Join the Points! `TASKS.md` (Tasks 30–43), `ongoing_conversation_*.md`, `store/play_console_answers.md`, `JoinThePoints_production_performance.md`.
+
+---
+
+## 0. Order of work and timeline
+
+What actually took time was waiting for Google, not code. Start the waiting items early.
+
+| Step | Real duration (Join the Points!) | Start it when |
+|---|---|---|
+| Play Console developer account (personal) | done before | before anything |
+| Release build (Gradle template, upload key, AAB) | 1 day | the game is playable |
+| Internal test track | minutes; no review | first AAB |
+| Privacy policy + listing + App content declarations | 1 day | first AAB |
+| Closed test, first review | ≈ 1 day (Google estimated 7) | listing + declarations done |
+| AdMob account review | 7 days (2026-11-13 → 11-20) | create the AdMob account on day 1 |
+| **12 testers × 14 consecutive days** | 2026-11-17 → 11-30 | closed test approved; recruit before approval |
+| Production access request | 1 day (estimated ≤ 7) | day 14 reached |
+| Production review | ≈ 1 day | access granted |
+| AdMob app review (after store link) | ≈ 1 day (estimated 2–3) | app live on Play |
+
+Total from first AAB to production: ≈ 3 weeks.
+
+## 1. Testing requirement (personal accounts created after 2023-11-13)
+
+- Closed test with **≥ 12 testers opted in continuously for 14 days**, then "Apply for production" on the app Dashboard (questionnaire, answers ≤ 300 characters each).
+- **Probably per app, not per account.** Google's help page words it per app ("test their apps before those apps are eligible") and does not mention a first-app exception. Check on day 1: create the new app as a draft and look at its Dashboard.
+- Testers through a **Google Group** (joining the group = joining the test). Several groups can be added to the same track.
+- Tester-swap communities work (Join the Points! used one: test the other members' apps, keep ours installed). Recruit 15–20: we had exactly 12, no margin.
+- Dashboard shows "N testers participated for X days without interruption"; "Device acquisitions" on the developer home is installs, not the count.
+- During the 14 days: **never uninstall the Play version** on your own phone; tell testers to update through Play, not uninstall/reinstall.
+- Testers give real feedback: lag on a low-end phone, a crash on Exit, repeated boards, "hard to see dots under the finger". Ask them short numbered questions (when is it slow? a/b/c…).
+- Keep the closed track after production: it becomes the pre-check track for each new version.
+
+## 2. Android build (Godot 4.7.x)
+
+- **Gradle build template** (Project → Install Android Build Template) is needed by both the AdMob and the Billing plugins and for an AAB. Export preset: `gradle_build/use_gradle_build=true`, format AAB, armeabi-v7a + arm64-v8a, min SDK 24, target SDK 36.
+- **Upload key**: generated with `keytool` (JDK 17), stored outside the project and backed up; passwords only in Godot's export credentials (`.godot/export_credentials.cfg`), never in `export_presets.cfg`. Play App Signing on.
+- **Package name** is permanent after the first upload: decide it first.
+- **Version code** must rise at every upload (also when replacing a bundle in a draft release). Keep code and name the same in every preset.
+- **Debug preset with its own package** (e.g. `<package>.debug`, name "(debug)", APK format) so test builds install next to the Play version. Different signature otherwise forces an uninstall.
+- Commands: `godot --headless --path app --export-release "Android" ../build/x.aab`; debug APK: `--export-debug "Android APK (debug)" ../build/x_debug.apk`, then `adb install -r --no-incremental …`. The headless export leaves the Gradle daemon running: the shell command stays open after `[ DONE ] export`.
+- `adb` may not be on PATH: `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`.
+- Check every release AAB before upload: version code/name in the manifest, permissions (`AD_ID`, `BILLING`), signed with the upload key (SHA-256), size; arm64 native libraries 16 KB aligned (template default is fine).
+- Warnings "no deobfuscation file / no native debug symbols": harmless for Godot.
+
+### Manifest traps
+
+- **Portrait lock** makes Play imply `android.hardware.screen.portrait` required, which blocked submission. Fix in `android/build/src/main/AndroidManifest.xml`:
+  `<uses-feature android:name="android.hardware.screen.portrait" android:required="false" />`
+- `android:appCategory="game"` (template default): exempts the game from Android 16's override of orientation/resizability on large screens.
+- **`AD_ID` permission**: every active release on every track must have it once the Advertising ID declaration says "Yes". An old internal-test build without AdMob blocked new releases: pause that track or put a current build on it.
+
+## 3. Performance and stability
+
+- **Startup: Godot loads Android's whole system CA store (≈ 1.6 s on a Galaxy A11)** for its own TLS, even if the game never uses `HTTPRequest` (ads and billing are Java). Fix: `project.godot` `[network] tls/certificate_bundle_override="res://certs/ca_min.crt"` (one root certificate) and add `certs/*.crt` to the export include filter. Saved ≈ 0.4–0.6 s in release, ≈ 1.4 s in debug.
+- Measuring a cold start: `adb shell am force-stop <pkg>`, `am start -W`, `adb logcat -v epoch`; markers `Start proc` → `godot: OpenGL API` → `OnGodotSetupCompleted` → `OnGodotMainLoopStarted`. `am start -W` TotalTime is only the first Android frame, not the game.
+- **Crash on Exit**: `get_tree().quit()` on Android kills the process while the render thread still draws → `SIGABRT` "pthread_mutex_lock called on a destroyed mutex" (10/10 with the AdMob SDK running). Fix: on Android, save and send the app to the background (`Activity.moveTaskToBack(true)` through the `AndroidRuntime` singleton) instead of quitting.
+- Use the `gl_compatibility` renderer for low-end phones.
+- Crashes: Play Console → Android vitals → Crashes; limits ≈ 1.09 % crashes, 0.47 % ANRs.
+
+## 4. AdMob (ads)
+
+- Plugin used: Poing Studios `godot-admob-plugin` v5.1.0 (MIT) in `addons/admob`; Android only.
+- **Create the AdMob account early**: account review took 7 days; live units get almost no fill until then (handle no-fill: no ad, game continues).
+- Order at start: **UMP consent update → consent form if required → `MobileAds.initialize` → load ads only in the init callback** (loading earlier crashed the app).
+- Debug builds always use Google's test units; release builds use the live units. For EEA consent tests, add the phone's hashed device ID to a debug-only list.
+- Privacy & messaging: GDPR message (EN + ES, "Do not consent" button, GDPR countries) published; "Privacy options" menu entry shown only when UMP says it is required (the privacy policy promises it).
+- **app-ads.txt** at the root of the developer website (Play listing "website" field), e.g. GitHub Pages: `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`.
+- After the app is live on Play: AdMob → App settings → **link the store** (pick the Android entry, not "Windows PC"), check app-ads.txt "verified", then wait for the **AdMob app review** (email "App approved").
+- Play Console **Advertising ID declaration**: "Yes" (advertising, analytics, fraud prevention). "Disable version errors" only while builds without AdMob exist; uncheck it afterwards.
+- Ad placement that passed review: rewarded ad before a paid-for help (SOLUTION), interstitial every 4 new boards, never during play, no banner, no ads in the full version.
+
+## 5. Google Play Billing (one-time purchase)
+
+- Official `godot-google-play-billing` v3.3.0 (Billing Library 9.1.0) in `addons/GodotGooglePlayBilling`.
+- Flow: connect → read purchases at start (owned/not owned replaces the local flag; no answer keeps it, so offline play works) → product details (price) → purchase → **acknowledge every unacknowledged purchase** (otherwise Google refunds after 3 days) → pending payments unlock when completed → `ITEM_ALREADY_OWNED` → read purchases again. Restore button reads purchases.
+- Payments profile first; product = in-app product (non-consumable). Bulk price dialog only takes the profile's currency: enter the equivalent, then set the US row.
+- **License testers** (developer home → Settings → License testing): test card, refunds with "Remove access" to test the way back.
+- Debug builds: a test unlock without the store.
+
+## 6. Play Console: listing, declarations, reviewer access
+
+- Privacy policy (EN + ES) hosted on GitHub Pages; covers AdMob data (advertising ID, approximate location, diagnostics), Billing, local saves only.
+- Store listing texts kept in the repo (`store/store_listing.md`) and checked by a script against the limits (name 30, short 80, full 4,000). Graphics (512 icon, 1024 × 500 feature graphic, 1080 × 1920 screenshots) generated by Godot tool scripts from the real game (run with a window, not `--headless`).
+- App content declarations (all 11): App access **Yes** when anything is paid (reviewers cannot pay); Ads yes; IARC rating with in-app purchases; Target audience 13+ (outside Families); Data safety from AdMob's list (approximate location, app interactions, crash logs, diagnostics, device IDs; collected and shared) + Purchase history if billing.
+- **Reviewer access to paid content**: Play **promo codes** for the product (single-use, max 1 year validity) written in App access with the steps. Check before every submission that the code is unused and not expired.
+- Managed publishing off: approved changes go live by themselves.
+- Release notes are cleared when a bundle is replaced in a draft release: re-enter them.
+- **Pages missing from the (translated) menu**: edit the URL ending instead: `/app/<app-id>/promotions`, `/app/<app-id>/advanced-distribution` (form factors). The browser's translation renames pages ("Shape factors", "Login details", app name translated in search results).
+- **Form factors**: Play adds Google Play Games on PC and Android XR by default. Opt out if untested: PC has **Disable** on the form factors page; XR has none: exclude its device models in Monitor and improve → **Device catalog** (filter Form factor: Android XR); new XR models need rechecking.
+- "For your next version" warnings (Android 15 edge-to-edge APIs, large-screen restrictions) come from the Godot engine library and the portrait lock: recommendations, not blockers.
+
+## 7. After launch
+
+- Weekly: Android vitals, Ratings and reviews (reply to all), Console inbox, AdMob reports, financial reports (bank account in the payments profile, or payouts are held).
+- Visibility: first ratings from testers and friends; listing keywords (EN + ES) and first screenshots; store listing experiments once ≈ 100 visitors/week; in-app review prompt (Google In-App Review API, needs an Android plugin; no reward, no "do you like it?" gate).
+- Judge after 2–4 weeks: visitors (found?), visitor → install conversion (convinced?), retention and revenue (liked?).
+
+## 8. How we work (Claude sessions)
+
+- `TASKS.md`: one task at a time; each task has origin, decisions (with date and "user"), steps as checkboxes, result; closed as "Completed [x] (date, version)".
+- Daily log files (`ongoing_conversation_*.md`): one `### date` section per day, an "Open items" list and a resume point when pausing.
+- Decisions are the user's; Claude proposes options with a recommendation and records the decision.
+- Test scripts in `app/tests/` (headless), all run before every release; phone test of the debug build before every AAB.
+- Every user-visible text in EN and ES (`locale/es.po`) with a translation test.
+- Claude replies in English (the user practises it).

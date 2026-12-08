@@ -1,0 +1,60 @@
+[gd_scene load_steps=9 format=4 uid="uid://qqdru38xf0rq"]
+
+[ext_resource type="Shader" uid="uid://cn1nsusq6e2d5" path="res://shaders/texture_UV_transform.gdshader" id="1_kuqtn"]
+[ext_resource type="Texture2D" uid="uid://85cvkd5hrqkp" path="res://textures/mountainMaterial_diff.png" id="2_3lc0u"]
+[ext_resource type="Texture2D" uid="uid://dwkncw8lycu4" path="res://textures/mountainMaterial_normal.png" id="3_7525o"]
+[ext_resource type="Texture2D" uid="uid://bghrrv1w8fvwk" path="res://textures/mountainMaterial_roughness.png" id="4_poy5y"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yhvu1"]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_5uu3h"]
+_surfaces = [{
+"aabb": AABB(-15.9997, -0.363247, -21.0746, 26.74, 0.726495, 42.5631),
+"format": 34896613377,
+"index_count": 36,
+"index_data": PackedByteArray("AAADAAEAAAACAAMAAgAHAAMAAgAGAAcABgAFAAcABgAEAAUABAABAAUABAAAAAEAAgAEAAYAAgAAAAQABwABAAMABwAFAAEA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("AAAAAIH9AAAAAP//gf0AAAAAAAAAAAAAAAD//wAAAAD//wAA//8AAP///////wAA//8AAH0CAAD/////fQIAAA==")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_h6v8l"]
+resource_name = "floor_Cube"
+_surfaces = [{
+"aabb": AABB(-15.9997, -0.363247, -21.0746, 26.74, 0.726495, 42.5631),
+"attribute_data": PackedByteArray("/x//P/9fAAD/X////9//P/+fAAD/n////x//f/9f/7//X/+//9//f/+f/7//n/+//1//P5ME1P//X/8//5//PyoA1P//n/8//1//f/9f/3+TBCoA/5//f/+f/38qACoA"),
+"format": 34896613399,
+"index_count": 36,
+"index_data": PackedByteArray("AgALAAUAAgAIAAsABwAWAAoABwATABYAFAAQABcAFAANABAADgAEABEADgABAAQABgAMABIABgAAAAwAFQADAAkAFQAPAAMA"),
+"material": SubResource("StandardMaterial3D_yhvu1"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AAAAAIH9/78AAAAAgf3/vwAAAACB/VTVAAD//4H9jP8AAP//gf3/vwAA//+B/VTVAAAAAAAA/78AAAAAAACM/wAAAAAAAFTVAAD//wAAjP8AAP//AACM/wAA//8AAFTV//8AAP///7///wAA//9U1f//AAD///+/////////jP////////9U1f////////+///8AAH0C/7///wAAfQKM////AAB9AlTV/////30CjP//////fQKM//////99AlTV+QDygQT/BP9U1VTVPsB+AAT/BP9U1VTV+QDygcA/wD9U1VTVPsB+AMA/wD9U1VTV+QDygaqqVFUE/wT/PsB+AKqqVFUE/wT/+QDygcA/wD+qqlRVPsB+AMA/wD+qqlRV")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_5uu3h")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3lc0u"]
+render_priority = 0
+shader = ExtResource("1_kuqtn")
+shader_parameter/albedo_tex = ExtResource("2_3lc0u")
+shader_parameter/normal_tex = ExtResource("3_7525o")
+shader_parameter/roughness_tex = ExtResource("4_poy5y")
+shader_parameter/intensidad_normal = 0.800000038
+shader_parameter/intensidad_roughness = 0.0
+shader_parameter/intensidad_ao = 1.0
+shader_parameter/es_mapa_specular = false
+shader_parameter/rotacion_grados = 0.0
+shader_parameter/desplazamiento = Vector2(0, 0)
+shader_parameter/escala = Vector2(10, 10)
+
+[node name="Node3D" type="Node3D"]
+
+[node name="floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+mesh = SubResource("ArrayMesh_h6v8l")
+skeleton = NodePath("")
+surface_material_override/0 = SubResource("ShaderMaterial_3lc0u")

@@ -1,0 +1,14 @@
+# Blender automatic backups
+*.blend1
+*.blend2
+
+# Android build outputs and signing keys (never commit keys)
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store
