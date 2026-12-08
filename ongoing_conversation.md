@@ -87,3 +87,9 @@ Define Task 2 with the user and add it to `TASKS.md`.
 - Decisions (user): one private repo per app under the personal account; LFS for binaries; repo root `Nim/`; noreply commit address.
 - Done: root `.gitattributes`/`.gitignore`; `git init`; first commit (203 files, 82 in LFS ≈ 745 MB). Verified: no `.godot/` or `*.blend1` files tracked; no non-LFS file above 50 MB.
 - Next: user creates empty private repo `nimortal` on GitHub; then push (browser sign-in by the user), clone-check.
+
+**Update (2026-12-08, push)**
+- First push failed (no stored login; background run cannot open the sign-in window). User ran `git credential-manager github login`; account `msalvide` stored.
+- Pushed to private `https://github.com/msalvide/nimortal` (72 LFS objects, 724 MB).
+- Verified by fresh clone: 203 files; identical except line endings (CRLF→LF) in `appStatus.md` and `05_issues_and_recommendations_response.md`.
+- Open: last Task 2 step (where to document the Git workflow), then close Task 2.

@@ -238,12 +238,12 @@ Use consistent technical terminology throughout both versions.
 ## Steps
 
 - [x] User: private email set on GitHub (noreply address given).
-- [ ] User: confirm two-factor authentication is on.
+- [x] User: two-factor authentication on (confirmed 2026-12-08).
 - [x] Decide the pending items above.
 - [x] Create `.gitignore` / `.gitattributes` at the root (LFS rules).
 - [x] `git init -b main`, `git lfs install --local`, first commit (203 files; 82 in LFS ≈ 745 MB; the rest ≈ 49 MB; largest non-LFS file `buttonBox.tscn` 40 MB, unused, see B19).
-- [ ] Create the GitHub repository and push.
-- [ ] Verify: clone into a temporary folder, compare files, open nothing in Godot from the original.
+- [x] Create the GitHub repository (user, private `msalvide/nimortal`) and push (2026-12-08; 72 LFS objects, 724 MB).
+- [x] Verify: fresh clone, all 203 files compared: identical except CRLF→LF in `appStatus.md` and `05_issues_and_recommendations_response.md` (expected normalisation); no LFS pointer left unresolved.
 - [ ] Document the Git workflow (short section in `GODOT_ANDROID_PLAYBOOK.md` or a new file — to decide).
 
 ## Result
