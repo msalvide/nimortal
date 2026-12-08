@@ -170,7 +170,8 @@ func _play():
 		randomSymbols = rng.randi_range(1,symbolsInEachRow[row].size())
 		for i in randomSymbols:
 			var symbolPath = NodePath(str(symbolsInEachRow[row][i]))
-			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission = Color(0.5,0.0,0.0,1.0)
+			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission = Color(1.0,0.0,0.0,1.0)  # same red as the winning move (decision 2026-12-08)
+			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_intensity = 0.20  # B17
 			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = true
 			$symbols.get_node(symbolPath).set_lit(false)
 			symbolsToDelete.append(symbolPath)

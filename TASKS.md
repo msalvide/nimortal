@@ -417,7 +417,7 @@ Reading:
 
 ---
 
-# Task 6: Shader fire in the game + B24 (billboard) — In progress
+# Task 6: Shader fire in the game + B24 (billboard) — Completed [x] (2026-12-08, v0.1.1)
 
 ## Origin
 
@@ -458,13 +458,18 @@ Reading:
 - [x] User check 1–3 (2026-12-08): flames upright OK; selection OK but "the game's response is slow" (to clarify); **player move put out every fire**: the fire `ShaderMaterial` was shared by all vessels ("Local to Scene" was set on the `QuadMesh`, not on the material; my wrong assumption). Fixed: `resource_local_to_scene = true` on `ShaderMaterial_2g6g0`.
 - [x] User re-check on PC (2026-12-08): player move, solver move, win, lose, reset OK. Slow response only on the A11 (expected at 3–4 fps).
 - [x] Phone: new build on the A11, screenshot via `adb exec-out screencap` (`build/a11_task6.png`): flames upright on all lit vessels, no errors in the log.
-- [ ] User: fade time (1.5 s) OK?
+- [x] User: fade time (2026-12-08): not right yet — too "vertical" and a bit slow. Idea for a later task: faster fade plus a second, random mask in the shader, so random parts of the flame disappear while the bottom-to-top fade continues.
+- [x] Solver's red on a safe board: user decision 2026-12-08 = same red and intensity as the winning move. `main.gd`: `Color(1, 0, 0)` and `emission_intensity = 0.20` in the random branch (also fixes B17).
+- [x] Commit and push.
 - Found during the test (not part of this task, recorded for later):
-  - Solver's red highlight dimmer on a safe board (random move): `main.gd` uses `Color(0.5, 0, 0)` in that branch, and does not set `emission_intensity` (B17) — pre-existing; is it intentional? (question to the user)
+  - Solver's red highlight dimmer on a safe board: fixed in this task (see above).
   - Reset during the win sequence resets the board while the animations continue (B5). User decision 2026-12-08: the UI stays disabled until the final scene → Task C.
   - Black bars left and right on the phone: 16:9 game (1280×720, stretch aspect "keep") on a 19.5:9 screen → UI task.
-- [ ] Commit and push.
 
 ## Result
 
-(pending)
+- Shader fire in the game; particle vessel and fire test removed; B24 fixed (flames upright, checked on the A11 screenshot).
+- Vessel API `set_lit()` / `is_lit()`: `main.gd` no longer touches the fire node.
+- Bug found and fixed during the test: shared fire material (all fires went out together).
+- Solver's red unified, B17 fixed.
+- Later: fade look (faster, random mask); B5 decision for Task C (UI disabled until the final scene); black side bars (UI task); A11 still 3–4 fps until the art redesign.

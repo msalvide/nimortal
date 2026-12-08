@@ -168,3 +168,15 @@ Define Task 5.
 - Decision (user): low-poly redesign of the visuals (user models in Blender) following `docs/en/06_art_budget.md`; next task = shader fire in the game + B24.
 - Added: `docs/en/06_art_budget.md` (English only), playbook §10 (lessons of Tasks 4–5).
 - Task 6 drafted; decisions pending (vessel files, preview camera/light, billboard type, scale).
+
+**Update (2026-12-08, Task 6 closed)**
+- Shader fire in the game, B24 fixed; shared-material bug found by the user and fixed; checked on PC (user) and on the A11 (screenshot by `adb exec-out screencap`).
+- Decisions (user): solver's red always the same intensity (done, also B17); fade "too vertical and a bit slow" → later: faster fade + random mask in the shader; reset during the win sequence → UI disabled until the final scene (Task C).
+- Found: black bars left/right on the phone (16:9 game on 19.5:9 screen) → UI task.
+
+**Open items**
+1. Next (proposed): make Compatibility the project's default renderer (small), then Task C (B5 with the user's decision, B7, B22).
+2. Later: fire fade look; UI task (black bars, reset centring, `settingButton`, B15); docs update (D3–D9); art redesign (user, `docs/en/06_art_budget.md`).
+
+**Resume point**
+Confirm the next task with the user.
