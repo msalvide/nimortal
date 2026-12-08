@@ -456,7 +456,13 @@ Reading:
 - [x] Particle vessel and fire test deleted.
 - [x] Headless import + export without errors; runs on the A11 without errors, 3–4 fps (was 2–3; the scenery still dominates).
 - [x] User check 1–3 (2026-12-08): flames upright OK; selection OK but "the game's response is slow" (to clarify); **player move put out every fire**: the fire `ShaderMaterial` was shared by all vessels ("Local to Scene" was set on the `QuadMesh`, not on the material; my wrong assumption). Fixed: `resource_local_to_scene = true` on `ShaderMaterial_2g6g0`.
-- [ ] User: re-check 3–8 (player move, solver move, win, lose, reset, fade time, phone).
+- [x] User re-check on PC (2026-12-08): player move, solver move, win, lose, reset OK. Slow response only on the A11 (expected at 3–4 fps).
+- [x] Phone: new build on the A11, screenshot via `adb exec-out screencap` (`build/a11_task6.png`): flames upright on all lit vessels, no errors in the log.
+- [ ] User: fade time (1.5 s) OK?
+- Found during the test (not part of this task, recorded for later):
+  - Solver's red highlight dimmer on a safe board (random move): `main.gd` uses `Color(0.5, 0, 0)` in that branch, and does not set `emission_intensity` (B17) — pre-existing; is it intentional? (question to the user)
+  - Reset during the win sequence resets the board while the animations continue (B5). User decision 2026-12-08: the UI stays disabled until the final scene → Task C.
+  - Black bars left and right on the phone: 16:9 game (1280×720, stretch aspect "keep") on a 19.5:9 screen → UI task.
 - [ ] Commit and push.
 
 ## Result
