@@ -308,4 +308,5 @@ Use consistent technical terminology throughout both versions.
 - `SceneManager`: both scenes cached, `change_scene_to_packed()`, single `quit_app()`; return to the game 29 ms on PC.
 - B23 fixed (final-scene quit button images).
 - Measured on PC (GTX 1080): start-up to first frame 29 s, ≈ 21 s of it loading `main.tscn` (B9).
-- Open, recorded for later tasks: B22 (Task C), reset button centring (UI task), "invalid UID" warnings in `UI.tscn`/`UI_finalScene.tscn` (re-save in the editor), GDScript warnings (B18).
+- Also in the commit: the Godot editor had re-saved `UI.tscn`, `UI_finalScene.tscn` (UIDs now match the `.import` files → the "invalid UID" warnings should be gone) and `fatuo.tscn` (Curve limits in the Godot 4.5 format; same values).
+- Open, recorded for later tasks: B22 (Task C), reset button centring (UI task), GDScript warnings (B18).
