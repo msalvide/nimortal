@@ -212,7 +212,7 @@ Use consistent technical terminology throughout both versions.
 
 ---
 
-# Task 2: Put the project under version control (Git + GitHub) — In progress
+# Task 2: Put the project under version control (Git + GitHub) — Completed [x] (2026-12-08, v0.1.1)
 
 ## Origin
 
@@ -244,8 +244,12 @@ Use consistent technical terminology throughout both versions.
 - [x] `git init -b main`, `git lfs install --local`, first commit (203 files; 82 in LFS ≈ 745 MB; the rest ≈ 49 MB; largest non-LFS file `buttonBox.tscn` 40 MB, unused, see B19).
 - [x] Create the GitHub repository (user, private `msalvide/nimortal`) and push (2026-12-08; 72 LFS objects, 724 MB).
 - [x] Verify: fresh clone, all 203 files compared: identical except CRLF→LF in `appStatus.md` and `05_issues_and_recommendations_response.md` (expected normalisation); no LFS pointer left unresolved.
-- [ ] Document the Git workflow (short section in `GODOT_ANDROID_PLAYBOOK.md` or a new file — to decide).
+- [x] Document the Git workflow: decision 2026-12-08 (user) = A + C → `GODOT_ANDROID_PLAYBOOK.md` §9 (full workflow, reusable for every app) and a "Version control" rules section in `CLAUDE.md`.
 
 ## Result
 
-(pending)
+- Private repository `https://github.com/msalvide/nimortal`, branch `main`, root `Nim/`, Git LFS for binaries and the two largest scenes.
+- Root `.gitattributes` (LF + LFS) and `.gitignore` (Blender backups, Android builds, signing keys); `app/.gitattributes` removed (rule moved to root).
+- Pushed and verified by fresh clone (203 files; only expected line-ending normalisation).
+- Workflow documented: `GODOT_ANDROID_PLAYBOOK.md` §9, `CLAUDE.md` "Version control" section.
+- Follow-ups for later tasks: shrink `guardian.tscn`/`pilono.tscn` (B9) and move them out of LFS; remove unused `buttonBox.tscn` 40 MB (B19); watch the LFS quota.

@@ -35,3 +35,12 @@ with expertise in:
 
 
 
+
+## Version control (Git) — rules for Claude (2026-12-08)
+
+- Repository: private `msalvide/nimortal` on GitHub, root = this folder, branch `main`, Git LFS for binaries. Full workflow: `GODOT_ANDROID_PLAYBOOK.md` §9.
+- Commit after each working task step; push at the end of each session or when the user asks. Never force-push, rewrite history or delete branches without the user's explicit approval.
+- Commits use the repository's local noreply email; never put the user's personal email in commits, files or requests.
+- Never commit signing keys, keystores, passwords, tokens or `export_credentials.cfg`; never commit `.godot/` or `*.blend1`.
+- Any new binary type or file above 50 MB goes through LFS (update the root `.gitattributes` first).
+- The user signs in to GitHub themselves (`git credential-manager github login`); Claude never handles credentials.

@@ -109,3 +109,32 @@ Total from first AAB to production: ≈ 3 weeks.
 - Test scripts in `app/tests/` (headless), all run before every release; phone test of the debug build before every AAB.
 - Every user-visible text in EN and ES (`locale/es.po`) with a translation test.
 - Claude replies in English (the user practises it).
+
+## 9. Version control (Git + GitHub)
+
+Set up for Nimortal on 2026-12-08 (Task 2). Repeat for every new app on day 1, before any refactor.
+
+**Layout**
+- One **private** GitHub repository per app, under the personal account (e.g. `msalvide/nimortal`). An organization can be added later; repositories move into it with their history.
+- Repository root = the app's project folder (game in `app/`, Blender sources in `Blender/`, `docs/`, notes), not only the Godot folder.
+
+**Account (once)**
+- Two-factor authentication on; Settings → Emails → "Keep my email addresses private".
+- Commits use the noreply address, set per repository: `git config user.email "<id>+<user>@users.noreply.github.com"`.
+- Sign-in on a PC: `git credential-manager github login` (browser + 2FA), run once by the user in an interactive terminal. A push from a background/non-interactive shell cannot open the sign-in window and fails with "Invalid username or token".
+
+**New app checklist**
+1. Root `.gitignore`: `*.blend1`, `*.apk`, `*.aab`, `*.keystore`, `*.jks`, OS clutter. Godot's `app/.gitignore` keeps `.godot/` and `/android/` out. **Never commit signing keys or passwords.**
+2. Root `.gitattributes`: `* text=auto eol=lf`, plus Git LFS (`filter=lfs diff=lfs merge=lfs -text`) for `.blend`, `.glb`, images, `.exr`/`.hdr`, video, audio, fonts, `.pdf`/`.odt`, and any text file above 50 MB (GitHub warns above 50 MB and refuses above 100 MB per file). Keep a single `.gitattributes` at the root.
+3. `git init -b main`, `git lfs install --local`, set the noreply email, `git add -A`.
+4. Before the first commit, check: `git lfs ls-files` lists the big files; no non-LFS file above 50 MB; nothing from `.godot/` is staged.
+5. User creates an empty private repository on GitHub (no README, .gitignore or license). Then `git remote add origin https://github.com/<user>/<repo>.git` and `git push -u origin main`.
+6. Verify: clone into a temporary folder and compare every file (expect only CRLF → LF differences in text files).
+7. Commit `.import` files and `*.uid` files: Godot needs them; do not commit `.godot/`.
+
+**Everyday use**
+- Commit at the end of each task step that works (small commits, message says what and why; mention the task number). Push at least at the end of each session: GitHub is the off-site backup.
+- Before a risky change: commit first, so `git restore`/`git revert` can undo it.
+- Close Godot or save all scenes before committing, so the commit has the saved state.
+- LFS quota: every committed change to a big binary stores a new full copy. Avoid committing `.blend` files for every small edit; commit them at milestones. Check usage under Settings → Billing.
+- Tag store releases: `git tag v1.0.0 && git push --tags` (version = `config/version` and Android version code).

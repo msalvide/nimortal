@@ -93,3 +93,13 @@ Define Task 2 with the user and add it to `TASKS.md`.
 - Pushed to private `https://github.com/msalvide/nimortal` (72 LFS objects, 724 MB).
 - Verified by fresh clone: 203 files; identical except line endings (CRLF→LF) in `appStatus.md` and `05_issues_and_recommendations_response.md`.
 - Open: last Task 2 step (where to document the Git workflow), then close Task 2.
+
+**Update (2026-12-08, Task 2 closed)**
+- Decision (user): Git workflow documented as A + C → `GODOT_ANDROID_PLAYBOOK.md` §9 and a "Version control" section in `CLAUDE.md`.
+- Task 2 marked "Completed [x] (2026-12-08, v0.1.1)" in `TASKS.md`.
+
+**Open items**
+1. Choose Task 3. Proposed order (2026-12-08): B (scene management + quit: B3, B4, B6, B10), then D (first phone test: B9), C (reset cancels end sequence: B5, B7), E (update `appStatus.md`/`CLAUDE.md` with D3–D9 decisions, incl. removing the XState line).
+
+**Resume point**
+Next session: read this file and `TASKS.md`; define Task 3 with the user.
