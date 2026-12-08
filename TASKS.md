@@ -417,7 +417,7 @@ Reading:
 
 ---
 
-# Task 6: Shader fire in the game + B24 (billboard) — Defining
+# Task 6: Shader fire in the game + B24 (billboard) — In progress
 
 ## Origin
 
@@ -440,11 +440,23 @@ Reading:
 
 ## Decisions
 
-- Pending (chat 2026-12-08).
+- 2026-12-08 (user): delete the particle vessel (`vase.tscn`, `vase.gd`, `fatuo.tscn`); Git keeps it in the history.
+- 2026-12-08 (user): remove the preview `Camera3D` and `DirectionalLight3D` from `vase_alternative.tscn`.
+- 2026-12-08 (user): billboard around the vertical axis only (flame always upright).
+- 2026-12-08 (user): vessel scale 0.8 (as the particle vessel).
+- 2026-12-08 (user): keep the 1.5 s fade for now; adjust after seeing it.
+- 2026-12-08: the fire test (`app/tests/fire_compare/`, presets "fire test", override `run/main_scene.firetest`) removed with the particle vessel: it depended on it and its results are recorded in Task 4. Presets renumbered (0 game Mobile, 1 game Compatibility, 2 perf probe).
 
 ## Steps
 
-(after decisions)
+- [x] `quadMeshShader.gdshader`: Y-axis billboard from the model position and scale (`MODELVIEW_MATRIX`, as Godot's "Y-Billboard") instead of `VERTEX = mat3(INV_VIEW_MATRIX) * VERTEX` (B24).
+- [x] `vase_alternative.gd`: vessel API `set_lit(lit, animate)` / `is_lit()`; click emits `EventBus.SymbolSelected`; the fire quad is hidden once fully out (saves pixels); starts unlit.
+- [x] `vase_alternative.tscn`: preview camera and light removed; root scale 0.8.
+- [x] `main.gd`: uses `vase_alternative.tscn` and the vessel API (13 particle lines → 9 calls); reset puts fires out at once, moves fade them.
+- [x] Particle vessel and fire test deleted.
+- [x] Headless import + export without errors; runs on the A11 without errors, 3–4 fps (was 2–3; the scenery still dominates).
+- [ ] User: check in the editor (PC) and on the phone: flames upright on every vessel, selection, player move, solver move, win, lose, reset; the 1.5 s fade.
+- [ ] Commit and push.
 
 ## Result
 

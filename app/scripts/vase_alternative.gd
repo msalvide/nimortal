@@ -1,124 +1,87 @@
-
 extends Node3D
+## A vessel of the board, with its shader fire (Task 6, 2026-12-08).
+## main.gd only uses set_lit() and is_lit(): how the fire is drawn stays
+## inside this script and scene.
+## Clicking the vessel asks the game to select it (EventBus.SymbolSelected).
 
-@onready var fatuo = get_node("Area3D/vaseFatuo/fatuo")
+@onready var fatuo: MeshInstance3D = get_node("Area3D/vaseFatuo/fatuo")
 
-# Movimiento del fuego
+# Fire movement
 var fire_time_accum: float = 0.0
 var fire_base_speed: float = 1.0
 var current_speed: float = 1.0
 
-# Estado del fuego
-var fire_enabled: bool = true
+# Fire state
+var fire_enabled: bool = false
 var dissolving: bool = false
 
-# Configuración del dissolve
-var dissolve_duration: float = 1.5
-var dissolve_amount: float = 0.0
-var dissolve_target: float = 0.0
+# Dissolve (fade in / fade out)
+var dissolve_duration: float = 1.5  # seconds (decision of 2026-12-08: keep 1.5 s for now)
+var dissolve_amount: float = 1.0  # 0 = full fire, 1 = no fire
+var dissolve_target: float = 1.0
 
-# Curva de desaceleración del fuego
+# Deceleration curve of the fire while it goes out
 var movement_curve: float = 1.5
 
 
 func _ready() -> void:
+	_set_dissolve(1.0)
+	fatuo.material_override.set_shader_parameter("dissolve_invert", false)
+	fatuo.material_override.set_shader_parameter("fire_time", 0.0)
+	fatuo.visible = false
 
-	fatuo.material_override.set_shader_parameter(
-		"dissolve_amount", 0.0
-	)
 
-	fatuo.material_override.set_shader_parameter(
-		"dissolve_invert", false
-	)
+## Lights or puts out the fire. animate = true: fade over dissolve_duration;
+## false: at once (used when the board is reset).
+func set_lit(lit: bool, animate: bool = true) -> void:
+	fire_enabled = lit
+	# dissolve_invert as in the original script: true while lighting, false while going out.
+	fatuo.material_override.set_shader_parameter("dissolve_invert", lit)
+	dissolve_target = 0.0 if lit else 1.0
+	if lit:
+		fatuo.visible = true
+	if animate:
+		dissolving = true
+	else:
+		dissolving = false
+		_set_dissolve(dissolve_target)
+		fatuo.visible = lit
 
-	fatuo.material_override.set_shader_parameter(
-		"fire_time", 0.0
-	)
+
+func is_lit() -> bool:
+	return fire_enabled
 
 
 func _process(delta: float) -> void:
+	if not fatuo.visible:
+		return  # fire fully out: nothing to animate
 
-	# -----------------------------------------
-	# 1. ANIMACIÓN DEL DISSOLVE
-	# -----------------------------------------
-
+	# 1. Dissolve animation
 	if dissolving:
-
 		var direction = sign(dissolve_target - dissolve_amount)
-
-		dissolve_amount += direction * delta / dissolve_duration
-
-		dissolve_amount = clamp(
-			dissolve_amount, 0.0, 1.0
-		)
-
+		_set_dissolve(clamp(dissolve_amount + direction * delta / dissolve_duration, 0.0, 1.0))
 		if is_equal_approx(dissolve_amount, dissolve_target):
-			dissolve_amount = dissolve_target
+			_set_dissolve(dissolve_target)
 			dissolving = false
+			if not fire_enabled:
+				fatuo.visible = false  # an invisible quad still costs pixels
 
-		fatuo.material_override.set_shader_parameter(
-			"dissolve_amount", dissolve_amount
-		)
-
-	# -----------------------------------------
-	# 2. INTENSIDAD Y VELOCIDAD DEL FUEGO
-	# -----------------------------------------
-
-	# 1.0 = fuego completamente encendido
-	# 0.0 = fuego completamente apagado
-
+	# 2. Fire speed follows its intensity (1 = fully lit, 0 = out)
 	var fire_intensity = 1.0 - dissolve_amount
+	current_speed = fire_base_speed * pow(fire_intensity, movement_curve)
 
-	# La velocidad depende de la intensidad
-	current_speed = fire_base_speed * pow(
-		fire_intensity, movement_curve
-	)
-
-	# -----------------------------------------
-	# 3. ACTUALIZACIÓN DEL MOVIMIENTO
-	# -----------------------------------------
-
-	fire_time_accum += delta * current_speed
-
-	fire_time_accum = fmod(fire_time_accum, 1.0)
-
-	fatuo.material_override.set_shader_parameter(
-		"fire_time", fire_time_accum
-	)
+	# 3. Fire movement
+	fire_time_accum = fmod(fire_time_accum + delta * current_speed, 1.0)
+	fatuo.material_override.set_shader_parameter("fire_time", fire_time_accum)
 
 
-func _on_area_3d_input_event(
-	camera: Node,
-	event: InputEvent,
-	event_position: Vector3,
-	normal: Vector3,
-	shape_idx: int
-) -> void:
+func _set_dissolve(value: float) -> void:
+	dissolve_amount = value
+	fatuo.material_override.set_shader_parameter("dissolve_amount", value)
 
+
+func _on_area_3d_input_event(_camera: Node, event: InputEvent, _event_position: Vector3,
+		_normal: Vector3, _shape_idx: int) -> void:
 	if event is InputEventMouseButton:
-
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-
-			fire_enabled = !fire_enabled
-
-			if fire_enabled:
-
-				# ENCENDER: abajo hacia arriba
-
-				fatuo.material_override.set_shader_parameter(
-					"dissolve_invert", true
-				)
-
-				dissolve_target = 0.0
-
-			else:
-
-				# APAGAR: abajo hacia arriba
-
-				fatuo.material_override.set_shader_parameter(
-					"dissolve_invert", false
-				)
-
-				dissolve_target = 1.0
-
-			dissolving = true
+			EventBus.SymbolSelected.emit(self)

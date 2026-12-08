@@ -92,6 +92,7 @@ shader_parameter/fire_time = 0.0
 resource_local_to_scene = true
 
 [node name="vase_alternative" type="Node3D"]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
 script = ExtResource("1_ea4lk")
 
 [node name="Area3D" type="Area3D" parent="."]
@@ -109,13 +110,5 @@ surface_material_override/0 = SubResource("StandardMaterial3D_jdn3a")
 transform = Transform3D(1.2, 0, 0, 0, 1.8, 0, 0, 0, 1.2, 0, 1.56, 0)
 material_override = SubResource("ShaderMaterial_2g6g0")
 mesh = SubResource("QuadMesh_qrikj")
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-light_intensity_lux = 1.5
-
-[node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3433404, 9.16022)
-fov = 20.0
 
 [connection signal="input_event" from="Area3D" to="." method="_on_area_3d_input_event"]

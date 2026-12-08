@@ -12,7 +12,6 @@ config_version=5
 
 config/name="Nimortal"
 run/main_scene="res://scenes/main.tscn"
-run/main_scene.firetest="res://tests/fire_compare/fire_compare.tscn"
 run/main_scene.perfprobe="res://tests/perf_probe/perf_probe.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.5", "Mobile")

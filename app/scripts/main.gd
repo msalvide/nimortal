@@ -1,6 +1,6 @@
 extends Node3D
 
-var nimSymbol = preload("res://scenes/vase.tscn")
+var nimSymbol = preload("res://scenes/vase_alternative.tscn")
 var UI = preload("res://scenes/UI.tscn")
 
 #var finalScene = preload("res://scenes/finalScene.tscn")
@@ -96,7 +96,7 @@ func _addVases():
 			symbolCount+=1
 
 func _symbolSelected(symbol):
-	if($symbols.get_node(NodePath(str(symbol.get_name()) + "/Area3D/vaseFatuo/fatuo")).emitting == true):
+	if(symbol.is_lit()):
 		var buttonState = false
 		symbol.set_meta("selected",!symbol.get_meta("selected"))
 		$symbols.get_node(NodePath(str(symbol.get_name()) + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission = Color(0.0,1.0,0.0,1.0)
@@ -118,8 +118,7 @@ func _symbolsPlayerDelete(button):
 		if(item.get_meta("selected")):
 			item.set_meta("selected", false)
 			item.get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
-			item.get_node("Area3D/vaseFatuo/fatuo").lifetime = 1.0
-			item.get_node("Area3D/vaseFatuo/fatuo").emitting = false
+			item.set_lit(false)
 			var row = item.get_meta("row")
 			symbolsInEachRow[row].erase(int(str(item.get_name())))
 			symbolsForRows[row] = symbolsForRows[row] - 1
@@ -127,7 +126,7 @@ func _symbolsPlayerDelete(button):
 	print("user")
 	print(symbolsInEachRow)
 	for item in $symbols.get_children():
-		if(item.get_node("Area3D/vaseFatuo/fatuo").emitting):
+		if(item.is_lit()):
 			endGame = false
 	if(endGame):
 		_end_game("playerWin")
@@ -154,8 +153,7 @@ func _play():
 					$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission = Color(1.0,0.0,0.0,1.0)
 					$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_intensity = 0.20
 					$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = true
-					$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo/fatuo").lifetime = 1.0
-					$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo/fatuo").emitting = false
+					$symbols.get_node(symbolPath).set_lit(false)
 					symbolsToDelete.append(symbolPath)
 				symbolsInEachRow[ind] = symbolsInEachRow[ind].slice(symbolsForRows[ind] - safe)
 				symbolsForRows[ind] = safe
@@ -174,8 +172,7 @@ func _play():
 			var symbolPath = NodePath(str(symbolsInEachRow[row][i]))
 			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission = Color(0.5,0.0,0.0,1.0)
 			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = true
-			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo/fatuo").lifetime = 1.0
-			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo/fatuo").emitting = false
+			$symbols.get_node(symbolPath).set_lit(false)
 			symbolsToDelete.append(symbolPath)
 		symbolsInEachRow[row] = symbolsInEachRow[row].slice(randomSymbols)
 		symbolsForRows[row] = symbolsForRows[row] - randomSymbols
@@ -187,7 +184,7 @@ func _play():
 	var endGame = true
 	
 	for item in $symbols.get_children():
-		if(item.get_node("Area3D/vaseFatuo/fatuo").emitting):
+		if(item.is_lit()):
 			endGame = false
 	#if(endGame):
 	#	_end_game(1)
@@ -241,8 +238,7 @@ func _reset():
 	for item in $symbols.get_children():
 		item.set_meta("selected", false)
 		item.get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
-		item.get_node("Area3D/vaseFatuo/fatuo").lifetime = 0.1
-		item.get_node("Area3D/vaseFatuo/fatuo").emitting = false
+		item.set_lit(false, false)
 	if(randomButton.button_pressed):
 		var addName = [0,8,17,25]
 		for irow in 4:      #nRows = 4
@@ -265,8 +261,7 @@ func _reset():
 	for item in symbolsInEachRow.size():
 		for i in symbolsInEachRow[item].size():
 			var symbolPath = NodePath(str(symbolsInEachRow[item][i]))
-			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo/fatuo").emitting = true
-			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo/fatuo").lifetime = 4.5
+			$symbols.get_node(symbolPath).set_lit(true)
 	
 	var safe = 0
 	for item in symbolsForRows.size():

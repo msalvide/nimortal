@@ -20,10 +20,22 @@ uniform bool dissolve_invert = false; // false = abajo→arriba, true = arriba�
 uniform float fire_time = 0.0; // Lo controlaremos por script
 
 void vertex() {
-// Efecto Billboard (DESPUÉS de la deformación) ---
-// Esto rota la forma ya deformada para encarar la cámara.
-	mat3 rot = mat3(INV_VIEW_MATRIX);
-	VERTEX = rot * VERTEX;
+	// Billboard around the vertical axis (decision of 2026-12-08, B24): the
+	// flame keeps the vessel's position and scale but not its rotation, so the
+	// random turn of each vessel does not reach it, and it stays upright.
+	// Same construction as Godot's StandardMaterial3D "Y-Billboard".
+	vec3 up = vec3(0.0, 1.0, 0.0);
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+		vec4(normalize(cross(up, INV_VIEW_MATRIX[2].xyz)), 0.0),
+		vec4(up, 0.0),
+		vec4(normalize(cross(INV_VIEW_MATRIX[0].xyz, up)), 0.0),
+		MODEL_MATRIX[3]);
+	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(
+		vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0),
+		vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0),
+		vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0),
+		vec4(0.0, 0.0, 0.0, 1.0));
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 }
 
 void fragment() {
