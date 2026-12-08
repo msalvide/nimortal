@@ -310,3 +310,31 @@ Use consistent technical terminology throughout both versions.
 - Measured on PC (GTX 1080): start-up to first frame 29 s, ≈ 21 s of it loading `main.tscn` (B9).
 - Also in the commit: the Godot editor had re-saved `UI.tscn`, `UI_finalScene.tscn` (UIDs now match the `.import` files → the "invalid UID" warnings should be gone) and `fatuo.tscn` (Curve limits in the Godot 4.5 format; same values).
 - Open, recorded for later tasks: B22 (Task C), reset button centring (UI task), GDScript warnings (B18).
+
+---
+
+# Task 4: First debug build on an Android phone — Defining
+
+## Origin
+
+- User decision 2026-12-08 (Task 3): install a debug build as soon as possible.
+- Goals: measure start-up and frame rate on a phone (B9: 29 s start-up on PC); check quit and Back on Android (B10, Task 3 code not verified on a device); compare the particle fire (`vase.tscn`, `GPUParticles3D`) with the shader fire (`vase_alternative.tscn`).
+
+## Facts found (2026-12-08)
+
+- No `export_presets.cfg` yet. Godot 4.5.1 export templates installed; Godot 4.5 editor settings already have JDK 17, Android SDK and the debug keystore (set up for *Join the Points!*). Godot 4.7.2 is also installed (*Join the Points!* was built with 4.7.x).
+- `adb` works; no phone connected at the time.
+- `vase_alternative.tscn` (shader fire) has a `MeshInstance3D` named `fatuo`, not `GPUParticles3D`: `main.gd` (`emitting`, `lifetime`) cannot use it without code changes.
+- Renderer: `mobile` (Forward Mobile, Vulkan). Playbook recommends `gl_compatibility` for low-end phones.
+
+## Decisions
+
+- Pending (chat 2026-12-08): package name; Godot version; renderer(s) to test; how to compare the fires; phone(s).
+
+## Steps
+
+(after decisions)
+
+## Result
+
+(pending)
