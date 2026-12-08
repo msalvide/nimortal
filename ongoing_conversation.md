@@ -103,3 +103,25 @@ Define Task 2 with the user and add it to `TASKS.md`.
 
 **Resume point**
 Next session: read this file and `TASKS.md`; define Task 3 with the user.
+
+**Update (2026-12-08, Task 3 started)**
+- Task 3 = scene management and quitting (B3, B4, B6, B10). Decisions recorded in `TASKS.md`: `change_scene_to_packed()` with both scenes cached in `SceneManager` (gate: fall back to keeping the instance alive if the return is still slow); single `quit_app()` (Android `moveTaskToBack`); Back = quit; `quit_on_go_back=false`; user runs the editor tests; debug build on a phone as soon as possible.
+- Code written (not run, not committed yet): `sceneManager.gd` rewritten, quit handlers removed from `main.gd`/`finalScene.gd`, `project.godot` setting. Temporary timing prints added.
+- Resume point: user runs the checklist in the editor and sends the Output log; then commit, push, remove timing prints once the gate is decided.
+
+**Update (2026-12-08, Task 3 test results — `app_start.txt`)**
+- Passed: quit in game, final scene video, reset from final scene, second win (B6), lose + reset. Return to the game: 29 ms → option A kept.
+- Start-up on PC (GTX 1080): first frame at **29 s**; the main scene load is ≈ 21 s of it (B9). Critical for the phone.
+- Found and fixed: B23 final-scene quit button pointed to deleted `quit*.png` images. Needs re-test.
+- New findings (not fixed): B22 on a player win the camera moves before the last fires go out (the solver path waits `timerSymbolsOff` 1.3 s); reset button in the final scene not horizontally centred; "invalid UID" warnings in `UI.tscn`/`UI_finalScene.tscn` (UIDs differ from the `.import` files; harmless, editor re-save fixes); GDScript unused-variable warnings (B18).
+
+**Update (2026-12-08, Task 3 closed)**
+- User re-test: quit in the final scene works (B3 fixed). Decisions: B22 → Task C; reset-button centring → later UI task; next task = debug build on a phone.
+- Timing prints removed. Task 3 "Completed [x] (2026-12-08, v0.1.1)". `app_start.txt` (user's Output log) left untracked in the root.
+
+**Open items**
+1. Define Task 4: Android debug build on a phone (export setup, start-up measurement, Back/quit check, particle vs shader fire).
+2. Later: Task C (B5, B7, B22), UI task (reset centring, `settingButton`, B15), docs update (D3–D9), B9 start-up (29 s on PC).
+
+**Resume point**
+Define Task 4 with the user.

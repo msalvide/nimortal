@@ -253,3 +253,59 @@ Use consistent technical terminology throughout both versions.
 - Pushed and verified by fresh clone (203 files; only expected line-ending normalisation).
 - Workflow documented: `GODOT_ANDROID_PLAYBOOK.md` §9, `CLAUDE.md` "Version control" section.
 - Follow-ups for later tasks: shrink `guardian.tscn`/`pilono.tscn` (B9) and move them out of LFS; remove unused `buttonBox.tscn` 40 MB (B19); watch the LFS quota.
+
+---
+
+# Task 3: Scene management and quitting (B3, B4, B6, B10) — Completed [x] (2026-12-08, v0.1.1)
+
+## Origin
+
+- Chosen by the user on 2026-12-08 (option B of the Task 2 proposal).
+- B3 (High): quit in the final scene errors; probable cause of the reported crash.
+- B4 (Medium): `SceneManager` leaks detached scenes that stay connected to `EventBus`.
+- B6 (Medium): the second visit to the final scene reuses the old instance (no fade-in, no timer).
+- B10 (Medium): `get_tree().quit()` crashes on Android (playbook §3).
+- User decision (2026-12-08): in the final scene, `quitButton` exits the app and `resetButton` returns to the initial screen.
+
+## Analysis (2026-12-08, code read; not run)
+
+- `sceneManager.gd` `_ready()` reads `get_tree().current_scene`, but autoloads are ready before the main scene is added, so it is `null`. The original `main` is never registered: the first `go_to_main()` creates a **second** `main`.
+- Scenes are removed with `remove_child()` and never freed. Their `EventBus` connections (`Reset`, `Quit`, `SymbolSelected`, …) stay active while detached.
+- Quit in the final scene: `EventBus.Quit` reaches the detached `main` first (connected earlier); `main._quit()` calls `get_tree()` → `null` outside the tree → error; then `finalScene._quit()` quits.
+- Reset in the final scene: the detached original `main` also runs `_reset()` (tweens on a node outside the tree → errors).
+- Quit is handled in two places (`main.gd`, `finalScene.gd`), both with `get_tree().quit()`.
+- Android Back: `quit_on_go_back` is not set (default `true`) → Godot quits → same Android crash path as B10.
+- *Join the Points!* fix to reuse: `AndroidRuntime.getActivity().moveTaskToBack(true)` on Android, `get_tree().quit()` elsewhere; `quit_on_go_back = false` and Back handled in `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)`.
+
+## Decisions
+
+- 2026-12-08 (user): keep the game scene in memory (cached `PackedScene`), because returning from the final scene must not take as long as the first start-up.
+- 2026-12-08 (user's concern about load time; recorded as accepted): switch scenes with Godot's `change_scene_to_packed()` (option A) **with** the cached scene. Gate: if returning to the game is still slow when measured, fall back to option B (keep the instance alive) — user decides.
+- 2026-12-08 (user): quit handled in one place (`SceneManager`): Android → `moveTaskToBack(true)`; other platforms → `get_tree().quit()`.
+- 2026-12-08 (user): Android Back = same as the quit button (no confirmation for now); `quit_on_go_back = false`.
+- 2026-12-08 (user): runtime tests run by the user in the Godot editor (option i); install a debug build on a phone as soon as possible (also to compare the particle fire with the shader fire) → next task candidate.
+
+## Steps
+
+- [x] `sceneManager.gd`: cached `PackedScene`s, `change_scene_to_packed()`, single `quit_app()`, Back button handler; TEMPORARY timing prints (start-up and return to the game).
+- [x] `main.gd`, `finalScene.gd`: removed their own `Quit` handlers.
+- [x] `project.godot`: `application/config/quit_on_go_back=false`.
+- [x] User: runtime checklist in the editor, 2026-12-08 (log `app_start.txt`): quit in game OK; video stops at 8 s; reset in final scene OK; second win OK (B6 fixed); lose + reset OK; return to the game **29 ms** → gate passed, option A kept. Quit in the final scene not testable: button invisible (see B23).
+- [x] B23 (found in the test): `UI_finalScene.tscn` still pointed to deleted `quitNormal.png`/`quitPressed.png` (renamed to `exit*` for B8; only `UI.tscn` had been updated) → quit button with no texture. Fixed: now `exitNormal.png`/`exitPressed.png`.
+- [x] User: re-test quit in the final scene (B3): works, no errors (2026-12-08).
+- [x] Temporary timing prints removed.
+- [x] Commit and push.
+
+## Decisions on findings from the test
+
+- 2026-12-08 (user): B22 (on a player win the camera moves before the last fires go out) → goes to Task C (reset cancels end-of-game sequences), because the new delay must also be cancellable by reset.
+- 2026-12-08 (user): final-scene reset button not horizontally centred → later UI task (with `settingButton` and B15).
+- 2026-12-08 (user): next task = debug build on a phone (start-up measurement, particle fire vs shader fire).
+
+## Result
+
+- B3, B4, B6 fixed and verified in the editor (PC). B10 and Android Back implemented, **not verified on a device** (next task).
+- `SceneManager`: both scenes cached, `change_scene_to_packed()`, single `quit_app()`; return to the game 29 ms on PC.
+- B23 fixed (final-scene quit button images).
+- Measured on PC (GTX 1080): start-up to first frame 29 s, ≈ 21 s of it loading `main.tscn` (B9).
+- Open, recorded for later tasks: B22 (Task C), reset button centring (UI task), "invalid UID" warnings in `UI.tscn`/`UI_finalScene.tscn` (re-save in the editor), GDScript warnings (B18).

@@ -14,7 +14,6 @@ var resetButton
 func _ready() -> void:
 	
 	EventBus.Reset.connect(_reset)
-	EventBus.Quit.connect(_quit)
 	UI_instance = UI.instantiate()
 	resetButton = UI_instance.get_node("HBoxContainer/resetButton")
 	$CanvasLayer.add_child(UI_instance)
@@ -27,5 +26,3 @@ func _on_timer_timeout() -> void:
 func _reset():
 	SceneManager.go_to_main()
 	
-func _quit():
-	get_tree().quit()

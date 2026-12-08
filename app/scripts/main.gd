@@ -61,7 +61,6 @@ func _ready() -> void:
 	EventBus.RandomButton.connect(_randomButton)
 	
 	EventBus.Reset.connect(_reset)
-	EventBus.Quit.connect(_quit)
 	
 	EventBus.GuardianAnimationFinished.connect(_guardianAnimationFinished)
 	
@@ -277,8 +276,6 @@ func _reset():
 	print("reset")
 	print(symbolsInEachRow)
 	
-func _quit():
-	get_tree().quit()
 
 func _on_timer_play_timeout() -> void:
 	if($symbols.get_children().size() > 0):
