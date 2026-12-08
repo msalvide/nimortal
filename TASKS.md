@@ -455,7 +455,8 @@ Reading:
 - [x] `main.gd`: uses `vase_alternative.tscn` and the vessel API (13 particle lines → 9 calls); reset puts fires out at once, moves fade them.
 - [x] Particle vessel and fire test deleted.
 - [x] Headless import + export without errors; runs on the A11 without errors, 3–4 fps (was 2–3; the scenery still dominates).
-- [ ] User: check in the editor (PC) and on the phone: flames upright on every vessel, selection, player move, solver move, win, lose, reset; the 1.5 s fade.
+- [x] User check 1–3 (2026-12-08): flames upright OK; selection OK but "the game's response is slow" (to clarify); **player move put out every fire**: the fire `ShaderMaterial` was shared by all vessels ("Local to Scene" was set on the `QuadMesh`, not on the material; my wrong assumption). Fixed: `resource_local_to_scene = true` on `ShaderMaterial_2g6g0`.
+- [ ] User: re-check 3–8 (player move, solver move, win, lose, reset, fade time, phone).
 - [ ] Commit and push.
 
 ## Result

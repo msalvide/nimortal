@@ -72,6 +72,7 @@ color_ramp = SubResource("Gradient_ea4lk")
 seamless = true
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2g6g0"]
+resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("4_600fo")
 shader_parameter/noise_texture = SubResource("NoiseTexture2D_vp1bb")
