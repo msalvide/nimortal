@@ -313,7 +313,7 @@ Use consistent technical terminology throughout both versions.
 
 ---
 
-# Task 4: First debug build on an Android phone — Defining
+# Task 4: First debug build on an Android phone — In progress
 
 ## Origin
 
@@ -329,11 +329,25 @@ Use consistent technical terminology throughout both versions.
 
 ## Decisions
 
-- Pending (chat 2026-12-08): package name; Godot version; renderer(s) to test; how to compare the fires; phone(s).
+- 2026-12-08 (user): package `com.msalvide.nimortal` (permanent once uploaded); test builds `com.msalvide.nimortal.debug`; fire test `com.msalvide.nimortal.firetest`.
+- 2026-12-08 (user): stay on Godot 4.5.1 for this test (an upgrade to 4.7.x would be its own task).
+- 2026-12-08 (user): two game builds, Mobile renderer vs Compatibility (`gl_compatibility`).
+- 2026-12-08 (user): fires compared in a separate test scene (`app/tests/fire_compare/`), game code untouched.
+- 2026-12-08 (user): no Gradle build template yet; plain debug APK.
+- 2026-12-08: phone = Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 506, 2.9 GB RAM, Android 12, 720×1560) — the low-end phone used for *Join the Points!*.
+- 2026-12-08: arm64-v8a only for the debug builds (the A11 is 64-bit; the store build will add armeabi-v7a). Renderer and fire test selected with custom feature tags (`compat`, `firetest`) that override `rendering/renderer/rendering_method` and `application/run/main_scene` — one project, four presets.
 
 ## Steps
 
-(after decisions)
+- [x] `app/tests/fire_compare/` scene + script: 35 vessels at the game positions, game camera and lights; buttons Particles / Shader / No fire; average fps and worst frame every 3 s on screen and in the log.
+- [x] `project.godot`: `run/main_scene.firetest`, `renderer/rendering_method.compat`, `textures/vram_compression/import_etc2_astc=true` (required by Android; triggers a re-import of textures).
+- [x] `export_presets.cfg`: 4 presets (game Mobile, game Compatibility, fire test Mobile, fire test Compatibility).
+- [ ] User: close the Godot editor (headless export and the editor must not run on the same project at the same time).
+- [ ] Headless export of the 4 APKs to `build/` (outside `app/`, ignored by Git).
+- [ ] Install on the A11; measure cold start (logcat markers, playbook §3) and frame rate; check quit and Back (B10).
+- [ ] User: look at both fires on the phone and judge the visuals.
+- [ ] Record the results; decide renderer and fire.
+
 
 ## Result
 
