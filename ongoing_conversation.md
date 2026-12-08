@@ -82,3 +82,8 @@ Define Task 2 with the user and add it to `TASKS.md`.
 - Decision (user): Task 2 = option A (Git + GitHub). Task 1 marked "Completed [x] (2026-12-05, v0.1.1)" in `TASKS.md`; Task 2 added as "In progress".
 - Found: `gh` not installed; no project in `apps_projects/` is under Git yet; `guardian.tscn` (227 MB) and `Nimortal.blend`/`.blend1` (136 MB each) exceed GitHub's 100 MB per-file limit.
 - Open: user's GitHub preparation steps; GitHub structure (one repo per app vs organization); large-file handling; repo root.
+
+**Update (2026-12-08, Task 2 progress)**
+- Decisions (user): one private repo per app under the personal account; LFS for binaries; repo root `Nim/`; noreply commit address.
+- Done: root `.gitattributes`/`.gitignore`; `git init`; first commit (203 files, 82 in LFS ≈ 745 MB). Verified: no `.godot/` or `*.blend1` files tracked; no non-LFS file above 50 MB.
+- Next: user creates empty private repo `nimortal` on GitHub; then push (browser sign-in by the user), clone-check.

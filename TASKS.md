@@ -229,14 +229,19 @@ Use consistent technical terminology throughout both versions.
 ## Decisions
 
 - 2026-12-08 (user): Task 2 = option A.
-- Pending: repository location (structure on GitHub), large-file handling, repository root (`Nim/` vs `Nim/app/`), what to exclude (`*.blend1`, PDFs, docs).
+- 2026-12-08 (user): one private repository per app under the personal GitHub account (no organization for now).
+- 2026-12-08 (user): Git LFS for binary files (`.blend`, `.glb`, images, `.exr`, video, audio, fonts, `.pdf`, `.odt`), plus `guardian.tscn` and `pilono.tscn` until B9 shrinks them.
+- 2026-12-08 (user): repository root = `Nim/` (game, Blender, docs and notes together).
+- 2026-12-08 (user): commits use the GitHub noreply address (set in this repository's local Git config only).
+- 2026-12-08: `*.blend1`, Android builds and signing keys are ignored; `app/.gitattributes` moved into the root `.gitattributes`.
 
 ## Steps
 
-- [ ] User: GitHub account preparation (see chat 2026-12-08).
-- [ ] Decide the pending items above.
-- [ ] Create `.gitignore` / `.gitattributes` at the chosen root (LFS rules if chosen).
-- [ ] `git init`, first commit (snapshot of v0.1.1 + user fixes).
+- [x] User: private email set on GitHub (noreply address given).
+- [ ] User: confirm two-factor authentication is on.
+- [x] Decide the pending items above.
+- [x] Create `.gitignore` / `.gitattributes` at the root (LFS rules).
+- [x] `git init -b main`, `git lfs install --local`, first commit (203 files; 82 in LFS ≈ 745 MB; the rest ≈ 49 MB; largest non-LFS file `buttonBox.tscn` 40 MB, unused, see B19).
 - [ ] Create the GitHub repository and push.
 - [ ] Verify: clone into a temporary folder, compare files, open nothing in Godot from the original.
 - [ ] Document the Git workflow (short section in `GODOT_ANDROID_PLAYBOOK.md` or a new file — to decide).
