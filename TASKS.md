@@ -365,3 +365,51 @@ On the Galaxy A11 (32-bit Android, Adreno 506):
 - Triangle counts (from the scene files): Guardian ≈ 1.81 M, temple (`pilono`) ≈ 1.32 M, mountain ≈ 0.26 M, vessels 34 × 4,352 ≈ 0.15 M → ≈ 3.5 M triangles, drawn again for each of the 2 shadow-casting lights.
 - New defect B24: the shader-fire billboard (`quadMeshShader.gdshader`, `VERTEX = mat3(INV_VIEW_MATRIX) * VERTEX`) is applied before the model transform, so the vessel's random Y rotation (and scale) still rotates the flame.
 - Playbook lessons to add: the A11 is 32-bit; "selected scenes" export does not follow script `preload`s; `--print-fps` can be passed with `am start ... --esa command_line_params --print-fps`; Godot's `.tscn` load time in the editor is not the exported start-up time.
+
+---
+
+# Task 5: Frame rate on phones — measure what costs what (B9) — In progress
+
+## Origin
+
+- Task 4 (2026-12-08): the game runs at 2–3 fps on the Galaxy A11 (Compatibility renderer).
+- User question (2026-12-08): why is a static scene with few elements so heavy?
+
+## Decisions
+
+- 2026-12-08 (user): option A — measure first (one test build that switches parts off), then fix.
+- 2026-12-08 (user): target = steady 30 fps on the Galaxy A11.
+- 2026-12-08 (user): must stay readable: the Guardian's facial expression in the close-up (annoyance on loss, mocking smile on win, as the user specified); when the doors open, a thin vertical strip of light surrounded by darkness (not visible today, probably because the scene lights are too strong). Doors and glow can be basic meshes (cubes).
+- 2026-12-08 (user, under consideration): redesign all visual elements as low-poly from the start, keeping the story.
+
+## Steps
+
+- [x] `app/tests/perf_probe/`: runs the real `main.tscn` and measures 14 configurations automatically (5 s each, after 2 s settling); feature tag `perfprobe`; preset "Android perf probe - Compatibility" (package `.debug`).
+- [x] Run on the A11 (results below).
+- [ ] Decide the direction (redesign vs reduce the current assets) and the next steps.
+
+## Result (measurement, Galaxy A11, Compatibility, 2026-12-08)
+
+| Configuration | fps | ms/frame | saved vs full |
+|---|---|---|---|
+| Full scene | 2.4 | 417 | — |
+| No Guardian | 2.6 | 385 | ≈ 30 ms |
+| No temple | 2.6 | 385 | ≈ 30 ms |
+| No mountain | 3.7 | 270 | ≈ 145 ms |
+| No stairs + floor | 2.4 | 417 | ≈ 0 |
+| No vessels | 3.4 | 294 | ≈ 125 ms |
+| Vessels without fire (particles off) | 3.1 | 323 | ≈ 95 ms |
+| No shadows | 4.1 | 244 | ≈ 175 ms |
+| 1 light, no shadows | 5.2 | 192 | ≈ 225 ms |
+| No MSAA | 2.5 | 400 | ≈ 0 |
+| 3D at 50 % resolution | 5.6 | 179 | ≈ 240 ms |
+| Vessels + particle fire only | 9.2 | 109 | — |
+| Vessels only, no fire, no shadows | 60 (vsync cap) | ≤ 17 | — |
+| Nothing | 60 (vsync cap) | ≤ 17 | — |
+
+Reading:
+- The cost is **per pixel**, not per triangle: halving the 3D resolution saves more than half the frame; the Guardian and temple (3.1 M triangles, small on screen) cost ≈ 30 ms each; the mountain (0.26 M triangles, large on screen) costs ≈ 145 ms.
+- **Lights and shadows** are the biggest single factor: 1 light without shadows saves ≈ 225 ms of 417.
+- **Particle fire** ≈ 95 ms on its own. 34 vessels without fire and without shadows run at the 60 fps cap.
+- MSAA makes no difference here.
+- Correction to the chat explanation of 2026-12-08: triangle counts matter far less than lighting per pixel on this phone; they still matter for start-up time and APK size.

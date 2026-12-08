@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/perf_probe/perf_probe.gd" id="1_probe"]
+
+[node name="perf_probe" type="Node"]
+script = ExtResource("1_probe")
+
+[node name="overlay" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="info" type="Label" parent="overlay"]
+offset_left = 20.0
+offset_top = 160.0
+offset_right = 1260.0
+offset_bottom = 400.0
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
