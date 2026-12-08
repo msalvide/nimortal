@@ -313,7 +313,7 @@ Use consistent technical terminology throughout both versions.
 
 ---
 
-# Task 4: First debug build on an Android phone — In progress
+# Task 4: First debug build on an Android phone — Completed [x] (2026-12-08, v0.1.1)
 
 ## Origin
 
@@ -335,7 +335,7 @@ Use consistent technical terminology throughout both versions.
 - 2026-12-08 (user): fires compared in a separate test scene (`app/tests/fire_compare/`), game code untouched.
 - 2026-12-08 (user): no Gradle build template yet; plain debug APK.
 - 2026-12-08: phone = Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 506, 2.9 GB RAM, Android 12, 720×1560) — the low-end phone used for *Join the Points!*.
-- 2026-12-08: arm64-v8a only for the debug builds (the A11 is 64-bit; the store build will add armeabi-v7a). Renderer and fire test selected with custom feature tags (`compat`, `firetest`) that override `rendering/renderer/rendering_method` and `application/run/main_scene` — one project, four presets.
+- 2026-12-08: arm64-v8a only for the debug builds — **wrong**: the A11 runs 32-bit Android (`armeabi-v7a` only); corrected the same day. The store build needs both. Renderer and fire test selected with custom feature tags (`compat`, `firetest`) that override `rendering/renderer/rendering_method` and `application/run/main_scene` — one project, four presets.
 
 ## Steps
 
@@ -345,10 +345,23 @@ Use consistent technical terminology throughout both versions.
 - [x] User: close the Godot editor (headless export and the editor must not run on the same project at the same time).
 - [x] Headless import (4 min, ETC2/ASTC) and export of the 4 APKs to `build/`. Fixes on the way: A11 is 32-bit → presets switched to armeabi-v7a; fire-test filter lists the vessel scenes explicitly; 4th test mode "Vessels, no fire".
 - [x] Install on the A11; measure cold start, frame rate, quit and Back (B10): results in `ongoing_conversation.md` 2026-12-08.
-- [ ] User: look at both fires on the phone and judge the visuals.
-- [ ] Record the results; decide renderer and fire.
+- [x] User: look at both fires on the phone (2026-12-08): particles look really bad; shader fire appears rotated on some vessels (the random Y rotation of each vessel reaches the billboard; see B24).
+- [x] Record the results; decide renderer and fire.
 
+## Decisions on the results
+
+- 2026-12-08 (user): renderer = Compatibility (`gl_compatibility`) for the game.
+- 2026-12-08 (user): the particle fire is rejected (looks bad on the phone, < 10 fps); the shader fire is the way forward (to be confirmed once B24 is fixed).
+- 2026-12-08 (user): next task = frame rate on phones (B9).
 
 ## Result
 
-(pending)
+On the Galaxy A11 (32-bit Android, Adreno 506):
+- Cold start: Compatibility 9.2 s, Mobile 16.8 s (PC editor 29 s: the export converts text scenes to binary).
+- Game frame rate: Compatibility 2–3 fps, Mobile 1–2 fps — unplayable.
+- Fire test (34 vessels), Compatibility: empty 60 fps, vessels without fire 37, shader fire 29, particle fire 7.5. Mobile renderer about half in every case.
+- B10 verified on the device: quit button and Back → background, no crash.
+- Debug APK 481 MB (unused assets included, B19); Play limit for the base download is 200 MB.
+- Triangle counts (from the scene files): Guardian ≈ 1.81 M, temple (`pilono`) ≈ 1.32 M, mountain ≈ 0.26 M, vessels 34 × 4,352 ≈ 0.15 M → ≈ 3.5 M triangles, drawn again for each of the 2 shadow-casting lights.
+- New defect B24: the shader-fire billboard (`quadMeshShader.gdshader`, `VERTEX = mat3(INV_VIEW_MATRIX) * VERTEX`) is applied before the model transform, so the vessel's random Y rotation (and scale) still rotates the flame.
+- Playbook lessons to add: the A11 is 32-bit; "selected scenes" export does not follow script `preload`s; `--print-fps` can be passed with `am start ... --esa command_line_params --print-fps`; Godot's `.tscn` load time in the editor is not the exported start-up time.

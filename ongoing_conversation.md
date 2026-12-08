@@ -149,3 +149,16 @@ Define Task 4 with the user.
 - Frame rate (`--print-fps` passed as intent extra `command_line_params`): Compatibility **2–3 fps**, Mobile **1–2 fps**. Unplayable; the full scene (temple, mountain, Guardian, 3 shadowed lights, 34 vessels with particle fire) is far beyond this phone.
 - B10 verified on device: quit button and Android Back → `moveTaskToBack`, process stays alive, no crash.
 - Compatibility build left installed for the user to see.
+
+**Update (2026-12-08, Task 4 closed)**
+- Decisions (user): renderer = Compatibility; particle fire rejected, shader fire is the way forward; next task = frame rate on phones (B9).
+- User saw the shader fire rotated on some vessels → B24: billboard in `quadMeshShader.gdshader` applied before the model transform, so the vessel's random rotation reaches the flame.
+- Measured scene weight: ≈ 3.5 M triangles (Guardian 1.81 M, temple 1.32 M, mountain 0.26 M, vessels 0.15 M), plus 2 shadow-casting lights.
+- User question: why is a static scene so heavy, when action games run well? Answered in chat (triangle budget, shadow passes, per-pixel cost; static scenes suit baking).
+
+**Open items**
+1. Define Task 5 (frame rate, B9) with the user.
+2. Later: B24 (billboard) with the shader-fire integration; Task C (B5, B7, B22); UI task; docs update; playbook lessons from Task 4.
+
+**Resume point**
+Define Task 5.
