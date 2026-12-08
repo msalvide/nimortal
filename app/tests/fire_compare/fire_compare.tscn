@@ -63,4 +63,9 @@ text = "Shader"
 [node name="none" type="Button" parent="CanvasLayer/buttons"]
 custom_minimum_size = Vector2(250, 90)
 theme_override_font_sizes/font_size = 28
-text = "No fire"
+text = "Empty"
+
+[node name="vessels_only" type="Button" parent="CanvasLayer/buttons"]
+custom_minimum_size = Vector2(250, 90)
+theme_override_font_sizes/font_size = 28
+text = "Vessels, no fire"

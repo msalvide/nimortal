@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bghrrv1w8fvwk"
 path.s3tc="res://.godot/imported/mountainMaterial_roughness.png-6ec61773f75c4c1cc6da766a3b8dbf3a.s3tc.ctex"
+path.etc2="res://.godot/imported/mountainMaterial_roughness.png-6ec61773f75c4c1cc6da766a3b8dbf3a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/mountainMaterial_roughness.png"
-dest_files=["res://.godot/imported/mountainMaterial_roughness.png-6ec61773f75c4c1cc6da766a3b8dbf3a.s3tc.ctex"]
+dest_files=["res://.godot/imported/mountainMaterial_roughness.png-6ec61773f75c4c1cc6da766a3b8dbf3a.s3tc.ctex", "res://.godot/imported/mountainMaterial_roughness.png-6ec61773f75c4c1cc6da766a3b8dbf3a.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhvl43jy1bbsf"
 path.s3tc="res://.godot/imported/templeMaterial_diff.png-78eb4ee0664fc2a0c40a2a5e5f9252fe.s3tc.ctex"
+path.etc2="res://.godot/imported/templeMaterial_diff.png-78eb4ee0664fc2a0c40a2a5e5f9252fe.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/templeMaterial_diff.png"
-dest_files=["res://.godot/imported/templeMaterial_diff.png-78eb4ee0664fc2a0c40a2a5e5f9252fe.s3tc.ctex"]
+dest_files=["res://.godot/imported/templeMaterial_diff.png-78eb4ee0664fc2a0c40a2a5e5f9252fe.s3tc.ctex", "res://.godot/imported/templeMaterial_diff.png-78eb4ee0664fc2a0c40a2a5e5f9252fe.etc2.ctex"]
 
 [params]
 

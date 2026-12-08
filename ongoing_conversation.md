@@ -125,3 +125,27 @@ Next session: read this file and `TASKS.md`; define Task 3 with the user.
 
 **Resume point**
 Define Task 4 with the user.
+
+**Update (2026-12-08, Task 4 — fire test on the Galaxy A11)**
+- A11 runs 32-bit Android (`armeabi-v7a` only) although its CPU is 64-bit: first install failed (`INSTALL_FAILED_NO_MATCHING_ABIS`); presets switched to armeabi-v7a.
+- Mobile renderer runs on the A11 (Vulkan 1.1.128, Adreno 506; warning "vulkan hardware level does not meet the minimum requirement" and one `R8_Uint` storage-image error), no fallback.
+- Fire test, 34 vessels, average fps (worst frame):
+
+| Mode | Mobile (Vulkan) | Compatibility (GLES 3.2) |
+|---|---|---|
+| Empty scene (3 lights, shadows) | 39.9 (26 ms) | 60.0 (17 ms) |
+| Vessels, no fire | 17.0 (59 ms) | 37.3 (27 ms) |
+| Shader fire | 13.3 (76 ms) | 28.9 (35 ms) |
+| Particle fire | 9.6 (105 ms) | 7.5 (142 ms) |
+
+- Reading: Compatibility is 2× faster everywhere except particles; particle fire unusable on this phone in both renderers; shader fire costs ≈ 8 fps over the bare vessels in Compatibility; the vessels alone cost ≈ 23 fps (mesh/material, 34 copies). Fire-test start-up ≈ 4–6 s.
+- Compatibility logs "Screen space AA is currently unavailable" (FXAA setting `screen_space_aa=1` ignored there).
+- Fire-test export needed `vase.tscn`/`vase_alternative.tscn` listed explicitly (script `preload`s are not followed by the "selected scenes" filter); the missing `SceneManager` autoload errors in that build are expected.
+- Next: full game builds (exporting), start-up and fps of the real game, quit/Back check; user judges fire visuals.
+
+**Update (2026-12-08, Task 4 — full game on the Galaxy A11)**
+- Debug APK size 481 MB (all resources, incl. unused `.glb`, HDRIs; B19). Export 70–100 s; install 28 s.
+- Cold start (logcat `Start proc` → `main._ready` "reset"): Compatibility **9.2 s**, Mobile **16.8 s**. (PC editor run was 29 s: the export converts text scenes to binary.)
+- Frame rate (`--print-fps` passed as intent extra `command_line_params`): Compatibility **2–3 fps**, Mobile **1–2 fps**. Unplayable; the full scene (temple, mountain, Guardian, 3 shadowed lights, 34 vessels with particle fire) is far beyond this phone.
+- B10 verified on device: quit button and Android Back → `moveTaskToBack`, process stays alive, no crash.
+- Compatibility build left installed for the user to see.

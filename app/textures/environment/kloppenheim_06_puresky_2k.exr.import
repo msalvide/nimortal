@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://u1tcvr8xn4pg"
 path.bptc="res://.godot/imported/kloppenheim_06_puresky_2k.exr-ce5e5defa0d230caeb4e274da026c54d.bptc.ctex"
+path.astc="res://.godot/imported/kloppenheim_06_puresky_2k.exr-ce5e5defa0d230caeb4e274da026c54d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/environment/kloppenheim_06_puresky_2k.exr"
-dest_files=["res://.godot/imported/kloppenheim_06_puresky_2k.exr-ce5e5defa0d230caeb4e274da026c54d.bptc.ctex"]
+dest_files=["res://.godot/imported/kloppenheim_06_puresky_2k.exr-ce5e5defa0d230caeb4e274da026c54d.bptc.ctex", "res://.godot/imported/kloppenheim_06_puresky_2k.exr-ce5e5defa0d230caeb4e274da026c54d.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2n4esiu36hrn"
 path.bptc="res://.godot/imported/sunflowers_puresky_1k.exr-4dd98fcc7c1c0a0f477641fdf2218f34.bptc.ctex"
+path.astc="res://.godot/imported/sunflowers_puresky_1k.exr-4dd98fcc7c1c0a0f477641fdf2218f34.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/environment/sunflowers_puresky_1k.exr"
-dest_files=["res://.godot/imported/sunflowers_puresky_1k.exr-4dd98fcc7c1c0a0f477641fdf2218f34.bptc.ctex"]
+dest_files=["res://.godot/imported/sunflowers_puresky_1k.exr-4dd98fcc7c1c0a0f477641fdf2218f34.bptc.ctex", "res://.godot/imported/sunflowers_puresky_1k.exr-4dd98fcc7c1c0a0f477641fdf2218f34.astc.ctex"]
 
 [params]
 

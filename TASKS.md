@@ -342,9 +342,9 @@ Use consistent technical terminology throughout both versions.
 - [x] `app/tests/fire_compare/` scene + script: 35 vessels at the game positions, game camera and lights; buttons Particles / Shader / No fire; average fps and worst frame every 3 s on screen and in the log.
 - [x] `project.godot`: `run/main_scene.firetest`, `renderer/rendering_method.compat`, `textures/vram_compression/import_etc2_astc=true` (required by Android; triggers a re-import of textures).
 - [x] `export_presets.cfg`: 4 presets (game Mobile, game Compatibility, fire test Mobile, fire test Compatibility).
-- [ ] User: close the Godot editor (headless export and the editor must not run on the same project at the same time).
-- [ ] Headless export of the 4 APKs to `build/` (outside `app/`, ignored by Git).
-- [ ] Install on the A11; measure cold start (logcat markers, playbook §3) and frame rate; check quit and Back (B10).
+- [x] User: close the Godot editor (headless export and the editor must not run on the same project at the same time).
+- [x] Headless import (4 min, ETC2/ASTC) and export of the 4 APKs to `build/`. Fixes on the way: A11 is 32-bit → presets switched to armeabi-v7a; fire-test filter lists the vessel scenes explicitly; 4th test mode "Vessels, no fire".
+- [x] Install on the A11; measure cold start, frame rate, quit and Back (B10): results in `ongoing_conversation.md` 2026-12-08.
 - [ ] User: look at both fires on the phone and judge the visuals.
 - [ ] Record the results; decide renderer and fire.
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://epl3n5w0lca0"
 path.bptc="res://.godot/imported/EveningSkyHDRI038B_2K-HDR.exr-41386b32b616133a97909041f6c4b6e8.bptc.ctex"
+path.astc="res://.godot/imported/EveningSkyHDRI038B_2K-HDR.exr-41386b32b616133a97909041f6c4b6e8.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/environment/EveningSkyHDRI038B_2K-HDR.exr"
-dest_files=["res://.godot/imported/EveningSkyHDRI038B_2K-HDR.exr-41386b32b616133a97909041f6c4b6e8.bptc.ctex"]
+dest_files=["res://.godot/imported/EveningSkyHDRI038B_2K-HDR.exr-41386b32b616133a97909041f6c4b6e8.bptc.ctex", "res://.godot/imported/EveningSkyHDRI038B_2K-HDR.exr-41386b32b616133a97909041f6c4b6e8.astc.ctex"]
 
 [params]
 

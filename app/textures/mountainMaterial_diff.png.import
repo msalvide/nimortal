@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://85cvkd5hrqkp"
 path.s3tc="res://.godot/imported/mountainMaterial_diff.png-d5396369e759ef3854b97f74b54471b0.s3tc.ctex"
+path.etc2="res://.godot/imported/mountainMaterial_diff.png-d5396369e759ef3854b97f74b54471b0.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/mountainMaterial_diff.png"
-dest_files=["res://.godot/imported/mountainMaterial_diff.png-d5396369e759ef3854b97f74b54471b0.s3tc.ctex"]
+dest_files=["res://.godot/imported/mountainMaterial_diff.png-d5396369e759ef3854b97f74b54471b0.s3tc.ctex", "res://.godot/imported/mountainMaterial_diff.png-d5396369e759ef3854b97f74b54471b0.etc2.ctex"]
 
 [params]
 

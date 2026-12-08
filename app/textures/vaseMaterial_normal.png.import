@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://tcqn673uox5x"
 path.s3tc="res://.godot/imported/vaseMaterial_normal.png-3f7dc23a8c29b360d9299a44cd964241.s3tc.ctex"
+path.etc2="res://.godot/imported/vaseMaterial_normal.png-3f7dc23a8c29b360d9299a44cd964241.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/vaseMaterial_normal.png"
-dest_files=["res://.godot/imported/vaseMaterial_normal.png-3f7dc23a8c29b360d9299a44cd964241.s3tc.ctex"]
+dest_files=["res://.godot/imported/vaseMaterial_normal.png-3f7dc23a8c29b360d9299a44cd964241.s3tc.ctex", "res://.godot/imported/vaseMaterial_normal.png-3f7dc23a8c29b360d9299a44cd964241.etc2.ctex"]
 
 [params]
 

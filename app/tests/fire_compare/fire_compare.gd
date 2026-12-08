@@ -39,6 +39,7 @@ func _ready() -> void:
 	$CanvasLayer/buttons/particles.pressed.connect(_show.bind("particles"))
 	$CanvasLayer/buttons/shader.pressed.connect(_show.bind("shader"))
 	$CanvasLayer/buttons/none.pressed.connect(_show.bind("none"))
+	$CanvasLayer/buttons/vessels_only.pressed.connect(_show.bind("vessels_only"))
 	print("[fire_compare] start-up: first frame at about %d ms" % Time.get_ticks_msec())
 	_show("particles")
 
@@ -58,11 +59,11 @@ func _show(mode: String) -> void:
 
 func _make_vessel(mode: String, pos: Vector3) -> Node3D:
 	var vessel: Node3D
-	if mode == "particles":
+	if mode == "particles" or mode == "vessels_only":
 		vessel = PARTICLE_VASE.instantiate()
 		var fire: GPUParticles3D = vessel.get_node("Area3D/vaseFatuo/fatuo")
 		fire.lifetime = 4.5  # value used by main.gd for a lit vessel
-		fire.emitting = true
+		fire.emitting = mode == "particles"
 	else:
 		vessel = SHADER_VASE.instantiate()
 		# vase_alternative.tscn carries its own camera and light so it can be
