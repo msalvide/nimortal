@@ -379,7 +379,7 @@ On the Galaxy A11 (32-bit Android, Adreno 506):
 
 - 2026-12-08 (user): option A — measure first (one test build that switches parts off), then fix.
 - 2026-12-08 (user): target = steady 30 fps on the Galaxy A11.
-- 2026-12-08 (user): must stay readable: the Guardian's facial expression in the close-up (annoyance on loss, mocking smile on win, as the user specified); when the doors open, a thin vertical strip of light surrounded by darkness (not visible today, probably because the scene lights are too strong). Doors and glow can be basic meshes (cubes).
+- 2026-12-08 (user): must stay readable: the Guardian's facial expression in the close-up (annoyed when he loses, i.e. the player wins; mocking smile when he wins); when the doors open, a thin vertical strip of light surrounded by darkness (not visible today, probably because the scene lights are too strong). Doors and glow can be basic meshes (cubes).
 - 2026-12-08 (user, under consideration): redesign all visual elements as low-poly from the start, keeping the story.
 
 ## Steps
