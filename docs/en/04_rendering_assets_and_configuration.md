@@ -142,7 +142,7 @@ Reference phone: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 506, 2.9 
 | 2026-12-17 (Task 10) | Unused files removed | 60 fps (cap) | 5.5 / 5.5 / 5.3 s | 78 MB |
 | 2026-12-17 (Task 13) | UI images imported at 256 px | not measured | not measured | 57 MB |
 
-Cold start = from the "Start proc" line to Godot's first "reset" line in `logcat`. The Mobile renderer was about half as fast and started in 16.8 s (Task 4). [Test]
+Cold start = from the "Start proc" line to Godot's first "reset" line in `logcat`. That `print` was removed in Task 14 (B18): a new measurement needs another marker (open item). The Mobile renderer was about half as fast and started in 16.8 s (Task 4). [Test]
 
 ### 9.2 Perf probe
 
@@ -184,6 +184,7 @@ There is no audio: no audio files, no `AudioStreamPlayer` nodes, no audio bus la
 | External plugins/addons | None. | [Code] |
 | Android | JDK 17, Android SDK and debug keystore in the Godot editor settings; Godot 4.5.1 export templates. | [Test] |
 | Editor closed | Headless import/export and edits to `project.godot` or scenes by tools need the editor closed (it can overwrite them). | [Test] |
+| Project tests | From the repository root: `Godot_v4.5.1-stable_win64_console.exe --headless --path app -s res://tests/run_tests.gd` (add `-- solver` or another file-name part to run some tests only). Prints PASS/FAIL per test, exits with code 1 on any failure (≈ 41 s). Also read the log for engine `ERROR` lines. | [Test] |
 
 ## 13. Relation to `GODOT_ANDROID_PLAYBOOK.md`
 
@@ -197,6 +198,6 @@ The playbook was written for *Join the Points!* (Godot 4.7.2); §9–§10 were a
 | Both ABIs for the store | Not yet (`armeabi-v7a` only, for the A11). |
 | Landscape manifest declaration | To check when the store build is prepared. [Unverified] |
 | EN + ES texts with a translation test | Not yet: the only texts (`YOU WIN`/`YOU LOSE`) are hidden. |
-| Headless tests in `app/tests/` | Only the perf probe; the logic tests of Tasks 8–10 were throwaway scripts. |
+| Headless tests in `app/tests/` | Yes since Task 14: 12 tests (solver, end of game, reset, UI), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure; ≈ 41 s). Run before every release. |
 | AdMob, ads every 4 boards | Planned in `appStatus.md`; no code. |
 | Engine version | 4.5.1 here vs 4.7.2 in the playbook. |

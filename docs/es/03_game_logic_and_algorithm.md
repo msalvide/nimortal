@@ -17,7 +17,7 @@ Todas las referencias de línea apuntan a `app/scripts/main.gd` en su estado del
 | 2 | 8 | 18–25 | 1,88 | | 2.ª |
 | 3 | 9 | 26–34 | 0,85 | la más cercana | 1.ª |
 
-Dentro de una fila, los ids crecen de +Z a −Z, es decir, de izquierda a derecha de la pantalla. Cada vasija recibe una rotación aleatoria alrededor de Y al crearse (línea 93); el fuego se mantiene vertical (documento 04 §4). [Código]
+Dentro de una fila, los ids crecen de +Z a −Z, es decir, de izquierda a derecha de la pantalla. Cada vasija recibe una rotación aleatoria alrededor de Y al crearse (línea 85); el fuego se mantiene vertical (documento 04 §4). [Código]
 
 **Sentido de conteo (decisión del propietario, 2026-12-08):** los documentos del proyecto cuentan las filas **desde la cámara**. Así, las capacidades 9, 8, 9, 8 y los conteos por defecto 7, 6, 3, 2 de `CLAUDE.md` coinciden con el código leído desde el índice 3 hasta el 0. [Código]
 
@@ -42,7 +42,7 @@ Una posición es el vector $\mathbf{x} = (x_0, x_1, x_2, x_3)$ con $0 \le x_i \l
 
 ## 2. Reglas de selección y acciones del jugador
 
-`_symbolSelected(symbol)` (líneas 102–117): [Código]
+`_symbolSelected(symbol)` (líneas 94–109): [Código]
 
 1. Si la vasija tocada **no** está activa (`is_lit() == false`), no ocurre nada. Las vasijas inactivas no se pueden seleccionar.
 2. Si lo está, se invierte su indicador `selected` y su contorno verde sigue al indicador (`set_outline_enabled(new_selected)`).
@@ -51,7 +51,7 @@ Una posición es el vector $\mathbf{x} = (x_0, x_1, x_2, x_3)$ con $0 \le x_i \l
 
 Como cada vasija tiene su propio material (local a la escena), solo las vasijas seleccionadas muestran el contorno (B1 corregido). [Código] [Prueba]
 
-`_symbolsPlayerDelete()` (líneas 119–147), llamada por el botón delete: [Código]
+`_symbolsPlayerDelete()` (líneas 111–137), llamada por el botón delete: [Código]
 
 1. Desactiva el botón delete y **toda la entrada** (`root.set_disable_input(true)`).
 2. Para cada vasija seleccionada: la deselecciona, quita el contorno, `set_lit(false)` (el fuego se desvanece en 1,5 s), quita su id de `symbolsInEachRow[row]` y decrementa `symbolsForRows[row]`. Recuerda la última vasija tratada.
@@ -91,7 +91,7 @@ El jugador selecciona ─► delete ─► [¿tablero vacío?] ─sí─► espe
 
 ## 5. Tablero por defecto
 
-`_reset()` con el interruptor aleatorio apagado (líneas 278–283): [Código]
+`_reset()` con el interruptor aleatorio apagado (líneas 261–266): [Código]
 
 | Fila del código | Capacidad | Ids activos | $x_i$ | Binario |
 |---|---|---|---|---|
@@ -105,7 +105,7 @@ $2 \oplus 3 \oplus 6 \oplus 7 = 0$, así que el tablero por defecto es **seguro*
 
 ## 6. Tablero aleatorio
 
-Con el interruptor aleatorio pulsado, `_reset()` hace, para cada fila $i$ (líneas 266–277): [Código]
+Con el interruptor aleatorio pulsado, `_reset()` hace, para cada fila $i$ (líneas 249–260): [Código]
 
 1. `symbolsOrdered = [1..c_i]` (8 o 9 entradas) y `shuffle()` (RNG global).
 2. `nrand = rng.randi_range(1, c_i)`: el número de vasijas activas, **uniforme en $\{1, …, c_i\}$**.
@@ -131,17 +131,17 @@ Bouton (Annals of Mathematics, 1901–1902, vol. 3, pp. 35–39) analiza el Nim 
 - **Consecuencia:** gana el jugador que puede dejar primero una posición segura; el primer jugador gana exactamente cuando la posición inicial no es segura.
 - El §3 calcula la probabilidad de que un inicio aleatorio de tres montones sea seguro y el §4 enumera ternas seguras; el §6 (una variante) no lo usa esta app.
 
-## 8. Implementación del solver (`_play`, líneas 151–213)
+## 8. Implementación del solver (`_play`, líneas 141–196)
 
 ### 8.1 Recorrido del código
 
-1. **Nim-suma** (líneas 152–154): `safe = x_0 ^ x_1 ^ x_2 ^ x_3` (en GDScript `^` es XOR bit a bit). Pese a su nombre, `safe > 0` significa que la posición **no es segura**. [Código]
-2. **Posición no segura** (`safe > 0`, líneas 158–177): para `ind = 0, 1, 2, 3` en orden:
+1. **Nim-suma** (líneas 142–144): `safe = x_0 ^ x_1 ^ x_2 ^ x_3` (en GDScript `^` es XOR bit a bit). Pese a su nombre, `safe > 0` significa que la posición **no es segura**. [Código]
+2. **Posición no segura** (`safe > 0`, líneas 148–167): para `ind = 0, 1, 2, 3` en orden:
    - se calcula $t = \bigoplus_{j \ne ind} x_j$ (el XOR de las demás filas; igual a $s \oplus x_{ind}$);
    - si $t < x_{ind}$: se quitan $k = x_{ind} - t$ vasijas de la fila `ind` (los **primeros** $k$ ids de `symbolsInEachRow[ind]`): cada una recibe el contorno rojo del solver y `set_lit(false)` y se anota en `symbolsToDelete`; se recorta la lista y se fija $x_{ind} = t$; fin.
    - si no, se prueba la fila siguiente.
-3. **Posición segura** (`safe == 0`, líneas 179–196): se elige un índice de fila al azar hasta encontrar una fila no vacía; se elige $k$ uniforme en $[1, x_{row}]$; se quitan los primeros $k$ ids de esa fila con el mismo contorno rojo.
-4. **Detección del final** (líneas 202–213): `endGame = true` si ninguna vasija está encendida; luego se hace la conexión de un solo uso con `timerSymbolsOff` y se arranca el temporizador.
+3. **Posición segura** (`safe == 0`, líneas 169–186): se elige un índice de fila al azar hasta encontrar una fila no vacía; se elige $k$ uniforme en $[1, x_{row}]$; se quitan los primeros $k$ ids de esa fila con el mismo contorno rojo.
+4. **Detección del final** (líneas 188–196): `endGame = true` si ninguna vasija está encendida; luego se hace la conexión de un solo uso con `timerSymbolsOff` y se arranca el temporizador.
 
 La lógica del solver no ha cambiado desde el análisis del 2026-12-05. La Tarea 6 y el rediseño del propietario solo cambiaron cómo se muestran (contorno en lugar de emisión) y cómo se apagan (`set_lit` en lugar de partículas) las vasijas elegidas. [Código]
 
@@ -150,7 +150,7 @@ La lógica del solver no ha cambiado desde el análisis del 2026-12-05. La Tarea
 | Teoría | Código |
 |---|---|
 | Posición $(x_0,\dots,x_3)$ | `symbolsForRows` |
-| Nim-suma $s$ | variable `safe` tras las líneas 152–154 |
+| Nim-suma $s$ | variable `safe` tras las líneas 142–144 |
 | Segura ⇔ $s = 0$ | rama `else` de `if (safe > 0)` |
 | Valor objetivo de un montón: $x_i \oplus s$ | $t = \bigoplus_{j\ne i} x_j$, que es el mismo número |
 | El montón es elegible ⇔ $x_i \oplus s < x_i$ ⇔ $x_i$ tiene un 1 en el bit más alto de $s$ | `if (safe < symbolsForRows[ind])` |
@@ -185,7 +185,7 @@ Como dice `CLAUDE.md`, el solver hace una jugada legal aleatoria. La fila se eli
 ### 8.6 Estados terminales
 
 - El solver solo se llama tras una jugada del jugador que **no** vació el tablero, así que `_play()` nunca ve el tablero vacío en el flujo normal. [Código]
-- Si se le llamara con el tablero vacío, la rama segura entraría en un bucle infinito (no existe fila no vacía). La guarda de `_on_timer_play_timeout` (`$symbols.get_children().size() > 0`, línea 300) siempre es verdadera (34 hijos) y no protege de esto (B12). [Código]
+- Si se le llamara con el tablero vacío, la rama segura entraría en un bucle infinito (no existe fila no vacía). Desde la Tarea 14 la guarda de `_on_timer_play_timeout` (línea 278) llama a `_play()` solo mientras alguna fila no esté vacía (B12, cubierto por una prueba). [Código] [Prueba]
 - La última jugada ganadora del solver apaga las últimas vasijas y `endGame` lanza la secuencia de derrota 1,3 s después. [Código]
 
 ### 8.7 Ejemplos resueltos
@@ -208,6 +208,6 @@ resultado (5, 4, 0, 1): 5⊕4⊕0⊕1 = 0 → seguro
 
 ## 9. Notas sobre la implementación
 
-- Precedencia de operadores: la línea 162 usa `!isymbol == ind`. En Godot 4 el operador `!`/`not` tiene menor precedencia que `==`, así que se lee como `!(isymbol == ind)` (es decir, `isymbol != ind`), que es lo que se pretende. [Código] / [Inferido] (B13: correcto pero fácil de malinterpretar; el análisis del 2026-12-05 se basó en la misma regla.)
-- `int(str(item.get_name()))` convierte el nombre del nodo en el id que usa `symbolsInEachRow` (línea 131). [Código]
-- `_reset()` imprime la nim-suma del tablero nuevo (`print("safe ", safe)`, línea 293): un valor 0 significa que el jugador no puede ganar contra un juego correcto. [Código]
+- Precedencia de operadores: la línea 152 usaba `!isymbol == ind`, que Godot 4 lee como `!(isymbol == ind)`; desde la Tarea 14 dice `isymbol != ind` (B13). [Código]
+- `int(str(item.get_name()))` convierte el nombre del nodo en el id que usa `symbolsInEachRow` (línea 123). [Código]
+- La nim-suma del tablero ya no se imprime (Tarea 14, B18). La prueba del proyecto `test_solver.gd` comprueba que el tablero por defecto es seguro y que el solver deja seguro todo tablero no seguro. [Código] [Prueba]

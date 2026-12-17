@@ -38,13 +38,13 @@ Estado al 2026-12-17. Las respuestas del propietario del 2026-12-08 están en `0
 | B9 | Media | Tiempo de arranque y rendimiento en móvil. | **Corregido** (Tareas 4–10 y rediseño del propietario): A11 a 60 fps, arranque en frío ≈ 5,4 s; APK de depuración 78 MB, 57 MB desde la Tarea 13. | [Prueba] |
 | B10 | Media | Salir con `get_tree().quit()` en Android fallaba en la app anterior. | **Corregido** (Tarea 3), verificado en el A11 (Tarea 4): salir y Atrás envían la app a segundo plano. | [Prueba] |
 | B11 | Baja | Estado del tablero guardado tres veces; fin de partida leído del fuego. | **En parte**: desde la Tarea 6 el fuego queda tras la API de la vasija (`set_lit`/`is_lit`); el triple almacenamiento sigue. | [Código] |
-| B12 | Baja | `_play()` entraría en bucle infinito con el tablero vacío; guarda ineficaz (línea 300). | Abierto (hoy inalcanzable). | [Código] |
-| B13 | Baja | `!a == b` depende de la precedencia de Godot 4. | Abierto en la línea 162 (la línea 105 usa ahora `!` solo sobre un bool). | [Código] |
-| B14 | Baja | `timerSymbolsOff` se conecta y desconecta en cada turno. | Abierto. | [Código] |
+| B12 | Baja | `_play()` entraría en bucle infinito con el tablero vacío; guarda ineficaz (línea 300). | **Corregido** (Tarea 14): la guarda mira los conteos del tablero; prueba `test_empty_board_gives_no_move`. | [Prueba] |
+| B13 | Baja | `!a == b` depende de la precedencia de Godot 4. | **Corregido** (Tarea 14): `isymbol != ind`. | [Código] |
+| B14 | Baja | `timerSymbolsOff` se conecta y desconecta en cada turno. | **Corregido** (Tarea 14): conexión de un solo uso (`CONNECT_ONE_SHOT`), sin desconexión manual. | [Código] |
 | B15 | Baja | Escena final: el rectángulo del fundido cubría parte de la pantalla; offsets de un antiguo diseño a 2560×1440; `settingButton` fuera del lienzo; botón de reset de la escena final no centrado. | **Corregido** (Tarea 13): fundido y vídeo a pantalla completa, botón de reset anclado abajo al centro; `settingButton` ver D8. Comprobado por el propietario en el editor y en el A11. | [Prueba] |
 | B16 | Baja | Vídeo pausado a los 8 s de 10 s. | **No es un defecto**: intencionado (propietario). | [Código] |
 | B17 | Baja | Intensidad del resaltado en la rama segura. | **Corregido** (Tarea 6); los resaltados son ahora contornos con un solo rojo. | [Código] |
-| B18 | Baja | Código muerto y salida de depuración. | **En parte** (Tarea 10): funciones muertas y comentarios eliminados de `main.gd`; quedan variables sin uso y cuatro `print`; código antiguo de shader comentado en `quadMeshShader.gdshader`. | [Código] |
+| B18 | Baja | Código muerto y salida de depuración. | **Corregido** (Tareas 10 y 14): variables sin uso, el manejador sin uso `_randomButton`, todos los `print` y el código comentado de `main.gd` y `quadMeshShader.gdshader` eliminados. Quedan `quitButton` y dos variables locales en `_addVases`, inofensivas. | [Código] |
 | B19 | Baja | Recursos sin uso y archivos `.import` huérfanos. | **Corregido** (rediseño del propietario, Tarea 10). | [Código] |
 | B20 | Baja | Textos de resultado sin localizar. | Aplazado: la etiqueta está oculta y puede eliminarse (propietario). | [Código] |
 | B21 | Baja | Sin control de versiones. | **Corregido** (Tarea 2): Git + LFS, repositorio privado en GitHub. | [Código] |
@@ -101,8 +101,8 @@ Nada de esto está autorizado hasta que el propietario lo elija como tarea.
 ### 5.1 Corrección
 
 1. **Hecho (Tarea 12):** secuencia de fin de partida protegida contra el reset (B5).
-2. **Una sola fuente de verdad para el tablero (B11, B12):** una pequeña clase GDScript pura (conteos + listas de ids + `nim_sum()`, `best_move()`, `random_move()`), que la escena use solo para mostrar, con pruebas unitarias headless en `app/tests/`.
-3. Arreglos pequeños: escribir `isymbol != ind` (B13); conectar `timerSymbolsOff` una sola vez o con `CONNECT_ONE_SHOT` (B14); eliminar las variables sin uso y los `print` restantes (B18).
+2. **Una sola fuente de verdad para el tablero (B11):** una pequeña clase GDScript pura (conteos + listas de ids + `nim_sum()`, `best_move()`, `random_move()`), que la escena use solo para mostrar, con pruebas unitarias junto a las pruebas del proyecto en `app/tests/`. No hecho: el propietario eligió no refactorizar en la Tarea 14 (2026-12-17).
+3. **Hecho (Tarea 14):** arreglos pequeños B12, B13, B14, B18.
 
 ### 5.2 Móvil y publicación
 
@@ -113,7 +113,7 @@ Nada de esto está autorizado hasta que el propietario lo elija como tarea.
 
 ### 5.3 Mantenibilidad
 
-1. Convertir las comprobaciones headless desechables de las Tareas 8–10 (secuencia de victoria, reset, tiempos de B22, reset del Guardián) en pruebas del proyecto en `app/tests/`, ejecutadas antes de cada publicación (playbook §8).
+1. **Hecho (Tarea 14):** pruebas del proyecto en `app/tests/` (12 pruebas, un único lanzador; documento 04 §12). Ejecutarlas antes de cada publicación (playbook §8).
 2. Hacer repetible la importación del Guardián (B28): un pequeño script headless de Godot en el proyecto que copie la malla y las animaciones de `nimGuardian.glb` a `guardian.tscn`, o una escena heredada del `.glb`.
 3. Limpiar las reglas de LFS (B29) en un momento oportuno.
 4. Añadir localización (EN/ES) cuando se añadan textos visibles para el usuario (playbook §8).

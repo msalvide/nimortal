@@ -38,13 +38,13 @@ Status on 2026-12-17. The owner's answers of 2026-12-08 are in `05_issues_and_re
 | B9 | Medium | Start-up time and mobile performance. | **Fixed** (Tasks 4–10 and the owner's redesign): A11 60 fps, cold start ≈ 5.4 s; debug APK 78 MB, 57 MB since Task 13. | [Test] |
 | B10 | Medium | Android quit with `get_tree().quit()` crashed in the previous app. | **Fixed** (Task 3), verified on the A11 (Task 4): quit and Back send the app to the background. | [Test] |
 | B11 | Low | Board state stored three times; end of game read from the fire. | **Partly**: since Task 6 the fire is behind the vessel API (`set_lit`/`is_lit`); the triple storage remains. | [Code] |
-| B12 | Low | `_play()` would loop forever on an empty board; ineffective guard (line 300). | Open (unreachable today). | [Code] |
-| B13 | Low | `!a == b` relies on Godot 4 precedence. | Open at line 162 (line 105 now uses `!` on a bool only). | [Code] |
-| B14 | Low | `timerSymbolsOff` connected and disconnected every turn. | Open. | [Code] |
+| B12 | Low | `_play()` would loop forever on an empty board; ineffective guard (line 300). | **Fixed** (Task 14): the guard checks the board counts; test `test_empty_board_gives_no_move`. | [Test] |
+| B13 | Low | `!a == b` relies on Godot 4 precedence. | **Fixed** (Task 14): `isymbol != ind`. | [Code] |
+| B14 | Low | `timerSymbolsOff` connected and disconnected every turn. | **Fixed** (Task 14): one-shot connection (`CONNECT_ONE_SHOT`), no manual disconnect. | [Code] |
 | B15 | Low | Final scene: fade rectangle covered part of the screen; offsets from an old 2560×1440 layout; `settingButton` off-canvas; final-scene reset button not centred. | **Fixed** (Task 13): full-screen fade and video, reset button anchored bottom-centre; `settingButton` see D8. Checked by the owner in the editor and on the A11. | [Test] |
 | B16 | Low | Video paused at 8 s of 10 s. | **Not a defect**: intentional (owner). | [Code] |
 | B17 | Low | Safe-branch highlight intensity. | **Fixed** (Task 6); highlights are now outlines with one red. | [Code] |
-| B18 | Low | Dead code and debug output. | **Partly** (Task 10): dead functions and comments removed from `main.gd`; unused variables and four `print`s remain; old shader code commented out in `quadMeshShader.gdshader`. | [Code] |
+| B18 | Low | Dead code and debug output. | **Fixed** (Tasks 10 and 14): unused variables, the unused handler `_randomButton`, all `print`s and the commented-out code in `main.gd` and `quadMeshShader.gdshader` removed. Left: `quitButton` and two locals in `_addVases`, harmless. | [Code] |
 | B19 | Low | Unused assets and orphan `.import` files. | **Fixed** (owner's redesign, Task 10). | [Code] |
 | B20 | Low | Result texts not localised. | Deferred: the label is hidden and may be removed (owner). | [Code] |
 | B21 | Low | No version control. | **Fixed** (Task 2): Git + LFS, private GitHub repository. | [Code] |
@@ -101,8 +101,8 @@ Nothing here is authorised until the owner chooses it as a task.
 ### 5.1 Correctness
 
 1. **Done (Task 12):** end-of-game sequence locked against reset (B5).
-2. **Single source of truth for the board (B11, B12):** a small pure-GDScript class (counts + id lists + `nim_sum()`, `best_move()`, `random_move()`), used by the scene only for display, with headless unit tests in `app/tests/`.
-3. Small fixes: write `isymbol != ind` (B13); connect `timerSymbolsOff` once or with `CONNECT_ONE_SHOT` (B14); remove the remaining unused variables and `print`s (B18).
+2. **Single source of truth for the board (B11):** a small pure-GDScript class (counts + id lists + `nim_sum()`, `best_move()`, `random_move()`), used by the scene only for display, with unit tests next to the project tests in `app/tests/`. Not done: the owner chose no refactor in Task 14 (2026-12-17).
+3. **Done (Task 14):** small fixes B12, B13, B14, B18.
 
 ### 5.2 Mobile and release
 
@@ -113,7 +113,7 @@ Nothing here is authorised until the owner chooses it as a task.
 
 ### 5.3 Maintainability
 
-1. Turn the throwaway headless checks of Tasks 8–10 (win sequence, reset, B22 timing, Guardian reset) into project tests in `app/tests/`, run before every release (playbook §8).
+1. **Done (Task 14):** project tests in `app/tests/` (12 tests, one runner; document 04 §12). Run them before every release (playbook §8).
 2. Make the Guardian import repeatable (B28): a small headless Godot script in the project that copies mesh and animations from `nimGuardian.glb` into `guardian.tscn`, or an inherited scene from the `.glb`.
 3. Clean the LFS rules (B29) at a convenient moment.
 4. Add localisation (EN/ES) when user-visible texts are added (playbook §8).

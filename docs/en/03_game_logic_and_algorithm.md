@@ -17,7 +17,7 @@ All line references point to `app/scripts/main.gd` as of 2026-12-17.
 | 2 | 8 | 18–25 | 1.88 | | 2nd |
 | 3 | 9 | 26–34 | 0.85 | nearest | 1st |
 
-Inside a row, ids increase from +Z to −Z, which is from the left to the right of the screen. Each vessel gets a random rotation around Y when it is created (line 93); the fire stays upright (document 04 §4). [Code]
+Inside a row, ids increase from +Z to −Z, which is from the left to the right of the screen. Each vessel gets a random rotation around Y when it is created (line 85); the fire stays upright (document 04 §4). [Code]
 
 **Counting direction (owner's decision, 2026-12-08):** project documents count rows **from the camera**. So `CLAUDE.md`'s capacities 9, 8, 9, 8 and default counts 7, 6, 3, 2 match the code read from row index 3 down to 0. [Code]
 
@@ -42,7 +42,7 @@ A position is the vector $\mathbf{x} = (x_0, x_1, x_2, x_3)$ with $0 \le x_i \le
 
 ## 2. Selection rules and player actions
 
-`_symbolSelected(symbol)` (lines 102–117): [Code]
+`_symbolSelected(symbol)` (lines 94–109): [Code]
 
 1. If the tapped vessel is **not** active (`is_lit() == false`), nothing happens. Inactive vessels cannot be selected.
 2. Otherwise its `selected` flag is toggled and its green outline follows the flag (`set_outline_enabled(new_selected)`).
@@ -51,7 +51,7 @@ A position is the vector $\mathbf{x} = (x_0, x_1, x_2, x_3)$ with $0 \le x_i \le
 
 Because each vessel has its own material (local to scene), only the selected vessels show the outline (B1 fixed). [Code] [Test]
 
-`_symbolsPlayerDelete()` (lines 119–147), called by the delete button: [Code]
+`_symbolsPlayerDelete()` (lines 111–137), called by the delete button: [Code]
 
 1. Disables the delete button and **all input** (`root.set_disable_input(true)`).
 2. For every selected vessel: deselects it, removes the outline, `set_lit(false)` (the fire fades out over 1.5 s), removes its id from `symbolsInEachRow[row]` and decrements `symbolsForRows[row]`. It remembers the last vessel handled.
@@ -91,7 +91,7 @@ Player selects ─► delete ─► [board empty?] ─yes─► wait for the las
 
 ## 5. Default board
 
-`_reset()` with the random toggle off (lines 278–283): [Code]
+`_reset()` with the random toggle off (lines 261–266): [Code]
 
 | Code row | Capacity | Active ids | $x_i$ | Binary |
 |---|---|---|---|---|
@@ -105,7 +105,7 @@ $2 \oplus 3 \oplus 6 \oplus 7 = 0$, so the default board is **safe** for the pla
 
 ## 6. Random board
 
-With the random toggle pressed, `_reset()` does, for each row $i$ (lines 266–277): [Code]
+With the random toggle pressed, `_reset()` does, for each row $i$ (lines 249–260): [Code]
 
 1. `symbolsOrdered = [1..c_i]` (8 or 9 entries) and `shuffle()` (global RNG).
 2. `nrand = rng.randi_range(1, c_i)`: the number of active vessels, **uniform on $\{1, …, c_i\}$**.
@@ -131,17 +131,17 @@ Bouton (Annals of Mathematics, 1901–1902, vol. 3, pp. 35–39) analyses Nim wi
 - **Consequence:** the player who can first leave a safe position wins; the first player wins exactly when the initial position is unsafe.
 - §3 computes the chance that a random three-pile start is safe and §4 lists safe triples; §6 (a variant) is not used by this app.
 
-## 8. Implementation of the solver (`_play`, lines 151–213)
+## 8. Implementation of the solver (`_play`, lines 141–196)
 
 ### 8.1 Code walk-through
 
-1. **Nim-sum** (lines 152–154): `safe = x_0 ^ x_1 ^ x_2 ^ x_3` (GDScript `^` is bitwise XOR). Despite its name, `safe > 0` means the position is **unsafe**. [Code]
-2. **Unsafe position** (`safe > 0`, lines 158–177): for `ind = 0, 1, 2, 3` in order:
+1. **Nim-sum** (lines 142–144): `safe = x_0 ^ x_1 ^ x_2 ^ x_3` (GDScript `^` is bitwise XOR). Despite its name, `safe > 0` means the position is **unsafe**. [Code]
+2. **Unsafe position** (`safe > 0`, lines 148–167): for `ind = 0, 1, 2, 3` in order:
    - compute $t = \bigoplus_{j \ne ind} x_j$ (the XOR of the other rows; equal to $s \oplus x_{ind}$);
    - if $t < x_{ind}$: remove $k = x_{ind} - t$ vessels from row `ind` (the **first** $k$ ids in `symbolsInEachRow[ind]`): each gets the red solver outline and `set_lit(false)` and is recorded in `symbolsToDelete`; slice the list and set $x_{ind} = t$; stop.
    - otherwise try the next row.
-3. **Safe position** (`safe == 0`, lines 179–196): choose a random row index until a non-empty row is found; choose $k$ uniformly in $[1, x_{row}]$; remove the first $k$ ids of that row with the same red outline.
-4. **End detection** (lines 202–213): `endGame = true` if no vessel is lit; then the one-shot connection to `timerSymbolsOff` is made and the timer started.
+3. **Safe position** (`safe == 0`, lines 169–186): choose a random row index until a non-empty row is found; choose $k$ uniformly in $[1, x_{row}]$; remove the first $k$ ids of that row with the same red outline.
+4. **End detection** (lines 188–196): `endGame = true` if no vessel is lit; then the one-shot connection to `timerSymbolsOff` is made and the timer started.
 
 The solver logic is unchanged since the 2026-12-05 analysis. Tasks 6 and the owner's redesign changed only how the chosen vessels are shown (outline instead of emission) and put out (`set_lit` instead of particles). [Code]
 
@@ -150,7 +150,7 @@ The solver logic is unchanged since the 2026-12-05 analysis. Tasks 6 and the own
 | Theory | Code |
 |---|---|
 | Position $(x_0,\dots,x_3)$ | `symbolsForRows` |
-| Nim-sum $s$ | variable `safe` after lines 152–154 |
+| Nim-sum $s$ | variable `safe` after lines 142–144 |
 | Safe ⇔ $s = 0$ | `else` branch of `if (safe > 0)` |
 | Target value of a pile: $x_i \oplus s$ | $t = \bigoplus_{j\ne i} x_j$, which is the same number |
 | Pile is eligible ⇔ $x_i \oplus s < x_i$ ⇔ $x_i$ has a 1 in the highest set bit of $s$ | `if (safe < symbolsForRows[ind])` |
@@ -185,7 +185,7 @@ As stated in `CLAUDE.md`, the solver makes a random legal move. The row is chose
 ### 8.6 Terminal states
 
 - The solver is only called after a player move that did **not** empty the board, so `_play()` never sees the empty board in normal flow. [Code]
-- If it were called with an empty board, the safe branch would loop forever (no non-empty row exists). The guard in `_on_timer_play_timeout` (`$symbols.get_children().size() > 0`, line 300) is always true (34 children) and does not protect against this (B12). [Code]
+- If it were called with an empty board, the safe branch would loop forever (no non-empty row exists). Since Task 14 the guard in `_on_timer_play_timeout` (line 278) calls `_play()` only while a row is not empty (B12, covered by a test). [Code] [Test]
 - The solver's last winning move puts out the final vessels and `endGame` triggers the loss sequence after 1.3 s. [Code]
 
 ### 8.7 Worked examples
@@ -208,6 +208,6 @@ result (5, 4, 0, 1): 5⊕4⊕0⊕1 = 0 → safe
 
 ## 9. Notes on the implementation
 
-- Operator precedence: line 162 uses `!isymbol == ind`. In Godot 4 the `!`/`not` operator has lower precedence than `==`, so this reads as `!(isymbol == ind)` (i.e. `isymbol != ind`), which is the intended meaning. [Code] / [Inferred] (B13: correct but easy to misread; the 2026-12-05 analysis relied on the same rule.)
-- `int(str(item.get_name()))` converts the node name back to the id used in `symbolsInEachRow` (line 131). [Code]
-- `_reset()` prints the nim-sum of the new board (`print("safe ", safe)`, line 293): a value of 0 means the player cannot win against correct play. [Code]
+- Operator precedence: line 152 used `!isymbol == ind`, which Godot 4 reads as `!(isymbol == ind)`; since Task 14 it reads `isymbol != ind` (B13). [Code]
+- `int(str(item.get_name()))` converts the node name back to the id used in `symbolsInEachRow` (line 123). [Code]
+- The nim-sum of the board is no longer printed (Task 14, B18). The project test `test_solver.gd` checks that the default board is safe and that the solver makes every unsafe board safe. [Code] [Test]

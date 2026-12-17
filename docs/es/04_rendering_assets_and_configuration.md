@@ -142,7 +142,7 @@ Teléfono de referencia: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 5
 | 2026-12-17 (Tarea 10) | Archivos sin uso eliminados | 60 fps (límite) | 5,5 / 5,5 / 5,3 s | 78 MB |
 | 2026-12-17 (Tarea 13) | Imágenes de UI importadas a 256 px | no medido | no medido | 57 MB |
 
-Arranque en frío = desde la línea "Start proc" hasta la primera línea "reset" de Godot en `logcat`. El renderizador Mobile era aproximadamente la mitad de rápido y arrancaba en 16,8 s (Tarea 4). [Prueba]
+Arranque en frío = desde la línea "Start proc" hasta la primera línea "reset" de Godot en `logcat`. Ese `print` se eliminó en la Tarea 14 (B18): una nueva medición necesita otra marca (pendiente). El renderizador Mobile era aproximadamente la mitad de rápido y arrancaba en 16,8 s (Tarea 4). [Prueba]
 
 ### 9.2 Perf probe
 
@@ -184,6 +184,7 @@ No hay audio: ni archivos de audio, ni nodos `AudioStreamPlayer`, ni disposició
 | Plugins/addons externos | Ninguno. | [Código] |
 | Android | JDK 17, SDK de Android y keystore de depuración en los ajustes del editor de Godot; plantillas de exportación de Godot 4.5.1. | [Prueba] |
 | Editor cerrado | La importación/exportación headless y los cambios hechos por herramientas en `project.godot` o en escenas requieren el editor cerrado (puede sobrescribirlos). | [Prueba] |
+| Pruebas del proyecto | Desde la raíz del repositorio: `Godot_v4.5.1-stable_win64_console.exe --headless --path app -s res://tests/run_tests.gd` (añadir `-- solver` u otra parte del nombre de archivo para ejecutar solo algunas pruebas). Imprime PASS/FAIL por prueba y sale con código 1 si alguna falla (≈ 41 s). Revisar también el registro por líneas `ERROR` del motor. | [Prueba] |
 
 ## 13. Relación con `GODOT_ANDROID_PLAYBOOK.md`
 
@@ -197,6 +198,6 @@ El playbook se escribió para *Join the Points!* (Godot 4.7.2); los §9–§10 s
 | Ambas ABI para la tienda | Aún no (solo `armeabi-v7a`, para el A11). |
 | Declaración de orientación horizontal en el manifiesto | A comprobar al preparar la compilación para la tienda. [No verificado] |
 | Textos EN + ES con prueba de traducción | Aún no: los únicos textos (`YOU WIN`/`YOU LOSE`) están ocultos. |
-| Pruebas headless en `app/tests/` | Solo el perf probe; las pruebas de lógica de las Tareas 8–10 fueron scripts desechables. |
+| Pruebas headless en `app/tests/` | Sí desde la Tarea 14: 12 pruebas (solver, fin de partida, reset, UI), un único lanzador: `<godot> --headless --path app -s res://tests/run_tests.gd` (código de salida 1 si algo falla; ≈ 41 s). Se ejecutan antes de cada publicación. |
 | AdMob, anuncios cada 4 tableros | Previsto en `appStatus.md`; sin código. |
 | Versión del motor | 4.5.1 aquí frente a 4.7.2 en el playbook. |

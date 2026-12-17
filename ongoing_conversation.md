@@ -272,4 +272,16 @@ Task 12 closed and pushed (2026-12-17).
 2. Temple texture: user's change; commit when the user says it is ready.
 
 **Resume point**
-Task 13 closed and pushed; user chooses the next task.
+Task 13 closed and pushed (2026-12-17).
+
+**Update (2026-12-17, Task 14 = clean-up and tests)**
+- User decisions: fixes + tests, no board refactor (B11 stays); plain scripts + runner, no add-on; debug prints removed.
+- Result: B12, B13, B14, B18 fixed; 12 project tests, `<godot> --headless --path app -s res://tests/run_tests.gd`, all pass (41 s), mutation-checked. User checked in the editor. Docs EN/ES, playbook §11, `appStatus.md` updated.
+
+**Open items**
+1. Next task to choose: fire fade look, store build, settings screen (D8), Guardian import tool (B28), LFS rules clean-up (B29).
+2. Cold-start measurement lost its end marker (the "reset" print, removed in Task 14): choose a new marker before the next measurement.
+3. Temple texture (user's work, uncommitted): commit when the user says it is ready.
+
+**Resume point**
+Task 14 closed and pushed; user chooses the next task.

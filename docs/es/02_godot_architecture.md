@@ -33,7 +33,7 @@ Un `Node` que solo declara señales:
 | Señal | Emitida por | Conectada a | Datos |
 |---|---|---|---|
 | `SymbolSelected(symbol)` | `vase.gd` (clic izquierdo/toque en el `Area3D` de una vasija) | `main._symbolSelected` | el nodo raíz de la vasija |
-| `RandomButton(item)` | `UI.gd` (`randomButton.pressed`) | `main._randomButton` | el botón |
+| `RandomButton(item)` | `UI.gd` (`randomButton.pressed`) | ninguno desde la Tarea 14 (`_reset()` lee `randomButton.button_pressed`) | el botón |
 | `SymbolsPlayerDelete(item)` | `UI.gd` (`deleteButton.pressed`) | `main._symbolsPlayerDelete` | el botón (sin uso) |
 | `Reset()` | `UI.gd` (`resetButton.pressed`, ambas UI) | `main._reset` **o** `finalScene._reset` (solo existe la escena que está en el árbol) | — |
 | `Quit()` | `UI.gd` (`quitButton.pressed`, ambas UI) | `SceneManager.quit_app` | — |
@@ -60,7 +60,7 @@ main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outli
 │   └── entryLight (MeshInstance3D, QuadMesh blanco fino sin sombreado 0.09×1.45): la franja de luz tras las puertas
 ├── symbols (Node3D)                      ← las 34 vasijas se añaden aquí en ejecución
 ├── timerPlay (Timer, 1,3 s, one-shot)    → main._on_timer_play_timeout
-├── timerSymbolsOff (Timer, 1,3 s, one-shot; conectado por código en cada turno del solver)
+├── timerSymbolsOff (Timer, 1,3 s, one-shot; conectado por código en cada turno del solver con `CONNECT_ONE_SHOT`)
 ├── CanvasLayer                           ← UI.tscn se añade aquí en ejecución
 ├── Camera3D (actual, FOV 12°, en (71, 14, 0), mirando hacia −X y 10° hacia abajo)
 ├── transition (AnimationPlayer: RESET, fade_in, fade_out) → main._on_transition_animation_finished
@@ -159,33 +159,33 @@ finalScene (Control, pantalla completa)
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 declaraciones de señales. |
 | `sceneManager.gd` | autoload | 54 | Escenas en caché, cambio de escena, salida única, botón Atrás de Android (sección 2.2). |
-| `main.gd` | `main` | 362 | Controlador del juego (este documento y el documento 03). |
+| `main.gd` | `main` | 336 | Controlador del juego (este documento y el documento 03). |
 | `vase.gd` | `vase` | 98 | Vasija: fuego, contorno, clic (sección 3.2). |
 | `UI.gd` | `UI`, `UI_finalScene` | 13 | Botones → señales de `EventBus`. |
 | `finalScene.gd` | `finalScene` | 28 | Crea la UI, fundido de entrada, temporizador de 8 s, reset → `SceneManager.go_to_main()`. |
 | `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Prueba de fps (documento 04 §9); no forma parte de la compilación del juego. |
+| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (se ejecutan con `-s`) | — | Pruebas del proyecto (Tarea 14): lanzador, utilidades comunes, 12 pruebas en 4 archivos. No forman parte de la compilación del juego. |
 
 Mapa de funciones de `main.gd`:
 
 | Función | Líneas | Disparador | Hace |
 |---|---|---|---|
-| `_ready` | 58–80 | escena lista | Conecta 4 señales de `EventBus` y el `animation_finished` del Guardián, instancia `UI.tscn` en `CanvasLayer`, llama a `_addVases()` y `_reset()`. |
-| `_addVases` | 82–100 | `_ready` | Crea 34 instancias de `vase.tscn` en las posiciones fijas con una rotación Y aleatoria, las nombra `"1"`…`"34"`, fija los metadatos `row` y `selected`. |
-| `_symbolSelected` | 102–117 | `SymbolSelected` | Alterna la selección de una vasija activa (contorno verde), deselecciona otras filas, activa/desactiva delete. |
-| `_symbolsPlayerDelete` | 119–147 | `SymbolsPlayerDelete` | Aplica la jugada del jugador; si gana, espera el `fire_out` de la última vasija apagada y luego `_end_game("playerWin")`; si no, arranca `timerPlay`. |
-| `_play` | 151–213 | `timerPlay` (1,3 s) | El solver (documento 03): contorno rojo, fuegos apagados, luego `timerSymbolsOff`. |
-| `_end_game(c)` | 215–230 | victoria/derrota | Deja la entrada desactivada (B5), pone el texto de la etiqueta (la etiqueta sigue oculta), inicia la secuencia del Guardián. |
-| `_reset` | 232–296 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra), cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos, imprime la nim-suma. |
-| `_on_timer_play_timeout` | 299–301 | `timerPlay` | Llama a `_play()`. |
-| `_on_timer_symbols_off_timeout(end)` | 303–307 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, se desconecta. |
-| `_symbolsEmittingOff` | 309–315 | anterior | Quita los contornos del solver; reactiva la entrada salvo si la partida ha terminado. |
-| `_activeGuardianAnimation(p)` | 317–329 | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce `playerWin`/`playerLose`. |
-| `_randomButton` | 331–332 | `RandomButton` | Alterna `randomButtonActive`, que nada lee (el tablero lee `randomButton.button_pressed`). |
-| `_guardianAnimationFinished(name)` | 334–338 | `animation_finished` del Guardián | Si `playerWin`: `_tweendoors()`; si `playerLose`: reactiva la entrada. |
-| `_tweendoors` | 341–358 | anterior | Cámara a la entrada (2 s) → apertura de puertas (2 s) y `fade_out` (5 s) → la cámara entra (3 s, tras las puertas). |
-| `_on_transition_animation_finished` | 360–362 | `transition.animation_finished` | Rebobina `transition`, llama a `SceneManager.go_to_finalScene()`. |
+| `_ready` | 52–72 | escena lista | Conecta 4 señales de `EventBus` y el `animation_finished` del Guardián, instancia `UI.tscn` en `CanvasLayer`, llama a `_addVases()` y `_reset()`. |
+| `_addVases` | 74–92 | `_ready` | Crea 34 instancias de `vase.tscn` en las posiciones fijas con una rotación Y aleatoria, las nombra `"1"`…`"34"`, fija los metadatos `row` y `selected`. |
+| `_symbolSelected` | 94–109 | `SymbolSelected` | Alterna la selección de una vasija activa (contorno verde), deselecciona otras filas, activa/desactiva delete. |
+| `_symbolsPlayerDelete` | 111–137 | `SymbolsPlayerDelete` | Aplica la jugada del jugador; si gana, espera el `fire_out` de la última vasija apagada y luego `_end_game("playerWin")`; si no, arranca `timerPlay`. |
+| `_play` | 141–196 | `timerPlay` (1,3 s) | El solver (documento 03): contorno rojo, fuegos apagados, luego `timerSymbolsOff`. |
+| `_end_game(c)` | 198–213 | victoria/derrota | Deja la entrada desactivada (B5), pone el texto de la etiqueta (la etiqueta sigue oculta), inicia la secuencia del Guardián. |
+| `_reset` | 215–271 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra), cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos, imprime la nim-suma. |
+| `_on_timer_play_timeout` | 275–279 | `timerPlay` | Llama a `_play()` mientras alguna fila no esté vacía (B12). |
+| `_on_timer_symbols_off_timeout(end)` | 281–284 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, conexión de un solo uso (B14). |
+| `_symbolsEmittingOff` | 286–292 | anterior | Quita los contornos del solver; reactiva la entrada salvo si la partida ha terminado. |
+| `_activeGuardianAnimation(p)` | 294–306 | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce `playerWin`/`playerLose`. |
+| `_guardianAnimationFinished(name)` | 308–312 | `animation_finished` del Guardián | Si `playerWin`: `_tweendoors()`; si `playerLose`: reactiva la entrada. |
+| `_tweendoors` | 315–332 | anterior | Cámara a la entrada (2 s) → apertura de puertas (2 s) y `fade_out` (5 s) → la cámara entra (3 s, tras las puertas). |
+| `_on_transition_animation_finished` | 334–336 | `transition.animation_finished` | Rebobina `transition`, llama a `SceneManager.go_to_finalScene()`. |
 
-Declaraciones sin uso que quedan en `main.gd`: `nRows`, `moveLabel`, `light`, `randomButtonActive` (se escribe, nunca se lee), `quitButton` (asignada, nunca usada), `symbolsInRow`/`isymbol` en `_addVases`. Quedan `print` de depuración (`"user"`, `"play"`, `"reset"`, `"safe "`). [Código] (B18)
+Declaraciones sin uso que quedan en `main.gd` tras la Tarea 14: `quitButton` (asignada, nunca usada), `symbolsInRow`/`isymbol` en `_addVases`. Ya no quedan `print` de depuración. [Código] (B18)
 
 ## 5. Señales y conexiones de eventos
 
@@ -202,7 +202,7 @@ Conexiones declaradas en los archivos de escena: [Código]
 
 Conexiones hechas por código: [Código]
 
-- `main.gd`: 4 señales de `EventBus`; `guardian/nimGuardian/AnimationPlayer.animation_finished`; en `_play()`, `timerSymbolsOff.timeout → _on_timer_symbols_off_timeout.bind(endGame)` en **cada turno del solver**, eliminada por el manejador (B14); `finished` de los tweens de cámara (lambdas).
+- `main.gd`: 3 señales de `EventBus`; `guardian/nimGuardian/AnimationPlayer.animation_finished`; en `_play()`, `timerSymbolsOff.timeout → _on_timer_symbols_off_timeout.bind(endGame)` en **cada turno del solver**, de un solo uso (`CONNECT_ONE_SHOT`, B14); `finished` de los tweens de cámara (lambdas).
 - `finalScene.gd`: `EventBus.Reset`. `sceneManager.gd`: `EventBus.Quit`.
 - `await lastPutOut.fire_out` en `_symbolsPlayerDelete` (espera única a una señal de la vasija).
 

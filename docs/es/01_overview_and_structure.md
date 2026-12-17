@@ -45,7 +45,7 @@ Nim/                                     raíz del repositorio Git (GitHub priva
     ├── textures/  7 PNG (3,9 MB)        una textura horneada por objeto
     ├── glb/guardian/nimGuardian.glb     destino de exportación del Guardián desde la herramienta de Blender (ninguna escena lo usa)
     ├── videos/0001-0240.ogv             vídeo de la escena final (7,3 MB)
-    ├── tests/perf_probe/                escena de prueba de fps (no se exporta en la compilación del juego)
+    ├── tests/                           pruebas del proyecto (run_tests.gd, game_test.gd, game/test_*.gd) y perf_probe/ (escena de prueba de fps); no se exportan en la compilación del juego
     └── .godot/                          caché del editor/importación (938 MB) — generada, excluida de Git
 ```
 
@@ -137,6 +137,7 @@ Referenciado = usado por una escena, un script o `project.godot` (comprobado bus
 | GLB | `glb/guardian/nimGuardian.glb` (6 MB) | no | Salida de `Blender/tools/export_guardian_glb.py`; se conserva como fuente de la malla y las animaciones del Guardián. Godot lo importa, y el filtro de exportación "all resources" muy probablemente lo incluye en el APK [Inferido]. |
 | Vídeo | `videos/0001-0240.ogv` | sí | Theora, 1280 × 720, 24 fps, 10,0 s. |
 | Prueba | `tests/perf_probe/` | solo compilación perf probe | Excluido de la compilación del juego (`exclude_filter="tests/*"`). |
+| Prueba | `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/` | se ejecutan con `-s` (headless) | Pruebas del proyecto (Tarea 14); excluidas de la compilación del juego (`tests/*`). |
 
 Eliminado desde el 2026-12-05 (sigue en el historial de Git): las escenas densas `pilono.tscn`, `mountain.tscn`, `floor.tscn`, `buttonBox.tscn` y `fatuo.tscn`; los 25 `.glb` sin uso; los juegos de texturas PBR; los 4 cielos HDRI; el segundo vídeo `finalScene.ogv`; `texture_UV_transform.gdshader`; `sourceLight.png`; los archivos `.import` huérfanos (Tareas 6 y 10, y el rediseño del propietario). [Código]
 

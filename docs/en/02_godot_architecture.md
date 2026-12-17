@@ -33,7 +33,7 @@ A `Node` that only declares signals:
 | Signal | Emitted by | Connected to | Payload |
 |---|---|---|---|
 | `SymbolSelected(symbol)` | `vase.gd` (left click/tap on a vessel's `Area3D`) | `main._symbolSelected` | the vessel root node |
-| `RandomButton(item)` | `UI.gd` (`randomButton.pressed`) | `main._randomButton` | the button |
+| `RandomButton(item)` | `UI.gd` (`randomButton.pressed`) | none since Task 14 (`_reset()` reads `randomButton.button_pressed`) | the button |
 | `SymbolsPlayerDelete(item)` | `UI.gd` (`deleteButton.pressed`) | `main._symbolsPlayerDelete` | the button (unused) |
 | `Reset()` | `UI.gd` (`resetButton.pressed`, both UIs) | `main._reset` **or** `finalScene._reset` (only the scene in the tree exists) | — |
 | `Quit()` | `UI.gd` (`quitButton.pressed`, both UIs) | `SceneManager.quit_app` | — |
@@ -60,7 +60,7 @@ main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outli
 │   └── entryLight (MeshInstance3D, thin white unshaded QuadMesh 0.09×1.45): the strip of light behind the doors
 ├── symbols (Node3D)                      ← the 34 vessels are added here at runtime
 ├── timerPlay (Timer, 1.3 s, one-shot)    → main._on_timer_play_timeout
-├── timerSymbolsOff (Timer, 1.3 s, one-shot; connected in code every solver turn)
+├── timerSymbolsOff (Timer, 1.3 s, one-shot; connected in code every solver turn with `CONNECT_ONE_SHOT`)
 ├── CanvasLayer                           ← UI.tscn is added here at runtime
 ├── Camera3D (current, FOV 12°, at (71, 14, 0), looking towards −X and 10° down)
 ├── transition (AnimationPlayer: RESET, fade_in, fade_out) → main._on_transition_animation_finished
@@ -159,33 +159,33 @@ finalScene (Control, full screen)
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 signal declarations. |
 | `sceneManager.gd` | autoload | 54 | Cached scenes, scene change, single quit, Android Back (section 2.2). |
-| `main.gd` | `main` | 362 | Game controller (this document and document 03). |
+| `main.gd` | `main` | 336 | Game controller (this document and document 03). |
 | `vase.gd` | `vase` | 98 | Vessel: fire, outline, click (section 3.2). |
 | `UI.gd` | `UI`, `UI_finalScene` | 13 | Buttons → `EventBus` signals. |
 | `finalScene.gd` | `finalScene` | 28 | Builds the UI, fade-in, 8 s timer, reset → `SceneManager.go_to_main()`. |
 | `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Frame-rate test (document 04 §9); not part of the game build. |
+| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (run with `-s`) | — | Project tests (Task 14): runner, shared helpers, 12 tests in 4 files. Not part of the game build. |
 
 `main.gd` function map:
 
 | Function | Lines | Trigger | Does |
 |---|---|---|---|
-| `_ready` | 58–80 | scene ready | Connects 4 `EventBus` signals and the Guardian's `animation_finished`, instantiates `UI.tscn` into `CanvasLayer`, calls `_addVases()` and `_reset()`. |
-| `_addVases` | 82–100 | `_ready` | Creates 34 `vase.tscn` instances at the hard-coded positions with a random Y rotation, names them `"1"`…`"34"`, sets metadata `row` and `selected`. |
-| `_symbolSelected` | 102–117 | `SymbolSelected` | Toggles the selection of an active vessel (green outline), deselects other rows, enables/disables delete. |
-| `_symbolsPlayerDelete` | 119–147 | `SymbolsPlayerDelete` | Applies the player's move; on a win, waits for `fire_out` of the last vessel put out, then `_end_game("playerWin")`; otherwise starts `timerPlay`. |
-| `_play` | 151–213 | `timerPlay` (1.3 s) | The solver (document 03): red outline, fires put out, then `timerSymbolsOff`. |
-| `_end_game(c)` | 215–230 | win/lose | Leaves input disabled (B5), sets the label text (label stays hidden), starts the Guardian sequence. |
-| `_reset` | 232–296 | start, `Reset` | Clears data, stops the Guardian (neutral face), closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires, prints the nim-sum. |
-| `_on_timer_play_timeout` | 299–301 | `timerPlay` | Calls `_play()`. |
-| `_on_timer_symbols_off_timeout(end)` | 303–307 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, disconnects itself. |
-| `_symbolsEmittingOff` | 309–315 | above | Removes the solver’s outlines; re-enables input unless the game has ended. |
-| `_activeGuardianAnimation(p)` | 317–329 | `_end_game` | Camera tween to the Guardian (1 s), then plays `playerWin`/`playerLose`. |
-| `_randomButton` | 331–332 | `RandomButton` | Toggles `randomButtonActive`, which nothing reads (the board reads `randomButton.button_pressed`). |
-| `_guardianAnimationFinished(name)` | 334–338 | Guardian `animation_finished` | If `playerWin`: `_tweendoors()`; if `playerLose`: re-enables input. |
-| `_tweendoors` | 341–358 | above | Camera to the entrance (2 s) → doors open (2 s) and `fade_out` (5 s) → camera moves inside (3 s, after the doors). |
-| `_on_transition_animation_finished` | 360–362 | `transition.animation_finished` | Rewinds `transition`, calls `SceneManager.go_to_finalScene()`. |
+| `_ready` | 52–72 | scene ready | Connects 4 `EventBus` signals and the Guardian's `animation_finished`, instantiates `UI.tscn` into `CanvasLayer`, calls `_addVases()` and `_reset()`. |
+| `_addVases` | 74–92 | `_ready` | Creates 34 `vase.tscn` instances at the hard-coded positions with a random Y rotation, names them `"1"`…`"34"`, sets metadata `row` and `selected`. |
+| `_symbolSelected` | 94–109 | `SymbolSelected` | Toggles the selection of an active vessel (green outline), deselects other rows, enables/disables delete. |
+| `_symbolsPlayerDelete` | 111–137 | `SymbolsPlayerDelete` | Applies the player's move; on a win, waits for `fire_out` of the last vessel put out, then `_end_game("playerWin")`; otherwise starts `timerPlay`. |
+| `_play` | 141–196 | `timerPlay` (1.3 s) | The solver (document 03): red outline, fires put out, then `timerSymbolsOff`. |
+| `_end_game(c)` | 198–213 | win/lose | Leaves input disabled (B5), sets the label text (label stays hidden), starts the Guardian sequence. |
+| `_reset` | 215–271 | start, `Reset` | Clears data, stops the Guardian (neutral face), closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires, prints the nim-sum. |
+| `_on_timer_play_timeout` | 275–279 | `timerPlay` | Calls `_play()` while a row is not empty (B12). |
+| `_on_timer_symbols_off_timeout(end)` | 281–284 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, one-shot connection (B14). |
+| `_symbolsEmittingOff` | 286–292 | above | Removes the solver’s outlines; re-enables input unless the game has ended. |
+| `_activeGuardianAnimation(p)` | 294–306 | `_end_game` | Camera tween to the Guardian (1 s), then plays `playerWin`/`playerLose`. |
+| `_guardianAnimationFinished(name)` | 308–312 | Guardian `animation_finished` | If `playerWin`: `_tweendoors()`; if `playerLose`: re-enables input. |
+| `_tweendoors` | 315–332 | above | Camera to the entrance (2 s) → doors open (2 s) and `fade_out` (5 s) → camera moves inside (3 s, after the doors). |
+| `_on_transition_animation_finished` | 334–336 | `transition.animation_finished` | Rewinds `transition`, calls `SceneManager.go_to_finalScene()`. |
 
-Unused declarations remaining in `main.gd`: `nRows`, `moveLabel`, `light`, `randomButtonActive` (written, never read), `quitButton` (assigned, never used), `symbolsInRow`/`isymbol` in `_addVases`. Debug `print`s remain (`"user"`, `"play"`, `"reset"`, `"safe "`). [Code] (B18)
+Unused declarations remaining in `main.gd` after Task 14: `quitButton` (assigned, never used), `symbolsInRow`/`isymbol` in `_addVases`. No debug `print`s are left. [Code] (B18)
 
 ## 5. Signals and event connections
 
@@ -202,7 +202,7 @@ Connections declared in scene files: [Code]
 
 Connections made in code: [Code]
 
-- `main.gd`: 4 `EventBus` signals; `guardian/nimGuardian/AnimationPlayer.animation_finished`; in `_play()`, `timerSymbolsOff.timeout → _on_timer_symbols_off_timeout.bind(endGame)` on **every solver turn**, removed by the handler (B14); `finished` of the camera tweens (lambdas).
+- `main.gd`: 3 `EventBus` signals; `guardian/nimGuardian/AnimationPlayer.animation_finished`; in `_play()`, `timerSymbolsOff.timeout → _on_timer_symbols_off_timeout.bind(endGame)` on **every solver turn**, one-shot (`CONNECT_ONE_SHOT`, B14); `finished` of the camera tweens (lambdas).
 - `finalScene.gd`: `EventBus.Reset`. `sceneManager.gd`: `EventBus.Quit`.
 - `await lastPutOut.fire_out` in `_symbolsPlayerDelete` (one-shot wait on a vessel signal).
 

@@ -73,3 +73,8 @@ The entire app is subject to review and potential complete restructuring. The fo
 - The button images are used at 256 × 256 (the 2048-px originals stay in the project); the debug APK went from 78 MB to 57 MB.
 - Wider gap between the three bottom buttons; vessels 12.5 % larger (scale 0.9), their heights corrected by the owner.
 - `settingButton` stays hidden until settings are added.
+
+### Update 17/12/2026 (Task 14)
+
+- Code clean-up: small fixes in the solver's turn (empty-board guard, one-shot timer connection, clearer comparison), unused code and debug output removed. No change in behaviour; checked by the owner in the editor.
+- Project tests added in `app/tests/` (solver, end of game, reset, UI): one command runs all 12 and reports PASS/FAIL. Run them before every release.

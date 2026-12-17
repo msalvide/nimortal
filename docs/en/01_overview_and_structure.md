@@ -45,7 +45,7 @@ Nim/                                     Git repository root (private GitHub msa
     ├── textures/  7 PNG (3.9 MB)        one baked texture per object
     ├── glb/guardian/nimGuardian.glb     Guardian export target of the Blender tool (not used by a scene)
     ├── videos/0001-0240.ogv             final-scene video (7.3 MB)
-    ├── tests/perf_probe/                frame-rate test scene (not exported in the game build)
+    ├── tests/                           project tests (run_tests.gd, game_test.gd, game/test_*.gd) and perf_probe/ (frame-rate test scene); not exported in the game build
     └── .godot/                          editor/import cache (938 MB) — generated, ignored by Git
 ```
 
@@ -137,6 +137,7 @@ Referenced = used by a scene, script or `project.godot` (checked by searching ev
 | GLB | `glb/guardian/nimGuardian.glb` (6 MB) | no | Output of `Blender/tools/export_guardian_glb.py`; kept as the source of the Guardian's mesh and animations. Godot imports it, and the export filter "all resources" very probably puts it in the APK [Inferred]. |
 | Video | `videos/0001-0240.ogv` | yes | Theora, 1280 × 720, 24 fps, 10.0 s. |
 | Test | `tests/perf_probe/` | perf-probe build only | Excluded from the game build (`exclude_filter="tests/*"`). |
+| Test | `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/` | run with `-s` (headless) | Project tests (Task 14); excluded from the game build (`tests/*`). |
 
 Removed since 2026-12-05 (still in the Git history): the dense scenes `pilono.tscn`, `mountain.tscn`, `floor.tscn`, `buttonBox.tscn` and `fatuo.tscn`; the 25 unused `.glb` files; the PBR texture sets; the 4 HDRI skies; the second video `finalScene.ogv`; `texture_UV_transform.gdshader`; `sourceLight.png`; the orphan `.import` files (Tasks 6 and 10, and the owner's redesign). [Code]
 
