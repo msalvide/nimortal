@@ -635,3 +635,40 @@ Reading:
 ## Result
 
 - `docs/en` + `docs/es` (full mirror, 01–06 + README) describe the state after Tasks 2–10; `appStatus.md` entry 17/12/2026; `CLAUDE.md` D1/D9; playbook §11. Pushed to GitHub.
+
+---
+
+# Task 12: Reset during the end-of-game sequence (Task C: B5, B7) — In progress (2026-12-17)
+
+## Origin
+
+- B5 (document 05): a reset during the end-of-game sequence does not cancel it; running tweens and their callbacks continue.
+- B7: Guardian not back to neutral on reset — fixed meanwhile (`AnimationPlayer.stop()` in `_reset()`, verified in Task 9); only the B5 case remains.
+- User decision 2026-12-08 (Task 6 test): after a win, the UI stays disabled until the final scene.
+- User 2026-12-17: proceed with Task C.
+
+## Analysis (2026-12-17, code read; not run)
+
+- `_end_game()` re-enables input at once (`main.gd` line 216). From then on, reset works during the whole end sequence.
+- Win: reset during the camera tween → `playerWin` still plays when the tween ends → `_tweendoors()` → doors open, fade, final scene, although the board was reset. Reset during `playerWin` → `stop()` emits no `animation_finished`, so the doors do not follow; but reset during `_tweendoors` (≈ 7 s) lets the doors open and the final scene come anyway.
+- Loss: reset during the 1 s camera tween to the Guardian → two camera tweens run at once (to the Guardian and back to the start), and `playerLose` starts after the reset. Reset during `playerLose` works (face back to neutral).
+- The loss path also re-enables input in `_symbolsEmittingOff()`, called right after `_end_game("playerLose")`.
+- Input is disabled with `get_tree().get_root().set_disable_input()`; the root viewport survives scene changes, so the final scene must enable it again.
+- Android Back is a notification, not an input event: quit still works while input is disabled.
+
+## Decisions
+
+- 2026-12-08 (user): win → UI disabled until the final scene (quit button included; Android Back still leaves).
+- Loss path: pending (options given in chat 2026-12-17).
+
+## Steps
+
+- [ ] Decide the loss path.
+- [ ] `main.gd`: input stays disabled from the winning move to the final scene; enabled again when the final scene starts.
+- [ ] Loss path as decided.
+- [ ] Headless checks (win, loss, reset at each stage); user check in the editor.
+- [ ] Commit and push.
+
+## Result
+
+(pending)
