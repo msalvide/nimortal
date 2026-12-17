@@ -585,7 +585,7 @@ Reading:
 
 ---
 
-# Task 10: Clean-up after the redesign — In progress (2026-12-17)
+# Task 10: Clean-up after the redesign — Completed [x] (2026-12-17, v0.1.1)
 
 ## Origin
 
@@ -605,7 +605,32 @@ Reading:
 - [x] Perf probe updated to the new scene: `temple` instead of `pilonoTemple`, no `floor`, no light/shadow configurations; new configuration "Guardian close-up, animation playing" (camera at `cameraGuardian`, `playerLose` restarted when it ends).
 - [x] Headless checks (win, reset, B22, Guardian reset, probe): no errors. A11: APK 93 → 78 MB; cold start 5.5 / 5.5 / 5.3 s; probe: every configuration at the 60 fps cap (full scene 58.6, Guardian close-up with animation 59.8 fps, worst frame 40 ms). Game build reinstalled on the phone after the probe.
 - [x] Commit and push (`e303b05`, pushed 2026-12-17).
-- [ ] User: open the editor once (it drops the cache of the deleted files) and play a game; no errors expected.
+- [x] User: open the editor once and play a game (2026-12-17: done, no errors).
+
+## Result
+
+- 39 unused or orphan files removed; dead code removed from `main.gd`; perf probe updated (adds the Guardian close-up).
+- A11: APK 78 MB, cold start ≈ 5.4 s, 60 fps in every probe configuration.
+
+---
+
+# Task 11: Documentation update after the redesign — In progress (2026-12-17)
+
+## Origin
+
+- Tasks 2–10 changed the project (renderer, scene management, low-poly art without lights, shader fire, Guardian tools, clean-up); `docs/`, `appStatus.md`, `CLAUDE.md` and the playbook still describe the state of 2026-12-05/08.
+
+## Decisions (user, 2026-12-17)
+
+- Scope as proposed: `docs/en` + `docs/es` 01–05 and README, `06_art_budget.md` with measured results, dated `appStatus.md` entry, `CLAUDE.md` (D3–D9, remove the XState line), playbook lessons.
+- Spanish documents: full mirror of the English ones (so `docs/es/06_art_budget.md` is added too).
+
+## Steps
+
+- [ ] English docs 01–06 + README.
+- [ ] Spanish mirror 01–06 + README.
+- [ ] `appStatus.md` entry; `CLAUDE.md`; `GODOT_ANDROID_PLAYBOOK.md`.
+- [ ] User review; commit and push.
 
 ## Result
 
