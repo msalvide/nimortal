@@ -674,3 +674,36 @@ Reading:
 
 - B5 fixed: no reset can overlap the end-of-game sequence (win: locked until the final scene; loss: locked until `playerLose` ends). B7 already fixed by the reset to frame 0 (Task 9).
 - Tween references and a "game counter" were not needed: the input lock removes the overlap.
+
+---
+
+# Task 13: UI task (B15, B25, B26, D8) — In progress (2026-12-17)
+
+## Origin
+
+- Document 05, recommendation 1; user chose it 2026-12-17 ("Option 1").
+- B25: black bars at the sides on wide phones (A11 is 19.5:9; game is 16:9 with stretch aspect `keep`).
+- B26: 12 UI images of 2048 × 2048, 29.7 MB, imported lossless, drawn at 75–192 px.
+- B15: final scene — fade rectangle and video placed with offsets from an old layout; reset button not centred.
+- D8: `settingButton` does nothing and sits at x = 2260, outside the 1280-px canvas (never visible).
+
+## Analysis (2026-12-17, headless screenshots at 1280×720 and 1560×720)
+
+- `project.godot`: only `stretch/mode="viewport"`; aspect is the default `keep` → bars on wide screens.
+- With aspect `expand` at 19.5:9: the 3D view widens, but grey strips appear at both sides of the main scene (the scenery does not reach that far); the UI stays at its 16:9 positions (buttons left of centre), because the UI nodes use fixed offsets, not anchors. Final scene: the video keeps its 16:9 size, so a grey band fills the right side.
+- Images: every button image has ≈ 66 px of empty margin per side at 2048 px; import is lossless (`compress/mode=0`), no size limit, no mipmaps.
+
+## Decisions
+
+(pending, options given in chat 2026-12-17)
+
+## Steps
+
+- [ ] Decide: wide screens (B25), image size (B26), `settingButton` (D8).
+- [ ] Implement as decided; final scene layout (B15).
+- [ ] Check: screenshots at 16:9 and 19.5:9; A11; user check in the editor.
+- [ ] Docs, commit and push.
+
+## Result
+
+(pending)
