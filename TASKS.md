@@ -808,9 +808,9 @@ Reading:
 
 ## Steps
 
-- [ ] Read `Nimortal.blend`: objects, scale, positions of stairs, temple, doors, Guardian, camera.
-- [ ] Proof of concept in `Blender/NimortalCarved.blend` (built by a script in `Blender/tools/`): cliff with volume, carved temple façade, warm baked light, sand ground.
-- [ ] Renders: game camera view and a wide view; user judges the look.
+- [x] Read `Nimortal.blend` (2026-12-17). It is not the layout source (temple and Guardian sit elsewhere there); layout taken from the game (`main.tscn`, world bounds measured in Godot).
+- [x] Proof of concept, first pass (2026-12-17): `Blender/tools/build_carved_poc.py` builds `Blender/NimortalCarved.blend` from scratch: cliff with volume and an alcove, carved façade (pylons, gate block, cornice, door, channels, square holes), sand ground, warm low sun; stairs, vessels and Guardian appended from `Nimortal.blend` at their game positions (preview materials only). `Nimortal.blend` untouched.
+- [ ] Renders (game camera and wide view) judged by the user; next iteration.
 - [ ] (After approval) export to Godot, keep node paths used by `main.gd`, perf probe on the A11, tests.
 
 ## Result
