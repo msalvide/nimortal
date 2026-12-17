@@ -791,3 +791,28 @@ Reading:
 - Conical flame (1.3 / 0.6); fade-out 1.0 s with soft random patches per vessel (F); values chosen from comparison renders.
 - Reopening after Exit or Back always starts a fresh game (Android); Home still resumes.
 - Tests: 12 pass. Not measured: frame rate on the A11 with the new shader (two extra texture reads per fire pixel; the user saw no problem).
+
+---
+
+# Task 16: Visual redesign — temple carved into the mountain (proof of concept) — In progress (2026-12-17)
+
+## Origin
+
+- User, 2026-12-17: not satisfied with the overall look; target image `appVisualTarget.png` (warm sandstone, low sun with strong shadows, eroded cliff with volume, temple carved into the cliff, sandy ground).
+- Constraints (user): vessels and stairs keep their positions and sizes (textures may change); the Guardian stays on the temple lintel (or close); game logic unaffected; meshes and textures as light as possible. A wide render may serve as a help or promotional image.
+- Claude's limits, agreed: procedural modelling, materials and baked lighting via headless Blender scripts; no hand sculpting or painting; detailed relief figures would need a texture supplied by the user.
+
+## Decisions
+
+- 2026-12-17 (user): define the task and start with a proof of concept, in a new file; `Nimortal.blend` stays untouched.
+
+## Steps
+
+- [ ] Read `Nimortal.blend`: objects, scale, positions of stairs, temple, doors, Guardian, camera.
+- [ ] Proof of concept in `Blender/NimortalCarved.blend` (built by a script in `Blender/tools/`): cliff with volume, carved temple façade, warm baked light, sand ground.
+- [ ] Renders: game camera view and a wide view; user judges the look.
+- [ ] (After approval) export to Godot, keep node paths used by `main.gd`, perf probe on the A11, tests.
+
+## Result
+
+(pending)
