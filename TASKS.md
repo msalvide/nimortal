@@ -704,7 +704,9 @@ Reading:
 - [x] Decide: wide screens (B25), image size (B26), `settingButton` (D8).
 - [x] Implement: `project.godot` stretch aspect `expand`; `main.tscn` mountain 1.35× wider (28 → 37.8); `UI.tscn` root full-screen with `mouse_filter = ignore`, button row anchored bottom-centre, result label centred, `settingButton` `visible = false` (still at x = 2260); `UI_finalScene.tscn` reset button anchored bottom-centre; `finalScene.tscn` root without the old offsets, video inside an `AspectRatioContainer` (16:9, cover), fade rectangle full-screen (B15); `finalScene.gd` new video path; 12 image imports `size_limit = 256`.
 - [x] Checks (2026-12-17): headless screenshots at 1280, 1560 and 1600 × 720 — button row centred at every width, quit at (50, 50), no grey strips at the start, Guardian and entry camera positions; real mouse click on a vase still selects it; final-scene video covers the screen (1600 × 900 at 20:9, crops 90 px top and bottom); win sequence → final scene unchanged. A11: APK 57.0 MB (Task 10 build: 78.1 MB), full screen without bars, no Godot errors in logcat.
-- [ ] User check in the editor and on the A11.
+- [x] User check in the editor and on the A11 (2026-12-17): "Everything is working correctly"; adjustments asked: wider button spacing, slightly larger vases; temple texture later (user, no app change).
+- [x] Adjustments (user decisions 2026-12-17): button separation 4 → 20 px (row 233 → 265 px, still centred); vase scale 0.8 → 0.9 in `vase.tscn` (positions in `main.gd` unchanged; no overlaps in the headless screenshot; real click still selects). New build installed on the A11.
+- [ ] User check of the adjustments.
 - [ ] Docs, commit and push.
 
 ## Result
