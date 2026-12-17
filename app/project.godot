@@ -13,7 +13,7 @@ config_version=5
 config/name="Nimortal"
 run/main_scene="res://scenes/main.tscn"
 config/quit_on_go_back=false
-config/features=PackedStringArray("4.5", "Mobile")
+config/features=PackedStringArray("4.5", "GL Compatibility")
 config/icon="res://icon.svg"
 run/main_scene.perfprobe="res://tests/perf_probe/perf_probe.tscn"
 
@@ -31,7 +31,8 @@ window/stretch/mode="viewport"
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-renderer/rendering_method="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 textures/lossless_compression/force_png=true
 lights_and_shadows/use_physical_light_units=true
@@ -41,5 +42,3 @@ anti_aliasing/screen_space_roughness_limiter/amount=4.0
 anti_aliasing/screen_space_roughness_limiter/limit=1.0
 textures/decals/filter=0
 textures/light_projectors/filter=0
-anti_aliasing/quality/screen_space_aa=1
-renderer/rendering_method.compat="gl_compatibility"
