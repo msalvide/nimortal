@@ -13,7 +13,7 @@ Run (repository root):
       --python Blender/tools/build_carved_poc.py -- [--cliff-only] [render_dir]
 Writes Blender/NimortalCarved.blend and, with render_dir, two preview renders.
 --cliff-only opens the existing NimortalCarved.blend and replaces only the cliff
-mesh, keeping every other change made by hand in that file.
+mesh and the cliff material (also used by the ledge), keeping every other change made by hand in that file.
 """
 import math
 import os
@@ -239,6 +239,95 @@ def cliff_mesh():
     return me
 
 
+def cliff_material():
+    """Weathered sandstone for the cliff: no crack cells; fine grain, vertical
+    stains, two-tone colour variation, and dark crevices from ambient occlusion."""
+    mat = bpy.data.materials.new("sandstone_cliff_v2")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    L = nt.links.new
+    out = node(nt, "ShaderNodeOutputMaterial", (1200, 0))
+    bsdf = node(nt, "ShaderNodeBsdfPrincipled", (900, 0))
+    bsdf.inputs["Roughness"].default_value = 0.95
+    coord = node(nt, "ShaderNodeTexCoord", (-1100, 0))
+    # large colour variation (light / dark sandstone)
+    big = node(nt, "ShaderNodeTexNoise", (-800, 300))
+    big.inputs["Scale"].default_value = 0.12
+    big.inputs["Detail"].default_value = 4.0
+    L(coord.outputs["Object"], big.inputs["Vector"])
+    tone = node(nt, "ShaderNodeValToRGB", (-550, 300))
+    tone.color_ramp.elements[0].color = (0.36, 0.24, 0.13, 1)
+    tone.color_ramp.elements[1].color = (0.74, 0.58, 0.38, 1)
+    tone.color_ramp.elements[0].position = 0.35
+    tone.color_ramp.elements[1].position = 0.65
+    L(big.outputs["Fac"], tone.inputs["Fac"])
+    # vertical stains: noise squashed along Z
+    smap = node(nt, "ShaderNodeMapping", (-800, 0))
+    smap.inputs["Scale"].default_value = (1.0, 1.0, 0.08)
+    L(coord.outputs["Object"], smap.inputs["Vector"])
+    stain = node(nt, "ShaderNodeTexNoise", (-550, 0))
+    stain.inputs["Scale"].default_value = 1.6
+    stain.inputs["Detail"].default_value = 3.0
+    L(smap.outputs["Vector"], stain.inputs["Vector"])
+    stainr = node(nt, "ShaderNodeMapRange", (-300, 0))
+    stainr.inputs["From Min"].default_value = 0.4
+    stainr.inputs["From Max"].default_value = 0.7
+    stainr.inputs["To Min"].default_value = 0.78
+    L(stain.outputs["Fac"], stainr.inputs["Value"])
+    # fine grain
+    grain = node(nt, "ShaderNodeTexNoise", (-550, -300))
+    grain.inputs["Scale"].default_value = 9.0
+    grain.inputs["Detail"].default_value = 10.0
+    grain.inputs["Roughness"].default_value = 0.7
+    L(coord.outputs["Object"], grain.inputs["Vector"])
+    grainr = node(nt, "ShaderNodeMapRange", (-300, -300))
+    grainr.inputs["To Min"].default_value = 0.82
+    grainr.inputs["To Max"].default_value = 1.1
+    L(grain.outputs["Fac"], grainr.inputs["Value"])
+    # crevices: ambient occlusion, made stronger
+    ao = node(nt, "ShaderNodeAmbientOcclusion", (-550, -600))
+    ao.inputs["Distance"].default_value = 2.0
+    aor = node(nt, "ShaderNodeMapRange", (-300, -600))
+    aor.inputs["From Min"].default_value = 0.25
+    aor.inputs["To Min"].default_value = 0.35
+    L(ao.outputs["AO"], aor.inputs["Value"])
+    col = tone.outputs["Color"]
+    for i, fac in enumerate((stainr.outputs["Result"], grainr.outputs["Result"], aor.outputs["Result"])):
+        m = node(nt, "ShaderNodeMix", (0 + 200 * i, 200), data_type="RGBA", blend_type="MULTIPLY")
+        m.inputs["Factor"].default_value = 1.0
+        L(col, m.inputs["A"])
+        L(fac, m.inputs["B"])
+        col = m.outputs["Result"]
+    L(col, bsdf.inputs["Base Color"])
+    bmp = node(nt, "ShaderNodeBump", (650, -300))
+    bmp.inputs["Strength"].default_value = 0.8
+    bmp.inputs["Distance"].default_value = 0.25
+    # mid-scale roughness (visible from the game camera) plus the fine grain
+    rough = node(nt, "ShaderNodeTexNoise", (200, -500))
+    rough.inputs["Scale"].default_value = 1.4
+    rough.inputs["Detail"].default_value = 8.0
+    rough.inputs["Roughness"].default_value = 0.75
+    L(coord.outputs["Object"], rough.inputs["Vector"])
+    hsum = node(nt, "ShaderNodeMath", (450, -400), operation="MULTIPLY_ADD")
+    hsum.inputs[1].default_value = 0.3
+    L(grain.outputs["Fac"], hsum.inputs[0])
+    L(rough.outputs["Fac"], hsum.inputs[2])
+    L(hsum.outputs["Value"], bmp.inputs["Height"])
+    mul_r = node(nt, "ShaderNodeMapRange", (450, -650))
+    mul_r.inputs["To Min"].default_value = 0.75
+    mul_r.inputs["To Max"].default_value = 1.15
+    L(rough.outputs["Fac"], mul_r.inputs["Value"])
+    mr = node(nt, "ShaderNodeMix", (650, 200), data_type="RGBA", blend_type="MULTIPLY")
+    mr.inputs["Factor"].default_value = 1.0
+    L(col, mr.inputs["A"])
+    L(mul_r.outputs["Result"], mr.inputs["B"])
+    L(mr.outputs["Result"], bsdf.inputs["Base Color"])
+    L(bmp.outputs["Normal"], bsdf.inputs["Normal"])
+    L(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
 def render_previews(scene):
     if not RENDER_DIR:
         return
@@ -257,10 +346,12 @@ if CLIFF_ONLY:
     bpy.ops.wm.open_mainfile(filepath=OUTPUT)
     cliff = bpy.data.objects["cliff"]
     old = cliff.data
-    mats = list(old.materials)
     cliff.data = cliff_mesh()
-    for m in mats:
-        cliff.data.materials.append(m)
+    rock = cliff_material()
+    cliff.data.materials.append(rock)
+    if "ledge" in bpy.data.objects:
+        bpy.data.objects["ledge"].data.materials.clear()
+        bpy.data.objects["ledge"].data.materials.append(rock)
     bpy.data.meshes.remove(old)
     print(f"MESH cliff: {sum(len(p.vertices) - 2 for p in cliff.data.polygons)} tris")
     bpy.ops.wm.save_as_mainfile(filepath=OUTPUT)
@@ -371,7 +462,7 @@ gbm.free()
 
 # 4. Materials
 sandstone = stone_material("sandstone_temple", (0.42, 0.29, 0.16), (0.80, 0.64, 0.43), scale=0.8, bump=0.25, crack_dark=0.88)
-cliffstone = stone_material("sandstone_cliff", (0.28, 0.19, 0.11), (0.72, 0.56, 0.36), strata=0.15, scale=0.6, bump=1.0)
+cliffstone = cliff_material()
 sand = stone_material("sand", (0.55, 0.42, 0.27), (0.80, 0.66, 0.46), scale=6.0, bump=0.2)
 dark = flat_material("gate_dark", (0.02, 0.015, 0.01))
 wood = flat_material("door_wood", (0.16, 0.09, 0.05))

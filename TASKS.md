@@ -812,6 +812,7 @@ Reading:
 - [x] Proof of concept, first pass (2026-12-17): `Blender/tools/build_carved_poc.py` builds `Blender/NimortalCarved.blend` from scratch: cliff with volume and an alcove, carved façade (pylons, gate block, cornice, door, channels, square holes), sand ground, warm low sun; stairs, vessels and Guardian appended from `Nimortal.blend` at their game positions (preview materials only). `Nimortal.blend` untouched.
 - [x] User feedback (2026-12-17): direction accepted; the user moved the Guardian above the lintel and lowered the Cycles samples in `NimortalCarved.blend` by hand; next round, cliff first.
 - [x] Cliff, second pass (2026-12-17): vertical buttresses, fluting and erosion gullies; script mode `--cliff-only` replaces only the cliff in the existing file, keeping the user's edits (backup of the file taken first).
+- [x] Cliff material (2026-12-17, user asked): crack cells removed; two-tone colour variation, vertical stains, fine grain plus mid-scale roughness, dark crevices from ambient occlusion (to be baked). Also used by the ledge; applied with `--cliff-only`.
 - [ ] Renders (game camera and wide view) judged by the user; next iteration.
 - [ ] (After approval) export to Godot, keep node paths used by `main.gd`, perf probe on the A11, tests.
 
