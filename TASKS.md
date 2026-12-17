@@ -714,3 +714,36 @@ Reading:
 - B25 fixed: full screen on wide phones (aspect `expand`, anchored UI, wider backdrop, video cover). B15 fixed: final-scene layout. B26 fixed: images imported at 256 px, debug APK 78 → 57 MB. D8: `settingButton` hidden until settings exist.
 - Owner adjustments: button gap 20 px, vessel scale 0.9 with corrected heights.
 - Not measured in this task: frame rate and cold start on the A11 (no 3D change except the backdrop scale and vessel size).
+
+---
+
+# Task 14: Code clean-up and project tests (B12, B13, B14, B18; document 05 §5.3.1) — In progress (2026-12-17)
+
+## Origin
+
+- User chose it 2026-12-17 ("Option 2") after Task 13.
+- Document 05: B12 (`_play()` random branch would loop forever on an empty board; unreachable today), B13 (`!isymbol == ind` at `main.gd` line 162 relies on precedence), B14 (`timerSymbolsOff` connected with `bind` and disconnected every turn), B18 (unused variables, debug `print`s, old commented shader code).
+- Document 05 §5.3.1 and playbook §8: turn the throwaway headless checks of Tasks 8–13 into project tests in `app/tests/`, run before every release.
+
+## Analysis (2026-12-17, code read)
+
+- Unused in `main.gd`: `moveLabel`, `randomButtonActive`, `light` (declared, never used); `nRows`; commented-out lines in `_play()`. Seven `print`s in `_symbolsPlayerDelete`, `_play`, `_reset`.
+- The solver lives inside `_play()` and works on the scene (vessel nodes), so it can be tested through the scene: set a board, call `_play()`, check that an unsafe board becomes safe (nim-sum 0) and a safe board loses at least one vessel in one row.
+- Throwaway checks available to turn into tests: win sequence and input lock (`lock_test`), loss lock, reset from the final scene (`reset_test`), B22 timing (`b22_test`), Guardian face reset after/during an animation (`reset_face_*`), UI layout at several widths and real click (`check.gd`).
+- The debug export preset already excludes `tests/*`; the perf-probe preset needs `tests/perf_probe` and stays as it is.
+
+## Decisions
+
+(pending, options given in chat 2026-12-17)
+
+## Steps
+
+- [ ] Decide scope, test form, debug output.
+- [ ] Small fixes (B12, B13, B14, B18).
+- [ ] Tests in `app/tests/` and one command to run them all.
+- [ ] Run tests; user check in the editor.
+- [ ] Docs, commit and push.
+
+## Result
+
+(pending)
