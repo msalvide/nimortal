@@ -504,7 +504,7 @@ Reading:
 
 ---
 
-# Task 8: Win sequence stuck after the Guardian's animation — In progress (2026-12-17)
+# Task 8: Win sequence stuck after the Guardian's animation — Completed [x] (2026-12-17, v0.1.1)
 
 ## Origin
 
@@ -532,9 +532,12 @@ Reading:
   - Decision (user, 2026-12-17): option a — wait for the real end of the fade. `vase.gd` emits `fire_out` when an animated put-out ends; `_symbolsPlayerDelete()` awaits it on the last vessel of the winning move before `_end_game("playerWin")`. Input stays disabled during the wait. The loss path keeps its 1.3 s timer (user: looks right).
   - Headless check: fire out at +1.49 s, camera starts at +1.50 s, `playerWin` at +2.50 s (before: all at +0 s).
 - [x] Separate, by the user: the light mesh of the mountain entry (source of eternal life) must be visible when the doors open. (Done by the user 2026-12-17, commit `9d6d901`.)
-- [ ] User: win a game in the editor and check that the Guardian waits for the last fire.
-- [ ] Commit and push (B22).
+- [x] User: win a game in the editor and check that the Guardian waits for the last fire. (2026-12-17: OK, looks good.)
+- [x] Commit and push (B22): `0d15d9d`, pushed 2026-12-17.
 
 ## Result
 
-(pending)
+- Win sequence works again: Guardian → camera to the entry → doors open (entry light visible, user fix) → final scene; reset from the final scene works.
+- Option A: the Guardian scene carries no script; `main.gd` listens to its AnimationPlayer, so re-exports from Blender are safe.
+- B22 fixed: on a win the end sequence waits for the last fire to go out (`fire_out` signal of `vase.gd`).
+- Also in this task: the user's low-poly redesign committed (`44dadde`).
