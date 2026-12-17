@@ -781,7 +781,9 @@ Reading:
 - [x] Shader: uniforms `cone_base_width`, `cone_top_width` (outline narrows from base to top), `fade_random`, `fade_noise_scale`, `fade_seed` (static noise pattern per vessel, set by `vase.gd`); the dissolve threshold now runs from −softness to 1 so the flame is whole at 0 with any softness.
 - [x] Comparison images (headless renders, 5 option sets × 5 fade steps); user chose.
 - [x] Applied in `vase.tscn` (material) and `vase.gd` (`dissolve_duration` 1.0); 12 project tests pass; build installed on the A11.
-- [ ] User check in the editor and on the A11.
+- [x] User check (2026-12-17): "It looks great"; no parameter changes.
+- [x] Found by the user on the A11 (2026-12-17): after Exit (or Back) the app reopened at the last frame of `playerLose`, because Exit only moves the app to the background (`moveTaskToBack`, decision 2026-12-08, to avoid the quit crash). User decision 2026-12-17: reopening after Exit/Back always starts a fresh game (rejected: fresh only after a game end; keep). `SceneManager.quit_app()` now calls `go_to_main()` after `moveTaskToBack(true)`; Home still resumes. Build installed on the A11.
+- [ ] User check on the A11: Exit and Back (after a loss, mid-game, from the final scene), then reopen.
 - [ ] Docs, commit and push.
 
 ## Result

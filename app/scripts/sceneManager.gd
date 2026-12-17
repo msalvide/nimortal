@@ -44,11 +44,14 @@ func _change_to(scene: PackedScene) -> void:
 ## of quitting. Godot's Android quit ends the process while its render thread
 ## may still draw a frame; in Join the Points! this aborted every time
 ## ("pthread_mutex_lock called on a destroyed mutex", SIGABRT; playbook §3).
+## A fresh main scene is loaded behind it, so reopening after Exit or Back
+## starts a new game (user decision 2026-12-17); Home still resumes.
 ## Other platforms: normal quit.
 func quit_app() -> void:
 	if Engine.has_singleton("AndroidRuntime"):
 		var activity = Engine.get_singleton("AndroidRuntime").getActivity()
 		if activity:
 			activity.moveTaskToBack(true)
+			go_to_main()
 			return
 	get_tree().quit()
