@@ -31,14 +31,14 @@ Status on 2026-12-17. The owner's answers of 2026-12-08 are in `05_issues_and_re
 | B2 | High | Extra vessel node outside `symbols` (script error on click). | **Fixed** by the owner (removed). | [Code] |
 | B3 | High | Quit in the final scene errored (detached main scene still connected). | **Fixed** (Task 3): scenes freed on change; single quit in `SceneManager`. | [Test] |
 | B4 | Medium | Scene instances leaked and stayed connected to `EventBus`. | **Fixed** (Task 3): `change_scene_to_packed()`. | [Test] |
-| B5 | Medium | Reset during the end-of-game sequence does not cancel it (tweens and their callbacks keep running). | **Open** → Task C. Owner's decision (2026-12-08): the UI stays disabled from a win until the final scene. | [Code] / [Inferred] |
+| B5 | Medium | Reset during the end-of-game sequence did not cancel it (tweens and their callbacks kept running). | **Fixed** (Task 12, 2026-12-17): input stays locked from the winning move until the final scene, and from the solver’s last move until `playerLose` ends (owner’s decisions 2026-12-08 and 2026-12-17); checked by the owner in the editor. | [Test] |
 | B6 | Medium | Second visit to the final scene reused the old instance (no fade-in, no timer). | **Fixed** (Task 3). | [Test] |
-| B7 | Medium | Guardian expression not restored on reset. | **Fixed**: `_reset()` stops the `AnimationPlayer`; frame 0 is the neutral face (verified after and during an animation, Task 9). A reset before the camera reaches the Guardian can still let the animation start afterwards (B5). | [Test] |
+| B7 | Medium | Guardian expression not restored on reset. | **Fixed**: `_reset()` stops the `AnimationPlayer`; frame 0 is the neutral face (verified after and during an animation, Task 9). Since Task 12 no reset is possible before the animation has ended. | [Test] |
 | B8 | Medium | Missing source file `images/exitActive.png`. | **Fixed** by the owner (`exitNormal`/`exitPressed`/`exitDisabled`). | [Code] |
 | B9 | Medium | Start-up time and mobile performance. | **Fixed** (Tasks 4–10 and the owner's redesign): A11 60 fps, cold start ≈ 5.4 s, debug APK 78 MB. | [Test] |
 | B10 | Medium | Android quit with `get_tree().quit()` crashed in the previous app. | **Fixed** (Task 3), verified on the A11 (Task 4): quit and Back send the app to the background. | [Test] |
 | B11 | Low | Board state stored three times; end of game read from the fire. | **Partly**: since Task 6 the fire is behind the vessel API (`set_lit`/`is_lit`); the triple storage remains. | [Code] |
-| B12 | Low | `_play()` would loop forever on an empty board; ineffective guard (line 297). | Open (unreachable today). | [Code] |
+| B12 | Low | `_play()` would loop forever on an empty board; ineffective guard (line 300). | Open (unreachable today). | [Code] |
 | B13 | Low | `!a == b` relies on Godot 4 precedence. | Open at line 162 (line 105 now uses `!` on a bool only). | [Code] |
 | B14 | Low | `timerSymbolsOff` connected and disconnected every turn. | Open. | [Code] |
 | B15 | Low | Final scene: fade rectangle covers part of the screen; offsets from an old 2560×1440 layout; `settingButton` off-canvas; final-scene reset button not centred. | Open (UI task). | [Code] |
@@ -67,7 +67,7 @@ The checklist of 2026-12-05 has been run, except where stated: [Test]
 | Extra vessel (B2) | Removed. |
 | Quit in the final scene, editor and phone (B3, B10) | Works; on Android the app goes to the background. |
 | Win → reset in the final scene → win again (B4, B6) | Fade-in, timer and video work on the second visit. |
-| Reset during the Guardian's `playerWin` (B5) | Not re-tested; open (Task C). |
+| Reset during the end-of-game sequence (B5) | Impossible since Task 12: buttons do nothing during the animations (owner, editor, 2026-12-17); input enabled again at the right moment (headless). |
 | Start-up and frame rate on a low-end phone (B9) | Measured on the A11 (document 04 §9). |
 | Light values with physical units | No longer relevant: no lights. |
 | Open a clean copy without `.godot/` (B8) | **Not done** [Unverified]; the Task 2 clone check compared files only. |
@@ -100,7 +100,7 @@ Nothing here is authorised until the owner chooses it as a task.
 
 ### 5.1 Correctness
 
-1. **Task C — end-of-game sequence (B5):** disable the UI from a win until the final scene (owner's decision). Keep references to the running tweens and kill them on reset, and ignore the Guardian's `animation_finished` after a reset.
+1. **Done (Task 12):** end-of-game sequence locked against reset (B5).
 2. **Single source of truth for the board (B11, B12):** a small pure-GDScript class (counts + id lists + `nim_sum()`, `best_move()`, `random_move()`), used by the scene only for display, with headless unit tests in `app/tests/`.
 3. Small fixes: write `isymbol != ind` (B13); connect `timerSymbolsOff` once or with `CONNECT_ONE_SHOT` (B14); remove the remaining unused variables and `print`s (B18).
 
@@ -117,7 +117,7 @@ Nothing here is authorised until the owner chooses it as a task.
 2. Make the Guardian import repeatable (B28): a small headless Godot script in the project that copies mesh and animations from `nimGuardian.glb` into `guardian.tscn`, or an inherited scene from the `.glb`.
 3. Clean the LFS rules (B29) at a convenient moment.
 4. Add localisation (EN/ES) when user-visible texts are added (playbook §8).
-5. Make the game state explicit (an `enum` or a small state machine) instead of relying on input locking and timers (document 02 §7); this also helps B5.
+5. Make the game state explicit (an `enum` or a small state machine) instead of relying on input locking and timers (document 02 §7).
 
 ### 5.4 Game design options (for the owner's consideration)
 

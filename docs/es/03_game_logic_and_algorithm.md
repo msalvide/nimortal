@@ -86,12 +86,12 @@ El jugador selecciona ─► delete ─► [¿tablero vacío?] ─sí─► espe
 
 - **Victoria del jugador:** se detecta en `_symbolsPlayerDelete` cuando ninguna vasija está encendida tras la jugada del jugador. La secuencia del Guardián empieza cuando el último fuego se ha apagado del todo. [Código] [Prueba]
 - **Derrota del jugador:** en `_play()`, `endGame` se calcula tras la jugada del solver y se pasa (con bind) a `_on_timer_symbols_off_timeout`, que llama a `_end_game("playerLose")` 1,3 s después, cuando los últimos fuegos casi se han apagado (al propietario le parece bien ese tiempo). [Código]
-- `_end_game(c)` reactiva la entrada, desactiva delete, pone `resultLabel.text` en `"YOU \nWIN"` o `"YOU \nLOSE"` e inicia la secuencia del Guardián (documento 02). La etiqueta sigue oculta: las líneas que la mostraban están comentadas (propietario, D6). [Código]
-- Una nueva partida requiere el botón reset. El reset se acepta siempre que la entrada está activada, también mientras transcurre la secuencia de fin de partida (B5, abierto). [Código]
+- `_end_game(c)` deja la entrada desactivada, desactiva delete, pone `resultLabel.text` en `"YOU \nWIN"` o `"YOU \nLOSE"` e inicia la secuencia del Guardián (documento 02). La etiqueta sigue oculta: las líneas que la mostraban están comentadas (propietario, D6). [Código]
+- Una nueva partida requiere el botón reset. La entrada queda desactivada durante la secuencia de fin de partida (Tarea 12, B5): tras una derrota, el reset funciona cuando ha terminado `playerLose`; tras una victoria, la siguiente pantalla es la escena final, cuyo botón reset vuelve al juego. [Código] [Prueba]
 
 ## 5. Tablero por defecto
 
-`_reset()` con el interruptor aleatorio apagado (líneas 275–280): [Código]
+`_reset()` con el interruptor aleatorio apagado (líneas 278–283): [Código]
 
 | Fila del código | Capacidad | Ids activos | $x_i$ | Binario |
 |---|---|---|---|---|
@@ -105,7 +105,7 @@ $2 \oplus 3 \oplus 6 \oplus 7 = 0$, así que el tablero por defecto es **seguro*
 
 ## 6. Tablero aleatorio
 
-Con el interruptor aleatorio pulsado, `_reset()` hace, para cada fila $i$ (líneas 263–274): [Código]
+Con el interruptor aleatorio pulsado, `_reset()` hace, para cada fila $i$ (líneas 266–277): [Código]
 
 1. `symbolsOrdered = [1..c_i]` (8 o 9 entradas) y `shuffle()` (RNG global).
 2. `nrand = rng.randi_range(1, c_i)`: el número de vasijas activas, **uniforme en $\{1, …, c_i\}$**.
@@ -185,7 +185,7 @@ Como dice `CLAUDE.md`, el solver hace una jugada legal aleatoria. La fila se eli
 ### 8.6 Estados terminales
 
 - El solver solo se llama tras una jugada del jugador que **no** vació el tablero, así que `_play()` nunca ve el tablero vacío en el flujo normal. [Código]
-- Si se le llamara con el tablero vacío, la rama segura entraría en un bucle infinito (no existe fila no vacía). La guarda de `_on_timer_play_timeout` (`$symbols.get_children().size() > 0`, línea 297) siempre es verdadera (34 hijos) y no protege de esto (B12). [Código]
+- Si se le llamara con el tablero vacío, la rama segura entraría en un bucle infinito (no existe fila no vacía). La guarda de `_on_timer_play_timeout` (`$symbols.get_children().size() > 0`, línea 300) siempre es verdadera (34 hijos) y no protege de esto (B12). [Código]
 - La última jugada ganadora del solver apaga las últimas vasijas y `endGame` lanza la secuencia de derrota 1,3 s después. [Código]
 
 ### 8.7 Ejemplos resueltos
@@ -210,4 +210,4 @@ resultado (5, 4, 0, 1): 5⊕4⊕0⊕1 = 0 → seguro
 
 - Precedencia de operadores: la línea 162 usa `!isymbol == ind`. En Godot 4 el operador `!`/`not` tiene menor precedencia que `==`, así que se lee como `!(isymbol == ind)` (es decir, `isymbol != ind`), que es lo que se pretende. [Código] / [Inferido] (B13: correcto pero fácil de malinterpretar; el análisis del 2026-12-05 se basó en la misma regla.)
 - `int(str(item.get_name()))` convierte el nombre del nodo en el id que usa `symbolsInEachRow` (línea 131). [Código]
-- `_reset()` imprime la nim-suma del tablero nuevo (`print("safe ", safe)`, línea 290): un valor 0 significa que el jugador no puede ganar contra un juego correcto. [Código]
+- `_reset()` imprime la nim-suma del tablero nuevo (`print("safe ", safe)`, línea 293): un valor 0 significa que el jugador no puede ganar contra un juego correcto. [Código]

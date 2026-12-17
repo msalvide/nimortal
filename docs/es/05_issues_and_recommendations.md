@@ -31,14 +31,14 @@ Estado al 2026-12-17. Las respuestas del propietario del 2026-12-08 están en `0
 | B2 | Alta | Nodo de vasija extra fuera de `symbols` (error de script al hacer clic). | **Corregido** por el propietario (eliminado). | [Código] |
 | B3 | Alta | Salir en la escena final daba error (la escena principal separada seguía conectada). | **Corregido** (Tarea 3): escenas liberadas al cambiar; salida única en `SceneManager`. | [Prueba] |
 | B4 | Media | Instancias de escena perdidas que seguían conectadas a `EventBus`. | **Corregido** (Tarea 3): `change_scene_to_packed()`. | [Prueba] |
-| B5 | Media | Un reset durante la secuencia de fin de partida no la cancela (los tweens y sus callbacks siguen). | **Abierto** → Tarea C. Decisión del propietario (2026-12-08): la UI queda desactivada desde una victoria hasta la escena final. | [Código] / [Inferido] |
+| B5 | Media | Un reset durante la secuencia de fin de partida no la cancelaba (los tweens y sus callbacks seguían). | **Corregido** (Tarea 12, 2026-12-17): la entrada queda bloqueada desde la jugada ganadora hasta la escena final, y desde la última jugada del solver hasta que termina `playerLose` (decisiones del propietario 2026-12-08 y 2026-12-17); comprobado por el propietario en el editor. | [Prueba] |
 | B6 | Media | La segunda visita a la escena final reutilizaba la instancia antigua (sin fundido ni temporizador). | **Corregido** (Tarea 3). | [Prueba] |
-| B7 | Media | La expresión del Guardián no se restauraba en el reset. | **Corregido**: `_reset()` detiene el `AnimationPlayer`; el fotograma 0 es la cara neutra (verificado después y durante una animación, Tarea 9). Un reset antes de que la cámara llegue al Guardián todavía puede dejar que la animación empiece después (B5). | [Prueba] |
+| B7 | Media | La expresión del Guardián no se restauraba en el reset. | **Corregido**: `_reset()` detiene el `AnimationPlayer`; el fotograma 0 es la cara neutra (verificado después y durante una animación, Tarea 9). Desde la Tarea 12 no es posible un reset antes de que termine la animación. | [Prueba] |
 | B8 | Media | Faltaba el archivo fuente `images/exitActive.png`. | **Corregido** por el propietario (`exitNormal`/`exitPressed`/`exitDisabled`). | [Código] |
 | B9 | Media | Tiempo de arranque y rendimiento en móvil. | **Corregido** (Tareas 4–10 y rediseño del propietario): A11 a 60 fps, arranque en frío ≈ 5,4 s, APK de depuración 78 MB. | [Prueba] |
 | B10 | Media | Salir con `get_tree().quit()` en Android fallaba en la app anterior. | **Corregido** (Tarea 3), verificado en el A11 (Tarea 4): salir y Atrás envían la app a segundo plano. | [Prueba] |
 | B11 | Baja | Estado del tablero guardado tres veces; fin de partida leído del fuego. | **En parte**: desde la Tarea 6 el fuego queda tras la API de la vasija (`set_lit`/`is_lit`); el triple almacenamiento sigue. | [Código] |
-| B12 | Baja | `_play()` entraría en bucle infinito con el tablero vacío; guarda ineficaz (línea 297). | Abierto (hoy inalcanzable). | [Código] |
+| B12 | Baja | `_play()` entraría en bucle infinito con el tablero vacío; guarda ineficaz (línea 300). | Abierto (hoy inalcanzable). | [Código] |
 | B13 | Baja | `!a == b` depende de la precedencia de Godot 4. | Abierto en la línea 162 (la línea 105 usa ahora `!` solo sobre un bool). | [Código] |
 | B14 | Baja | `timerSymbolsOff` se conecta y desconecta en cada turno. | Abierto. | [Código] |
 | B15 | Baja | Escena final: el rectángulo del fundido cubre parte de la pantalla; offsets de un antiguo diseño a 2560×1440; `settingButton` fuera del lienzo; botón de reset de la escena final no centrado. | Abierto (tarea de UI). | [Código] |
@@ -67,7 +67,7 @@ La lista de comprobación del 2026-12-05 se ha ejecutado, salvo donde se indica:
 | Vasija extra (B2) | Eliminada. |
 | Salir en la escena final, editor y teléfono (B3, B10) | Funciona; en Android la app pasa a segundo plano. |
 | Victoria → reset en la escena final → otra victoria (B4, B6) | Fundido, temporizador y vídeo funcionan en la segunda visita. |
-| Reset durante `playerWin` del Guardián (B5) | No se ha vuelto a probar; abierto (Tarea C). |
+| Reset durante la secuencia de fin de partida (B5) | Imposible desde la Tarea 12: los botones no hacen nada durante las animaciones (propietario, editor, 2026-12-17); la entrada se reactiva en el momento correcto (headless). |
 | Arranque y fps en un teléfono de gama baja (B9) | Medido en el A11 (documento 04 §9). |
 | Valores de luz con unidades físicas | Ya no aplica: no hay luces. |
 | Abrir una copia limpia sin `.godot/` (B8) | **No hecho** [No verificado]; la comprobación del clon de la Tarea 2 solo comparó archivos. |
@@ -100,7 +100,7 @@ Nada de esto está autorizado hasta que el propietario lo elija como tarea.
 
 ### 5.1 Corrección
 
-1. **Tarea C — secuencia de fin de partida (B5):** desactivar la UI desde una victoria hasta la escena final (decisión del propietario). Guardar referencias a los tweens en curso y cancelarlos en el reset, e ignorar el `animation_finished` del Guardián tras un reset.
+1. **Hecho (Tarea 12):** secuencia de fin de partida protegida contra el reset (B5).
 2. **Una sola fuente de verdad para el tablero (B11, B12):** una pequeña clase GDScript pura (conteos + listas de ids + `nim_sum()`, `best_move()`, `random_move()`), que la escena use solo para mostrar, con pruebas unitarias headless en `app/tests/`.
 3. Arreglos pequeños: escribir `isymbol != ind` (B13); conectar `timerSymbolsOff` una sola vez o con `CONNECT_ONE_SHOT` (B14); eliminar las variables sin uso y los `print` restantes (B18).
 
@@ -117,7 +117,7 @@ Nada de esto está autorizado hasta que el propietario lo elija como tarea.
 2. Hacer repetible la importación del Guardián (B28): un pequeño script headless de Godot en el proyecto que copie la malla y las animaciones de `nimGuardian.glb` a `guardian.tscn`, o una escena heredada del `.glb`.
 3. Limpiar las reglas de LFS (B29) en un momento oportuno.
 4. Añadir localización (EN/ES) cuando se añadan textos visibles para el usuario (playbook §8).
-5. Hacer explícito el estado del juego (un `enum` o una pequeña máquina de estados) en lugar de depender del bloqueo de entrada y de temporizadores (documento 02 §7); esto también ayuda con B5.
+5. Hacer explícito el estado del juego (un `enum` o una pequeña máquina de estados) en lugar de depender del bloqueo de entrada y de temporizadores (documento 02 §7).
 
 ### 5.4 Opciones de diseño del juego (a consideración del propietario)
 

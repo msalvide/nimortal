@@ -251,4 +251,13 @@ Define Task 10 with the user (scope proposed in chat 2026-12-17).
 2. Then: push; next task to choose (Task C: B5 reset during the end sequence; UI task: B15, B25, B26, D8; fire fade look; store build).
 
 **Resume point**
-Task 11 closed and pushed (2026-12-17). Next: user chooses the next task (Task C, UI task, fire fade look, store build).
+Task 11 closed and pushed (2026-12-17).
+
+**Update (2026-12-17, Task 12 = Task C)**
+- B5 fixed: input locked during the end sequence (win: until the final scene; loss: until `playerLose` ends; user's choice for the loss path). `SceneManager._change_to()` enables input before every scene change. Headless checks passed; user checked in the editor. Docs 02/03/05 (EN/ES) and `appStatus.md` updated.
+
+**Open items**
+1. Next task to choose: UI task (B15, B25 black bars, B26 2048² UI images, D8 settings), fire fade look, store build, small code clean-ups (B12–B14, B18), project tests in `app/tests/`.
+
+**Resume point**
+Task 12 closed and pushed; user chooses the next task.

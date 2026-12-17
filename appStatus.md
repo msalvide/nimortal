@@ -62,3 +62,7 @@ The entire app is subject to review and potential complete restructuring. The fo
 - Black side bars on wide phone screens; final-scene reset button not centred; `settingButton` not implemented; button images much larger than needed.
 - Fire fade-out look (faster, with a random mask).
 - No music or sound effects yet; no user guidance; no ads; final scene still a video.
+
+### Update 17/12/2026 (Task 12)
+
+- Reset during the end of a game is fixed: the buttons are disabled from a winning move until the final scene, and from the Guardian's last move until his animation ends (owner's decisions). Checked by the owner in the editor.

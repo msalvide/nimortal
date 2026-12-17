@@ -45,7 +45,7 @@ Every important statement carries one of these labels:
 | Name | `config/name = "Nimortal"`; version 0.1.1 only in the export presets | [Code] |
 | Main scene | `res://scenes/main.tscn` (`res://tests/perf_probe/perf_probe.tscn` with the `perfprobe` feature tag) | [Code] |
 | Autoloads | `EventBus`, `SceneManager` | [Code] |
-| Scripts | 6 GDScript files, 550 lines (`main.gd`: 358); 3 shaders; 1 test script | [Code] |
+| Scripts | 6 GDScript files, 562 lines (`main.gd`: 362); 3 shaders; 1 test script | [Code] |
 | Board | 4 rows, 34 vessels; capacities 9, 8, 9, 8 counted from the camera (code order 8, 9, 8, 9) | [Code] |
 | Default board | 7, 6, 3, 2 active counted from the camera; nim-sum 0 (safe) | [Code] [Sim] |
 | Solver | Bouton's nim-sum strategy; random move when the board is safe | [Code] [Sim] |

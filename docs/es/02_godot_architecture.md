@@ -48,6 +48,7 @@ La antigua señal `GuardianAnimationFinished` y el script `nimGuardian.gd` se el
 - `go_to_main()` / `go_to_finalScene()` llaman a `get_tree().change_scene_to_packed()`: Godot libera la escena actual e instancia la otra, así que cada visita ejecuta de nuevo su `_ready()`. Volver al juego tardó 29 ms en PC (2026-12-08). [Código] [Prueba]
 - `quit_app()` es la única salida de la app, conectada a `EventBus.Quit`. En Android llama a `AndroidRuntime.getActivity().moveTaskToBack(true)` (la app pasa a segundo plano, como con Inicio); en otras plataformas, `get_tree().quit()`. Motivo: la salida de Godot en Android hacía fallar la app anterior (playbook §3). [Código] [Prueba en el A11, 2026-12-08]
 - `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)` → `quit_app()`: el botón Atrás de Android se comporta como el botón de salida (decisión del propietario 2026-12-08). [Código] [Prueba]
+- `_change_to(scene)` activa la entrada antes de cada cambio de escena: el bloqueo de entrada pertenece al viewport raíz, que sobrevive a las escenas, y el juego lo mantiene activo hasta la escena final (B5, Tarea 12). [Código] [Prueba]
 
 ## 3. Escenas y jerarquías de nodos
 
@@ -156,8 +157,8 @@ finalScene (Control; offsets right −2550, bottom −1440)
 | Script | Asociado a | Líneas | Resumen |
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 declaraciones de señales. |
-| `sceneManager.gd` | autoload | 46 | Escenas en caché, cambio de escena, salida única, botón Atrás de Android (sección 2.2). |
-| `main.gd` | `main` | 358 | Controlador del juego (este documento y el documento 03). |
+| `sceneManager.gd` | autoload | 54 | Escenas en caché, cambio de escena, salida única, botón Atrás de Android (sección 2.2). |
+| `main.gd` | `main` | 362 | Controlador del juego (este documento y el documento 03). |
 | `vase.gd` | `vase` | 98 | Vasija: fuego, contorno, clic (sección 3.2). |
 | `UI.gd` | `UI`, `UI_finalScene` | 13 | Botones → señales de `EventBus`. |
 | `finalScene.gd` | `finalScene` | 28 | Crea la UI, fundido de entrada, temporizador de 8 s, reset → `SceneManager.go_to_main()`. |
@@ -172,16 +173,16 @@ Mapa de funciones de `main.gd`:
 | `_symbolSelected` | 102–117 | `SymbolSelected` | Alterna la selección de una vasija activa (contorno verde), deselecciona otras filas, activa/desactiva delete. |
 | `_symbolsPlayerDelete` | 119–147 | `SymbolsPlayerDelete` | Aplica la jugada del jugador; si gana, espera el `fire_out` de la última vasija apagada y luego `_end_game("playerWin")`; si no, arranca `timerPlay`. |
 | `_play` | 151–213 | `timerPlay` (1,3 s) | El solver (documento 03): contorno rojo, fuegos apagados, luego `timerSymbolsOff`. |
-| `_end_game(c)` | 215–227 | victoria/derrota | Reactiva la entrada, pone el texto de la etiqueta (la etiqueta sigue oculta), inicia la secuencia del Guardián. |
-| `_reset` | 229–293 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra), cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos, imprime la nim-suma. |
-| `_on_timer_play_timeout` | 296–298 | `timerPlay` | Llama a `_play()`. |
-| `_on_timer_symbols_off_timeout(end)` | 300–304 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, se desconecta. |
-| `_symbolsEmittingOff` | 306–311 | anterior | Quita los contornos del solver; reactiva la entrada. |
-| `_activeGuardianAnimation(p)` | 313–325 | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce `playerWin`/`playerLose`. |
-| `_randomButton` | 327–328 | `RandomButton` | Alterna `randomButtonActive`, que nada lee (el tablero lee `randomButton.button_pressed`). |
-| `_guardianAnimationFinished(name)` | 330–334 | `animation_finished` del Guardián | Si `playerWin`: `_tweendoors()`. |
-| `_tweendoors` | 337–354 | anterior | Cámara a la entrada (2 s) → apertura de puertas (2 s) y `fade_out` (5 s) → la cámara entra (3 s, tras las puertas). |
-| `_on_transition_animation_finished` | 356–358 | `transition.animation_finished` | Rebobina `transition`, llama a `SceneManager.go_to_finalScene()`. |
+| `_end_game(c)` | 215–230 | victoria/derrota | Deja la entrada desactivada (B5), pone el texto de la etiqueta (la etiqueta sigue oculta), inicia la secuencia del Guardián. |
+| `_reset` | 232–296 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra), cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos, imprime la nim-suma. |
+| `_on_timer_play_timeout` | 299–301 | `timerPlay` | Llama a `_play()`. |
+| `_on_timer_symbols_off_timeout(end)` | 303–307 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, se desconecta. |
+| `_symbolsEmittingOff` | 309–315 | anterior | Quita los contornos del solver; reactiva la entrada salvo si la partida ha terminado. |
+| `_activeGuardianAnimation(p)` | 317–329 | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce `playerWin`/`playerLose`. |
+| `_randomButton` | 331–332 | `RandomButton` | Alterna `randomButtonActive`, que nada lee (el tablero lee `randomButton.button_pressed`). |
+| `_guardianAnimationFinished(name)` | 334–338 | `animation_finished` del Guardián | Si `playerWin`: `_tweendoors()`; si `playerLose`: reactiva la entrada. |
+| `_tweendoors` | 341–358 | anterior | Cámara a la entrada (2 s) → apertura de puertas (2 s) y `fade_out` (5 s) → la cámara entra (3 s, tras las puertas). |
+| `_on_transition_animation_finished` | 360–362 | `transition.animation_finished` | Rebobina `transition`, llama a `SceneManager.go_to_finalScene()`. |
 
 Declaraciones sin uso que quedan en `main.gd`: `nRows`, `moveLabel`, `light`, `randomButtonActive` (se escribe, nunca se lee), `quitButton` (asignada, nunca usada), `symbolsInRow`/`isymbol` en `_addVases`. Quedan `print` de depuración (`"user"`, `"play"`, `"reset"`, `"safe "`). [Código] (B18)
 
@@ -235,7 +236,7 @@ sequenceDiagram
   M->>M: si playerWin → _tweendoors → fade_out → SceneManager.go_to_finalScene()
 ```
 
-Medido en headless (2026-12-17): en una victoria, `fire_out` a +1,49 s, cámara a +1,50 s, `playerWin` a +2,50 s; la escena final aparece unos 13,5 s después de la jugada ganadora. [Prueba]
+Medido en headless (2026-12-17): en una victoria, `fire_out` a +1,49 s, cámara a +1,50 s, `playerWin` a +2,50 s; la escena final aparece unos 13,5 s después de la jugada ganadora. La entrada queda bloqueada desde +0,04 s hasta que empieza la escena final (+13,0 s). En una derrota, la entrada queda bloqueada desde la última jugada del jugador hasta que termina `playerLose` (+7,1 s). [Prueba]
 
 ## 7. Máquina de estados del juego (tal como está implementada)
 
@@ -247,21 +248,21 @@ stateDiagram-v2
   TurnoJugador --> TurnoJugador: toca vasija activa (seleccionar/deseleccionar)
   TurnoJugador --> EsperaSolver: delete (≥1 seleccionada) / entrada desactivada
   TurnoJugador --> ApagadoVictoria: delete vacía el tablero / entrada desactivada
-  ApagadoVictoria --> GuardianVictoria: fire_out / entrada activada
+  ApagadoVictoria --> GuardianVictoria: fire_out (la entrada sigue desactivada)
   EsperaSolver --> MuestraSolver: timerPlay 1,3 s / _play()
   MuestraSolver --> TurnoJugador: timerSymbolsOff 1,3 s / entrada activada
   MuestraSolver --> GuardianDerrota: timerSymbolsOff 1,3 s, tablero vacío
-  GuardianDerrota --> TurnoJugador: reset
+  GuardianDerrota --> DerrotaMostrada: playerLose terminada / entrada activada
+  DerrotaMostrada --> TurnoJugador: reset
   GuardianVictoria --> PuertasYFundido: playerWin terminada
-  GuardianVictoria --> TurnoJugador: reset (pero la secuencia puede seguir, B5)
   PuertasYFundido --> EscenaFinal: fade_out terminado / go_to_finalScene
   EscenaFinal --> TurnoJugador: reset / go_to_main (nueva instancia de main)
   EscenaFinal --> [*]: salir (Android: segundo plano)
 ```
 
-Bloqueo de la entrada: `get_tree().get_root().set_disable_input(true)` bloquea **toda** la entrada, incluidos los botones de la UI. Se activa cuando el jugador confirma una jugada. `_symbolsEmittingOff()` o `_end_game()` la reactivan: unos 2,6 s por turno del solver y unos 1,5 s antes de la secuencia de victoria. [Código]
+Bloqueo de la entrada: `get_tree().get_root().set_disable_input(true)` bloquea **toda** la entrada, incluidos los botones de la UI; el botón Atrás de Android sigue funcionando (es una notificación, no un evento de entrada). Se activa cuando el jugador confirma una jugada. Vuelven a habilitar la entrada `_symbolsEmittingOff()` cuando la partida sigue (unos 2,6 s por turno del solver), `_guardianAnimationFinished()` cuando termina `playerLose`, y `SceneManager._change_to()` cuando empieza la escena final. [Código] [Prueba]
 
-Abierto (B5): desde `_end_game()` hasta la escena final la entrada está activada. Un reset en ese tiempo reinicia el tablero y el Guardián, pero los tweens en curso no se cancelan. Sus callbacks todavía pueden iniciar la animación del Guardián o la secuencia de las puertas. Decisión del propietario (2026-12-08): la UI queda desactivada desde una victoria hasta la escena final (Tarea C). [Código] / [Inferido]
+B5 corregido (Tarea 12, 2026-12-17): como la entrada queda bloqueada durante toda la secuencia de fin de partida, un reset no puede solaparse con ella. El propietario comprobó en el editor que los botones no hacen nada durante las animaciones. [Código] [Prueba]
 
 ### 7.1 Cambio de escena
 
@@ -281,7 +282,7 @@ Abierto (B5): desde `_end_game()` hasta la escena final la entrada está activad
 | `Tween` (código) | `main.gd` | Movimientos de cámara (`TRANS_BACK`/`TRANS_CIRC`), apertura/cierre de puertas. | [Código] |
 | Shader + `_process` | `vase.gd`, `quadMeshShader.gdshader` | Movimiento del fuego y disolución de 1,5 s al encender o apagar un fuego. | [Código] |
 
-Los tweens se crean con `create_tween()` y no se guardan ni se cancelan (B5). [Código]
+Los tweens se crean con `create_tween()` y no se guardan ni se cancelan; desde el bloqueo de entrada (B5) ningún reset puede solaparse con ellos. [Código]
 
 ## 9. Carga e instanciación de recursos
 

@@ -48,6 +48,7 @@ The former signal `GuardianAnimationFinished` and the script `nimGuardian.gd` we
 - `go_to_main()` / `go_to_finalScene()` call `get_tree().change_scene_to_packed()`: Godot frees the current scene and instantiates the other, so every visit runs its `_ready()` again. Returning to the game took 29 ms on PC (2026-12-08). [Code] [Test]
 - `quit_app()` is the only quit in the app, connected to `EventBus.Quit`. On Android it calls `AndroidRuntime.getActivity().moveTaskToBack(true)` (the app goes to the background, like Home); elsewhere `get_tree().quit()`. Reason: Godot's quit on Android crashed the previous app (playbook §3). [Code] [Test on the A11, 2026-12-08]
 - `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)` → `quit_app()`: Android Back behaves like the quit button (owner's decision 2026-12-08). [Code] [Test]
+- `_change_to(scene)` enables input before every scene change: the input lock belongs to the root viewport, which outlives the scenes, and the game keeps it on until the final scene (B5, Task 12). [Code] [Test]
 
 ## 3. Scenes and node hierarchies
 
@@ -156,8 +157,8 @@ finalScene (Control; offsets right −2550, bottom −1440)
 | Script | Attached to | Lines | Summary |
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 signal declarations. |
-| `sceneManager.gd` | autoload | 46 | Cached scenes, scene change, single quit, Android Back (section 2.2). |
-| `main.gd` | `main` | 358 | Game controller (this document and document 03). |
+| `sceneManager.gd` | autoload | 54 | Cached scenes, scene change, single quit, Android Back (section 2.2). |
+| `main.gd` | `main` | 362 | Game controller (this document and document 03). |
 | `vase.gd` | `vase` | 98 | Vessel: fire, outline, click (section 3.2). |
 | `UI.gd` | `UI`, `UI_finalScene` | 13 | Buttons → `EventBus` signals. |
 | `finalScene.gd` | `finalScene` | 28 | Builds the UI, fade-in, 8 s timer, reset → `SceneManager.go_to_main()`. |
@@ -172,16 +173,16 @@ finalScene (Control; offsets right −2550, bottom −1440)
 | `_symbolSelected` | 102–117 | `SymbolSelected` | Toggles the selection of an active vessel (green outline), deselects other rows, enables/disables delete. |
 | `_symbolsPlayerDelete` | 119–147 | `SymbolsPlayerDelete` | Applies the player's move; on a win, waits for `fire_out` of the last vessel put out, then `_end_game("playerWin")`; otherwise starts `timerPlay`. |
 | `_play` | 151–213 | `timerPlay` (1.3 s) | The solver (document 03): red outline, fires put out, then `timerSymbolsOff`. |
-| `_end_game(c)` | 215–227 | win/lose | Re-enables input, sets the label text (label stays hidden), starts the Guardian sequence. |
-| `_reset` | 229–293 | start, `Reset` | Clears data, stops the Guardian (neutral face), closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires, prints the nim-sum. |
-| `_on_timer_play_timeout` | 296–298 | `timerPlay` | Calls `_play()`. |
-| `_on_timer_symbols_off_timeout(end)` | 300–304 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, disconnects itself. |
-| `_symbolsEmittingOff` | 306–311 | above | Removes the solver's outlines; re-enables input. |
-| `_activeGuardianAnimation(p)` | 313–325 | `_end_game` | Camera tween to the Guardian (1 s), then plays `playerWin`/`playerLose`. |
-| `_randomButton` | 327–328 | `RandomButton` | Toggles `randomButtonActive`, which nothing reads (the board reads `randomButton.button_pressed`). |
-| `_guardianAnimationFinished(name)` | 330–334 | Guardian `animation_finished` | If `playerWin`: `_tweendoors()`. |
-| `_tweendoors` | 337–354 | above | Camera to the entrance (2 s) → doors open (2 s) and `fade_out` (5 s) → camera moves inside (3 s, after the doors). |
-| `_on_transition_animation_finished` | 356–358 | `transition.animation_finished` | Rewinds `transition`, calls `SceneManager.go_to_finalScene()`. |
+| `_end_game(c)` | 215–230 | win/lose | Leaves input disabled (B5), sets the label text (label stays hidden), starts the Guardian sequence. |
+| `_reset` | 232–296 | start, `Reset` | Clears data, stops the Guardian (neutral face), closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires, prints the nim-sum. |
+| `_on_timer_play_timeout` | 299–301 | `timerPlay` | Calls `_play()`. |
+| `_on_timer_symbols_off_timeout(end)` | 303–307 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, disconnects itself. |
+| `_symbolsEmittingOff` | 309–315 | above | Removes the solver’s outlines; re-enables input unless the game has ended. |
+| `_activeGuardianAnimation(p)` | 317–329 | `_end_game` | Camera tween to the Guardian (1 s), then plays `playerWin`/`playerLose`. |
+| `_randomButton` | 331–332 | `RandomButton` | Toggles `randomButtonActive`, which nothing reads (the board reads `randomButton.button_pressed`). |
+| `_guardianAnimationFinished(name)` | 334–338 | Guardian `animation_finished` | If `playerWin`: `_tweendoors()`; if `playerLose`: re-enables input. |
+| `_tweendoors` | 341–358 | above | Camera to the entrance (2 s) → doors open (2 s) and `fade_out` (5 s) → camera moves inside (3 s, after the doors). |
+| `_on_transition_animation_finished` | 360–362 | `transition.animation_finished` | Rewinds `transition`, calls `SceneManager.go_to_finalScene()`. |
 
 Unused declarations remaining in `main.gd`: `nRows`, `moveLabel`, `light`, `randomButtonActive` (written, never read), `quitButton` (assigned, never used), `symbolsInRow`/`isymbol` in `_addVases`. Debug `print`s remain (`"user"`, `"play"`, `"reset"`, `"safe "`). [Code] (B18)
 
@@ -235,7 +236,7 @@ sequenceDiagram
   M->>M: if playerWin → _tweendoors → fade_out → SceneManager.go_to_finalScene()
 ```
 
-Measured headless (2026-12-17): on a win, `fire_out` at +1.49 s, camera at +1.50 s, `playerWin` at +2.50 s; the final scene appears about 13.5 s after the winning move. [Test]
+Measured headless (2026-12-17): on a win, `fire_out` at +1.49 s, camera at +1.50 s, `playerWin` at +2.50 s; the final scene appears about 13.5 s after the winning move. Input is locked from +0.04 s until the final scene starts (+13.0 s). On a loss, input is locked from the player’s last move until `playerLose` ends (+7.1 s). [Test]
 
 ## 7. Game state machine (as implemented)
 
@@ -247,21 +248,21 @@ stateDiagram-v2
   PlayerTurn --> PlayerTurn: tap active vessel (select/deselect)
   PlayerTurn --> SolverWait: delete (≥1 selected) / input disabled
   PlayerTurn --> WinFade: delete empties the board / input disabled
-  WinFade --> GuardianWin: fire_out / input enabled
+  WinFade --> GuardianWin: fire_out (input stays disabled)
   SolverWait --> SolverShow: timerPlay 1.3 s / _play()
   SolverShow --> PlayerTurn: timerSymbolsOff 1.3 s / input enabled
   SolverShow --> GuardianLose: timerSymbolsOff 1.3 s, board empty
-  GuardianLose --> PlayerTurn: reset
+  GuardianLose --> LossShown: playerLose finished / input enabled
+  LossShown --> PlayerTurn: reset
   GuardianWin --> DoorsAndFade: playerWin finished
-  GuardianWin --> PlayerTurn: reset (but the sequence may continue, B5)
   DoorsAndFade --> FinalScene: fade_out finished / go_to_finalScene
   FinalScene --> PlayerTurn: reset / go_to_main (new main instance)
   FinalScene --> [*]: quit (Android: background)
 ```
 
-Input locking: `get_tree().get_root().set_disable_input(true)` blocks **all** input, including the UI buttons. It is set when the player commits a move. `_symbolsEmittingOff()` or `_end_game()` re-enables it: about 2.6 s per solver turn, about 1.5 s before the win sequence. [Code]
+Input locking: `get_tree().get_root().set_disable_input(true)` blocks **all** input, including the UI buttons; Android Back still works (it is a notification, not an input event). It is set when the player commits a move. It is enabled again by `_symbolsEmittingOff()` when the game goes on (about 2.6 s per solver turn), by `_guardianAnimationFinished()` when `playerLose` ends, and by `SceneManager._change_to()` when the final scene starts. [Code] [Test]
 
-Open (B5): from `_end_game()` until the final scene, input is enabled. A reset during that time resets the board and the Guardian, but the running tweens are not killed. Their callbacks can still start the Guardian animation or the door sequence. Owner's decision (2026-12-08): the UI stays disabled from a win until the final scene (Task C). [Code] / [Inferred]
+B5 fixed (Task 12, 2026-12-17): because input stays locked during the whole end-of-game sequence, a reset cannot overlap it. The owner checked in the editor that the buttons do nothing during the animations. [Code] [Test]
 
 ### 7.1 Scene switching
 
@@ -281,7 +282,7 @@ Open (B5): from `_end_game()` until the final scene, input is enabled. A reset d
 | `Tween` (code) | `main.gd` | Camera moves (`TRANS_BACK`/`TRANS_CIRC`), door opening/closing. | [Code] |
 | Shader + `_process` | `vase.gd`, `quadMeshShader.gdshader` | Fire movement and the 1.5 s dissolve when a fire is lit or put out. | [Code] |
 
-Tweens are created with `create_tween()` and are neither stored nor killed (B5). [Code]
+Tweens are created with `create_tween()` and are neither stored nor killed; since the input lock (B5) no reset can overlap them. [Code]
 
 ## 9. Asset loading and instantiation
 

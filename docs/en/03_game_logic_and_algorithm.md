@@ -86,12 +86,12 @@ Player selects ─► delete ─► [board empty?] ─yes─► wait for the las
 
 - **Player win:** detected in `_symbolsPlayerDelete` when no vessel is lit after the player's move. The Guardian sequence starts once the last fire is fully out. [Code] [Test]
 - **Player loss:** in `_play()`, `endGame` is computed after the solver's move and passed (bound) to `_on_timer_symbols_off_timeout`, which calls `_end_game("playerLose")` 1.3 s later, while the last fires are nearly out (the owner finds this timing right). [Code]
-- `_end_game(c)` re-enables input, disables delete, sets `resultLabel.text` to `"YOU \nWIN"` or `"YOU \nLOSE"`, and starts the Guardian sequence (document 02). The label stays hidden: the lines that showed it are commented out (owner, D6). [Code]
-- A new game requires the reset button. Reset is accepted whenever input is enabled, also while the end-of-game sequence is running (B5, open). [Code]
+- `_end_game(c)` leaves input disabled, disables delete, sets `resultLabel.text` to `"YOU \nWIN"` or `"YOU \nLOSE"`, and starts the Guardian sequence (document 02). The label stays hidden: the lines that showed it are commented out (owner, D6). [Code]
+- A new game requires the reset button. Input stays disabled during the end-of-game sequence (Task 12, B5): after a loss, reset works once `playerLose` has ended; after a win, the next screen is the final scene, whose reset button returns to the game. [Code] [Test]
 
 ## 5. Default board
 
-`_reset()` with the random toggle off (lines 275–280): [Code]
+`_reset()` with the random toggle off (lines 278–283): [Code]
 
 | Code row | Capacity | Active ids | $x_i$ | Binary |
 |---|---|---|---|---|
@@ -105,7 +105,7 @@ $2 \oplus 3 \oplus 6 \oplus 7 = 0$, so the default board is **safe** for the pla
 
 ## 6. Random board
 
-With the random toggle pressed, `_reset()` does, for each row $i$ (lines 263–274): [Code]
+With the random toggle pressed, `_reset()` does, for each row $i$ (lines 266–277): [Code]
 
 1. `symbolsOrdered = [1..c_i]` (8 or 9 entries) and `shuffle()` (global RNG).
 2. `nrand = rng.randi_range(1, c_i)`: the number of active vessels, **uniform on $\{1, …, c_i\}$**.
@@ -185,7 +185,7 @@ As stated in `CLAUDE.md`, the solver makes a random legal move. The row is chose
 ### 8.6 Terminal states
 
 - The solver is only called after a player move that did **not** empty the board, so `_play()` never sees the empty board in normal flow. [Code]
-- If it were called with an empty board, the safe branch would loop forever (no non-empty row exists). The guard in `_on_timer_play_timeout` (`$symbols.get_children().size() > 0`, line 297) is always true (34 children) and does not protect against this (B12). [Code]
+- If it were called with an empty board, the safe branch would loop forever (no non-empty row exists). The guard in `_on_timer_play_timeout` (`$symbols.get_children().size() > 0`, line 300) is always true (34 children) and does not protect against this (B12). [Code]
 - The solver's last winning move puts out the final vessels and `endGame` triggers the loss sequence after 1.3 s. [Code]
 
 ### 8.7 Worked examples
@@ -210,4 +210,4 @@ result (5, 4, 0, 1): 5⊕4⊕0⊕1 = 0 → safe
 
 - Operator precedence: line 162 uses `!isymbol == ind`. In Godot 4 the `!`/`not` operator has lower precedence than `==`, so this reads as `!(isymbol == ind)` (i.e. `isymbol != ind`), which is the intended meaning. [Code] / [Inferred] (B13: correct but easy to misread; the 2026-12-05 analysis relied on the same rule.)
 - `int(str(item.get_name()))` converts the node name back to the id used in `symbolsInEachRow` (line 131). [Code]
-- `_reset()` prints the nim-sum of the new board (`print("safe ", safe)`, line 290): a value of 0 means the player cannot win against correct play. [Code]
+- `_reset()` prints the nim-sum of the new board (`print("safe ", safe)`, line 293): a value of 0 means the player cannot win against correct play. [Code]

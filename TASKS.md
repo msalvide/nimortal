@@ -638,7 +638,7 @@ Reading:
 
 ---
 
-# Task 12: Reset during the end-of-game sequence (Task C: B5, B7) — In progress (2026-12-17)
+# Task 12: Reset during the end-of-game sequence (Task C: B5, B7) — Completed [x] (2026-12-17, v0.1.1)
 
 ## Origin
 
@@ -667,9 +667,10 @@ Reading:
 - [x] `main.gd`: `_end_game()` no longer enables input. `sceneManager.gd`: new `_change_to()` enables input before every scene change (the flag lives on the root viewport, which outlives the scenes).
 - [x] Loss path: `_symbolsEmittingOff(symbolsOff, end)` enables input only when the game goes on; `_guardianAnimationFinished()` enables it when `playerLose` ends.
 - [x] Headless checks (throwaway `lock_test.gd`): win → input disabled at +0.04 s, `playerWin` +2.50 s, enabled at +13.03 s together with the final scene; loss → disabled at +0.04 s, `playerLose` +3.60 s, enabled at +7.11 s when it ends. Regression: reset from the final scene, B22 timing, Guardian reset after/during an animation — unchanged, no errors.
-- [ ] User check in the editor: win and loss; buttons do nothing during the end sequence; after a loss, reset works once the Guardian stops; final scene buttons work.
-- [ ] Commit and push.
+- [x] User check in the editor (2026-12-17): "UI buttons disabled during animations: correct". Re-enabling after `playerLose` and in the final scene: checked headless only.
+- [x] Docs updated (EN/ES 02, 03, 05: B5 fixed, line numbers; `appStatus.md` addendum). Commit and push (`7758868` + this commit, pushed 2026-12-17).
 
 ## Result
 
-(pending)
+- B5 fixed: no reset can overlap the end-of-game sequence (win: locked until the final scene; loss: locked until `playerLose` ends). B7 already fixed by the reset to frame 0 (Task 9).
+- Tween references and a "game counter" were not needed: the input lock removes the overlap.

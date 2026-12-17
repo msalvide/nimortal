@@ -45,7 +45,7 @@ Cada afirmación importante lleva una de estas etiquetas:
 | Nombre | `config/name = "Nimortal"`; la versión 0.1.1 solo está en los presets de exportación | [Código] |
 | Escena principal | `res://scenes/main.tscn` (`res://tests/perf_probe/perf_probe.tscn` con la etiqueta de característica `perfprobe`) | [Código] |
 | Autoloads | `EventBus`, `SceneManager` | [Código] |
-| Scripts | 6 archivos GDScript, 550 líneas (`main.gd`: 358); 3 shaders; 1 script de prueba | [Código] |
+| Scripts | 6 archivos GDScript, 562 líneas (`main.gd`: 362); 3 shaders; 1 script de prueba | [Código] |
 | Tablero | 4 filas, 34 vasijas; capacidades 9, 8, 9, 8 contando desde la cámara (orden del código 8, 9, 8, 9) | [Código] |
 | Tablero por defecto | 7, 6, 3, 2 activas contando desde la cámara; nim-suma 0 (segura) | [Código] [Sim] |
 | Solver | Estrategia de nim-suma de Bouton; jugada aleatoria si el tablero es seguro | [Código] [Sim] |
