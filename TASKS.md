@@ -813,6 +813,7 @@ Reading:
 - [x] User feedback (2026-12-17): direction accepted; the user moved the Guardian above the lintel and lowered the Cycles samples in `NimortalCarved.blend` by hand; next round, cliff first.
 - [x] Cliff, second pass (2026-12-17): vertical buttresses, fluting and erosion gullies; script mode `--cliff-only` replaces only the cliff in the existing file, keeping the user's edits (backup of the file taken first).
 - [x] Cliff material (2026-12-17, user asked): crack cells removed; two-tone colour variation, vertical stains, fine grain plus mid-scale roughness, dark crevices from ambient occlusion (to be baked). Also used by the ledge; applied with `--cliff-only`.
+- [x] Temple, second pass (2026-12-17, user asked): raised gate frame; stepped gate cornice (top kept at the old lintel height); cornice bands on the pylon tops; new material (low-contrast sandstone, faint ashlar joints, worn edges, darker corners); facade UVs for the inscriptions the user will add later (`templeSymbol.png`, `templeInscriptions.png`). Script mode `--temple-only` keeps the user's edits.
 - [ ] Renders (game camera and wide view) judged by the user; next iteration.
 - [ ] (After approval) export to Godot, keep node paths used by `main.gd`, perf probe on the A11, tests.
 

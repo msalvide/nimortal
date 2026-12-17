@@ -13,7 +13,8 @@ Run (repository root):
       --python Blender/tools/build_carved_poc.py -- [--cliff-only] [render_dir]
 Writes Blender/NimortalCarved.blend and, with render_dir, two preview renders.
 --cliff-only opens the existing NimortalCarved.blend and replaces only the cliff
-mesh and the cliff material (also used by the ledge), keeping every other change made by hand in that file.
+mesh and the cliff material (also used by the ledge),
+--temple-only does the same for the temple facade, its mouldings and the gate keeping every other change made by hand in that file.
 """
 import math
 import os
@@ -30,6 +31,7 @@ OUTPUT = os.path.join(ROOT, "Blender", "NimortalCarved.blend")
 TEXTURES = os.path.join(ROOT, "app", "textures")
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 CLIFF_ONLY = "--cliff-only" in args
+TEMPLE_ONLY = "--temple-only" in args
 RENDER_DIR = next((a for a in args if not a.startswith("--")), None)
 
 
@@ -341,6 +343,202 @@ def render_previews(scene):
         print("RENDERED", scene.render.filepath)
 
 
+# --- temple -------------------------------------------------------------------
+FACE_X = DOOR_FRONT_X + 0.45          # front of the pylons at their base
+BACK_X = FRONT_X - 1.2
+TOP_Z = 9.6
+TAPER_X, TAPER_Y = 0.55, 0.45         # how much the pylon top is pulled in
+TEMPLE_OBJECTS = ("temple_facade", "gate_frame", "gate_cornice", "pylon_cornices",
+                  "gate_interior", "doorL_preview", "doorR_preview")
+
+
+def temple_material():
+    """Dressed sandstone: low-contrast colour, faint ashlar joints, worn light
+    edges (pointiness) and darker corners (ambient occlusion)."""
+    mat = bpy.data.materials.new("sandstone_temple_v2")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    L = nt.links.new
+    out = node(nt, "ShaderNodeOutputMaterial", (1400, 0))
+    bsdf = node(nt, "ShaderNodeBsdfPrincipled", (1150, 0))
+    bsdf.inputs["Roughness"].default_value = 0.9
+    coord = node(nt, "ShaderNodeTexCoord", (-1200, 0))
+    # colour: soft two-tone noise
+    n = node(nt, "ShaderNodeTexNoise", (-900, 300))
+    n.inputs["Scale"].default_value = 0.6
+    n.inputs["Detail"].default_value = 6.0
+    L(coord.outputs["Object"], n.inputs["Vector"])
+    tone = node(nt, "ShaderNodeValToRGB", (-650, 300))
+    tone.color_ramp.elements[0].color = (0.55, 0.40, 0.24, 1)
+    tone.color_ramp.elements[1].color = (0.80, 0.65, 0.45, 1)
+    tone.color_ramp.elements[0].position = 0.3
+    tone.color_ramp.elements[1].position = 0.7
+    L(n.outputs["Fac"], tone.inputs["Fac"])
+    # ashlar joints on the facade plane (Blender Y = across, Z = up)
+    sep = node(nt, "ShaderNodeSeparateXYZ", (-950, 0))
+    L(coord.outputs["Object"], sep.inputs["Vector"])
+    comb = node(nt, "ShaderNodeCombineXYZ", (-750, 0))
+    L(sep.outputs["Y"], comb.inputs["X"])
+    L(sep.outputs["Z"], comb.inputs["Y"])
+    brick = node(nt, "ShaderNodeTexBrick", (-550, 0))
+    brick.inputs["Scale"].default_value = 0.45
+    brick.inputs["Mortar Size"].default_value = 0.012
+    brick.inputs["Brick Width"].default_value = 1.4
+    brick.inputs["Row Height"].default_value = 0.55
+    brick.inputs["Color1"].default_value = (1, 1, 1, 1)
+    brick.inputs["Color2"].default_value = (0.93, 0.93, 0.93, 1)
+    brick.inputs["Mortar"].default_value = (0.72, 0.72, 0.72, 1)
+    L(comb.outputs["Vector"], brick.inputs["Vector"])
+    # worn edges: pointiness, broken up by noise
+    geo = node(nt, "ShaderNodeNewGeometry", (-950, -350))
+    wn = node(nt, "ShaderNodeTexNoise", (-950, -550))
+    wn.inputs["Scale"].default_value = 6.0
+    L(coord.outputs["Object"], wn.inputs["Vector"])
+    wear = node(nt, "ShaderNodeMath", (-700, -400), operation="MULTIPLY")
+    L(geo.outputs["Pointiness"], wear.inputs[0])
+    L(wn.outputs["Fac"], wear.inputs[1])
+    wearr = node(nt, "ShaderNodeMapRange", (-500, -400))
+    wearr.inputs["From Min"].default_value = 0.30
+    wearr.inputs["From Max"].default_value = 0.42
+    wearr.inputs["To Min"].default_value = 1.0
+    wearr.inputs["To Max"].default_value = 1.25
+    L(wear.outputs["Value"], wearr.inputs["Value"])
+    # corners: ambient occlusion
+    ao = node(nt, "ShaderNodeAmbientOcclusion", (-700, -700))
+    ao.inputs["Distance"].default_value = 0.8
+    aor = node(nt, "ShaderNodeMapRange", (-500, -700))
+    aor.inputs["From Min"].default_value = 0.2
+    aor.inputs["To Min"].default_value = 0.45
+    L(ao.outputs["AO"], aor.inputs["Value"])
+    col = tone.outputs["Color"]
+    for i, fac in enumerate((brick.outputs["Color"], wearr.outputs["Result"], aor.outputs["Result"])):
+        m = node(nt, "ShaderNodeMix", (-250 + 250 * i, 200), data_type="RGBA", blend_type="MULTIPLY")
+        m.inputs["Factor"].default_value = 1.0
+        L(col, m.inputs["A"])
+        L(fac, m.inputs["B"])
+        col = m.outputs["Result"]
+    L(col, bsdf.inputs["Base Color"])
+    # bump: joints plus a fine grain
+    grain = node(nt, "ShaderNodeTexNoise", (400, -400))
+    grain.inputs["Scale"].default_value = 12.0
+    grain.inputs["Detail"].default_value = 8.0
+    L(coord.outputs["Object"], grain.inputs["Vector"])
+    h = node(nt, "ShaderNodeMath", (650, -300), operation="MULTIPLY_ADD")
+    h.inputs[1].default_value = 0.15
+    L(grain.outputs["Fac"], h.inputs[0])
+    L(brick.outputs["Fac"], h.inputs[2])
+    bmp = node(nt, "ShaderNodeBump", (900, -300))
+    bmp.inputs["Strength"].default_value = 0.35
+    bmp.inputs["Distance"].default_value = 0.03
+    bmp.invert = True
+    L(h.outputs["Value"], bmp.inputs["Height"])
+    L(bmp.outputs["Normal"], bsdf.inputs["Normal"])
+    L(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
+def join(name, objs):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.join()
+    objs[0].name = objs[0].data.name = name
+    return objs[0]
+
+
+def build_temple(coll):
+    """The facade carved from one block, plus its mouldings; returns nothing."""
+    temple = box_mesh("temple_facade", coll, Vector((BACK_X, -6.4, PLATFORM_Y - 0.06)),
+                      Vector((FACE_X, 6.4, TOP_Z)), taper_top=(TAPER_X, TAPER_Y))
+    # central gate block: cut the pylons apart above it
+    boolean(temple, box_mesh("gap", coll, Vector((FACE_X - 1.4, -1.45, 6.82)), Vector((FACE_X + 1, 1.45, TOP_Z + 1))))
+    # door opening (the game's doors sit in it)
+    boolean(temple, box_mesh("door_cut", coll, Vector((DOOR_FRONT_X - 0.8, -DOOR_HALF_W, DOOR_BOTTOM)),
+                             Vector((FACE_X + 1, DOOR_HALF_W, DOOR_TOP))))
+    # vertical channels (flag-pole niches) on each pylon
+    for y0 in (-4.2, -2.6, 2.6, 4.2):
+        boolean(temple, box_mesh("channel", coll, Vector((FACE_X - 0.85, y0 - 0.18, PLATFORM_Y + 0.2)),
+                                 Vector((FACE_X + 1, y0 + 0.18, 6.4))))
+    # small square holes
+    rng = random.Random(16)
+    for side in (-1, 1):
+        for _ in range(9):
+            y = side * rng.uniform(1.9, 5.6)
+            z = rng.uniform(4.0, 8.9)
+            boolean(temple, box_mesh("hole", coll, Vector((FACE_X - 1.2, y - 0.09, z - 0.09)),
+                                     Vector((FACE_X + 1, y + 0.09, z + 0.09))))
+    # raised frame around the door: two jambs and a lintel
+    fx0, fx1 = FACE_X - 0.1, FACE_X + 0.1
+    w = DOOR_HALF_W
+    frame = [box_mesh("f", coll, Vector((fx0, -w - 0.32, DOOR_BOTTOM)), Vector((fx1, -w, DOOR_TOP))),
+             box_mesh("f", coll, Vector((fx0, w, DOOR_BOTTOM)), Vector((fx1, w + 0.32, DOOR_TOP))),
+             box_mesh("f", coll, Vector((fx0, -w - 0.42, DOOR_TOP)), Vector((fx1 + 0.04, w + 0.42, DOOR_TOP + 0.38)))]
+    join("gate_frame", frame)
+    # gate cornice (the Guardian's lintel): roll, then a flared (cavetto-like) band;
+    # its top stays at 6.82, as before
+    gx = FACE_X - 1.2
+    parts = [box_mesh("c", coll, Vector((gx, -1.55, 6.40)), Vector((FACE_X + 0.06, 1.55, 6.48)))]
+    for k, (z0, z1, out_x, out_y) in enumerate(((6.48, 6.58, 0.10, 1.60), (6.58, 6.68, 0.18, 1.66),
+                                               (6.68, 6.76, 0.26, 1.72), (6.76, 6.82, 0.32, 1.78))):
+        parts.append(box_mesh("c", coll, Vector((gx, -out_y, z0)), Vector((FACE_X + out_x, out_y, z1))))
+    join("gate_cornice", parts)
+    # cornice bands along the top of each pylon, following the taper
+    top_front = FACE_X - TAPER_X
+    bands = []
+    for side in (-1, 1):
+        y_in, y_out = 1.45, 6.4 - TAPER_Y
+        lo_y, hi_y = (-y_out - 0.12, -y_in) if side < 0 else (y_in, y_out + 0.12)
+        for z0, z1, dx in ((TOP_Z - 0.55, TOP_Z - 0.45, 0.06), (TOP_Z - 0.45, TOP_Z - 0.2, 0.14),
+                           (TOP_Z - 0.2, TOP_Z, 0.24)):
+            bands.append(box_mesh("b", coll, Vector((BACK_X, lo_y, z0)), Vector((top_front + 0.03 + dx, hi_y, z1))))
+    join("pylon_cornices", bands)
+    # dark interior behind the doors; the game's two doors (plain slabs, preview only)
+    inner = box_mesh("gate_interior", coll, Vector((DOOR_FRONT_X - 0.9, -DOOR_HALF_W, DOOR_BOTTOM)),
+                     Vector((DOOR_FRONT_X - 0.8, DOOR_HALF_W, DOOR_TOP)))
+    doors = [box_mesh(name, coll, Vector((DOOR_FRONT_X - 0.76, y0, DOOR_BOTTOM)),
+                      Vector((DOOR_FRONT_X - 0.1, y1, DOOR_TOP)))
+             for name, y0, y1 in (("doorL_preview", -DOOR_HALF_W, 0.0), ("doorR_preview", 0.0, DOOR_HALF_W))]
+    stone = temple_material()
+    dark = flat_material("gate_dark", (0.02, 0.015, 0.01))
+    wood = flat_material("door_wood", (0.16, 0.09, 0.05))
+    for name in ("temple_facade", "gate_frame", "gate_cornice", "pylon_cornices"):
+        o = bpy.data.objects[name]
+        o.data.materials.clear()
+        for p in o.data.polygons:
+            p.material_index = 0
+        o.data.materials.append(stone)
+    inner.data.materials.append(dark)
+    for d in doors:
+        d.data.materials.append(wood)
+    # UVs on the facade, for the inscriptions the user will add later
+    bpy.ops.object.select_all(action="DESELECT")
+    temple.select_set(True)
+    bpy.context.view_layer.objects.active = temple
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.02)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+if TEMPLE_ONLY:
+    # Keep everything else in the existing file (the user's edits included).
+    bpy.ops.wm.open_mainfile(filepath=OUTPUT)
+    coll = bpy.data.collections["carved"]
+    for name in TEMPLE_OBJECTS + ("cornice",):
+        if name in bpy.data.objects:
+            bpy.data.objects.remove(bpy.data.objects[name], do_unlink=True)
+    build_temple(coll)
+    for name in TEMPLE_OBJECTS:
+        o = bpy.data.objects[name]
+        print(f"MESH {name}: {sum(len(p.vertices) - 2 for p in o.data.polygons)} tris")
+    bpy.ops.wm.save_as_mainfile(filepath=OUTPUT)
+    print("SAVED", OUTPUT)
+    render_previews(bpy.context.scene)
+    sys.exit(0)
+
+
 if CLIFF_ONLY:
     # Keep everything else in the existing file (the user's edits included).
     bpy.ops.wm.open_mainfile(filepath=OUTPUT)
@@ -407,46 +605,8 @@ bpy.data.objects.remove(vase_src, do_unlink=True)
 # 2. Cliff
 cliff = link(bpy.data.objects.new("cliff", cliff_mesh()), coll_new)
 
-# 3. Temple facade, carved: one block of the same stone, then cuts
-FACE_X = DOOR_FRONT_X + 0.45          # front of the pylons at their base
-BACK_X = FRONT_X - 1.2
-TOP_Z = 9.6
-temple = box_mesh("temple_facade", coll_new, Vector((BACK_X, -6.4, PLATFORM_Y - 0.06)),
-                  Vector((FACE_X, 6.4, TOP_Z)), taper_top=(0.55, 0.45))
-# central gate block: cut the pylons apart above the gate block, leaving a lower centre
-gap = box_mesh("gap", coll_new, Vector((FACE_X - 1.4, -1.45, 6.82)), Vector((FACE_X + 1, 1.45, TOP_Z + 1)))
-boolean(temple, gap)
-# door opening (the game's doors sit in it)
-door = box_mesh("door_cut", coll_new, Vector((DOOR_FRONT_X - 0.8, -DOOR_HALF_W, DOOR_BOTTOM)),
-                Vector((FACE_X + 1, DOOR_HALF_W, DOOR_TOP)))
-boolean(temple, door)
-# door frame recess (a shallow, wider surround)
-frame = box_mesh("frame_cut", coll_new, Vector((FACE_X - 0.12, -1.0, DOOR_BOTTOM)),
-                 Vector((FACE_X + 1, 1.0, DOOR_TOP + 0.45)))
-boolean(temple, frame)
-# vertical channels (flag-pole niches) on each pylon
-for y0 in (-4.2, -2.6, 2.6, 4.2):
-    ch = box_mesh("channel", coll_new, Vector((FACE_X - 0.85, y0 - 0.18, PLATFORM_Y + 0.2)),
-                  Vector((FACE_X + 1, y0 + 0.18, 6.4)))
-    boolean(temple, ch)
-# small square holes
-rng = random.Random(16)
-for side in (-1, 1):
-    for _ in range(9):
-        y = side * rng.uniform(1.9, 5.6)
-        z = rng.uniform(4.0, 8.9)
-        hole = box_mesh("hole", coll_new, Vector((FACE_X - 1.2, y - 0.09, z - 0.09)),
-                        Vector((FACE_X + 1, y + 0.09, z + 0.09)))
-        boolean(temple, hole)
-# cornice over the gate (the Guardian's lintel)
-cornice = box_mesh("cornice", coll_new, Vector((FACE_X - 1.2, -1.75, 6.52)), Vector((FACE_X + 0.25, 1.75, 6.82)))
-# dark interior behind the doors
-inner = box_mesh("gate_interior", coll_new, Vector((DOOR_FRONT_X - 0.9, -DOOR_HALF_W, DOOR_BOTTOM)),
-                 Vector((DOOR_FRONT_X - 0.8, DOOR_HALF_W, DOOR_TOP)))
-# the game's two doors (as plain slabs, for the preview)
-for name, y0, y1 in (("doorL_preview", -DOOR_HALF_W, 0.0), ("doorR_preview", 0.0, DOOR_HALF_W)):
-    box_mesh(name, coll_new, Vector((DOOR_FRONT_X - 0.76, y0, DOOR_BOTTOM)),
-             Vector((DOOR_FRONT_X - 0.1, y1, DOOR_TOP)))
+# 3. Temple facade, carved
+build_temple(coll_new)
 # rock ledge under the facade and ground
 ledge = box_mesh("ledge", coll_new, Vector((BACK_X, -9.5, -3.2)), Vector((DOOR_FRONT_X + 0.9, 9.5, PLATFORM_Y - 0.05)))
 bpy.ops.object.select_all(action="DESELECT")
@@ -461,20 +621,11 @@ gbm.to_mesh(ground.data)
 gbm.free()
 
 # 4. Materials
-sandstone = stone_material("sandstone_temple", (0.42, 0.29, 0.16), (0.80, 0.64, 0.43), scale=0.8, bump=0.25, crack_dark=0.88)
 cliffstone = cliff_material()
 sand = stone_material("sand", (0.55, 0.42, 0.27), (0.80, 0.66, 0.46), scale=6.0, bump=0.2)
-dark = flat_material("gate_dark", (0.02, 0.015, 0.01))
-wood = flat_material("door_wood", (0.16, 0.09, 0.05))
-for o in (temple,):
-    o.data.materials.clear()
-    for p in o.data.polygons:
-        p.material_index = 0
-for o, m in ((temple, sandstone), (cornice, sandstone), (ledge, cliffstone), (cliff, cliffstone),
-             (ground, sand), (inner, dark)):
+for o, m in ((ledge, cliffstone), (cliff, cliffstone),
+             (ground, sand)):
     o.data.materials.append(m)
-for n in ("doorL_preview", "doorR_preview"):
-    bpy.data.objects[n].data.materials.append(wood)
 
 # 5. Light: warm low sun from the left-front, warm sky
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
