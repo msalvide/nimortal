@@ -213,7 +213,10 @@ func _play():
 	$timerSymbolsOff.start()
 
 func _end_game(c):
-	get_tree().get_root().set_disable_input(false)
+	# B5 (Task 12, 2026-12-17): input stays disabled during the end sequence, so a
+	# reset cannot overlap it. Loss: enabled again when playerLose ends
+	# (_guardianAnimationFinished). Win: enabled again by SceneManager when the
+	# final scene starts.
 	deleteButton.disabled = true
 	var guardianAnimation = ""
 	if(c != "playerWin"):
@@ -300,15 +303,16 @@ func _on_timer_play_timeout() -> void:
 func _on_timer_symbols_off_timeout(end) -> void:
 	if(end):
 		_end_game("playerLose")
-	_symbolsEmittingOff(symbolsToDelete)
+	_symbolsEmittingOff(symbolsToDelete, end)
 	$timerSymbolsOff.disconnect("timeout", _on_timer_symbols_off_timeout)  #Pasa varias veces. Desconectar para evitar error "Signal is already connected.."
 
-func _symbolsEmittingOff(symbolsOff) -> void:
+func _symbolsEmittingOff(symbolsOff, end: bool) -> void:
 	for i in symbolsOff.size():
 		var target_node := $symbols.get_node_or_null(symbolsOff[i])
 		if target_node != null and target_node.has_method("set_outline_enabled"):
 			target_node.set_outline_enabled(false)
-	get_tree().get_root().set_disable_input(false)
+	if not end:
+		get_tree().get_root().set_disable_input(false)
 	
 func _activeGuardianAnimation(p):
 	var tweenCamera = create_tween()
@@ -329,7 +333,7 @@ func _randomButton(button):
 	
 func _guardianAnimationFinished(animationName):
 	if(animationName != "playerWin"):
-		pass
+		get_tree().get_root().set_disable_input(false)  # loss: reset and quit work again (B5)
 	else:
 		_tweendoors()
 	

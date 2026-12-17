@@ -25,11 +25,19 @@ func _notification(what: int) -> void:
 
 
 func go_to_main() -> void:
-	get_tree().change_scene_to_packed(MAIN_SCENE)
+	_change_to(MAIN_SCENE)
 
 
 func go_to_finalScene() -> void:
-	get_tree().change_scene_to_packed(FINAL_SCENE)
+	_change_to(FINAL_SCENE)
+
+
+## Every scene starts with input enabled. The flag belongs to the root viewport,
+## which outlives the scenes; the game keeps it off during its end sequence
+## (B5, Task 12, 2026-12-17).
+func _change_to(scene: PackedScene) -> void:
+	get_tree().get_root().set_disable_input(false)
+	get_tree().change_scene_to_packed(scene)
 
 
 ## Leaves the app. Android: the app goes to the background, like Home, instead

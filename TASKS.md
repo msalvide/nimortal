@@ -659,14 +659,15 @@ Reading:
 ## Decisions
 
 - 2026-12-08 (user): win → UI disabled until the final scene (quit button included; Android Back still leaves).
-- Loss path: pending (options given in chat 2026-12-17).
+- 2026-12-17 (user): loss → UI disabled from the solver's last move until `playerLose` ends (option "lock until the animation ends"; rejected: lock only the camera move; reset cancels everything).
 
 ## Steps
 
-- [ ] Decide the loss path.
-- [ ] `main.gd`: input stays disabled from the winning move to the final scene; enabled again when the final scene starts.
-- [ ] Loss path as decided.
-- [ ] Headless checks (win, loss, reset at each stage); user check in the editor.
+- [x] Decide the loss path (user, 2026-12-17: lock until `playerLose` ends).
+- [x] `main.gd`: `_end_game()` no longer enables input. `sceneManager.gd`: new `_change_to()` enables input before every scene change (the flag lives on the root viewport, which outlives the scenes).
+- [x] Loss path: `_symbolsEmittingOff(symbolsOff, end)` enables input only when the game goes on; `_guardianAnimationFinished()` enables it when `playerLose` ends.
+- [x] Headless checks (throwaway `lock_test.gd`): win → input disabled at +0.04 s, `playerWin` +2.50 s, enabled at +13.03 s together with the final scene; loss → disabled at +0.04 s, `playerLose` +3.60 s, enabled at +7.11 s when it ends. Regression: reset from the final scene, B22 timing, Guardian reset after/during an animation — unchanged, no errors.
+- [ ] User check in the editor: win and loss; buttons do nothing during the end sequence; after a loss, reset works once the Guardian stops; final scene buttons work.
 - [ ] Commit and push.
 
 ## Result
