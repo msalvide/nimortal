@@ -1,7 +1,7 @@
 extends Control
 
 @onready var transition = $transition
-@onready var video = $transition/VideoStreamPlayer
+@onready var video = $videoFrame/VideoStreamPlayer
 
 #var main = preload("res://scenes/main.tscn")
 

@@ -69,8 +69,6 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -2550.0
-offset_bottom = -1440.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_41gd5")
@@ -80,24 +78,31 @@ libraries = {
 &"": SubResource("AnimationLibrary_6cbdr")
 }
 
-[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="transition"]
-anchors_preset = -1
-anchor_left = 0.004
-anchor_right = 0.004
-offset_left = -20.2
-offset_top = -9.0
-offset_right = 1293.88
-offset_bottom = 724.0
+[node name="videoFrame" type="AspectRatioContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+ratio = 1.7778
+stretch_mode = 3
+
+[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="videoFrame"]
+layout_mode = 2
 stream = ExtResource("2_6s7t2")
 autoplay = true
 expand = true
 
 [node name="ColorRect" type="ColorRect" parent="."]
 layout_mode = 1
-offset_left = 639.0
-offset_top = 361.0
-offset_right = 1919.0
-offset_bottom = 1081.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="Timer" type="Timer" parent="."]

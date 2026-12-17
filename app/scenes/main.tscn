@@ -169,7 +169,7 @@ offset_bottom = 1440.0
 color = Color(0, 0, 0, 1)
 
 [node name="mountain" type="MeshInstance3D" parent="."]
-transform = Transform3D(-1.2239188e-06, 0, 1, 0, 28, 0, -28, 0, -4.371139e-08, 4.531669, 2.606367, 0)
+transform = Transform3D(-1.6522904e-06, 0, 1, 0, 28, 0, -37.8, 0, -4.371139e-08, 4.531669, 2.606367, 0)
 mesh = SubResource("QuadMesh_tbgi4")
 surface_material_override/0 = SubResource("StandardMaterial3D_tefeu")
 

@@ -695,13 +695,16 @@ Reading:
 
 ## Decisions
 
-(pending, options given in chat 2026-12-17)
+- 2026-12-17 (user), B25: fill the screen — stretch aspect `expand`, UI anchored, scenery widened so no grey strips, final-scene video covers the screen (rejected: coloured bars; keep as is).
+- 2026-12-17 (user), B26: import limit 256 px; source PNGs untouched (rejected: resize the sources; leave as is).
+- 2026-12-17 (user), D8: `settingButton` stays, hidden and out of view; its function comes later (rejected: remove; show inactive).
 
 ## Steps
 
-- [ ] Decide: wide screens (B25), image size (B26), `settingButton` (D8).
-- [ ] Implement as decided; final scene layout (B15).
-- [ ] Check: screenshots at 16:9 and 19.5:9; A11; user check in the editor.
+- [x] Decide: wide screens (B25), image size (B26), `settingButton` (D8).
+- [x] Implement: `project.godot` stretch aspect `expand`; `main.tscn` mountain 1.35× wider (28 → 37.8); `UI.tscn` root full-screen with `mouse_filter = ignore`, button row anchored bottom-centre, result label centred, `settingButton` `visible = false` (still at x = 2260); `UI_finalScene.tscn` reset button anchored bottom-centre; `finalScene.tscn` root without the old offsets, video inside an `AspectRatioContainer` (16:9, cover), fade rectangle full-screen (B15); `finalScene.gd` new video path; 12 image imports `size_limit = 256`.
+- [x] Checks (2026-12-17): headless screenshots at 1280, 1560 and 1600 × 720 — button row centred at every width, quit at (50, 50), no grey strips at the start, Guardian and entry camera positions; real mouse click on a vase still selects it; final-scene video covers the screen (1600 × 900 at 20:9, crops 90 px top and bottom); win sequence → final scene unchanged. A11: APK 57.0 MB (Task 10 build: 78.1 MB), full screen without bars, no Godot errors in logcat.
+- [ ] User check in the editor and on the A11.
 - [ ] Docs, commit and push.
 
 ## Result
