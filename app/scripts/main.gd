@@ -165,8 +165,10 @@ func _resolve_vase_node(symbol: Variant) -> Node:
 func _symbolsPlayerDelete(button):
 	deleteButton.disabled = true
 	get_tree().get_root().set_disable_input(true)
+	var lastPutOut: Node = null
 	for item in $symbols.get_children():
 		if(item.get_meta("selected")):
+			lastPutOut = item
 			item.set_meta("selected", false)
 			if item.has_method("set_outline_enabled"):
 				item.set_outline_enabled(false)
@@ -183,6 +185,11 @@ func _symbolsPlayerDelete(button):
 		if(item.is_lit()):
 			endGame = false
 	if(endGame):
+		# B22 (2026-12-17): start the Guardian only once the last fire is fully out.
+		# All the vessels of this move fade together, so waiting for one is enough.
+		# Input stays disabled meanwhile (set above; _end_game() enables it again).
+		if lastPutOut != null and lastPutOut.has_signal("fire_out"):
+			await lastPutOut.fire_out
 		_end_game("playerWin")
 	else:
 		$timerPlay.start()

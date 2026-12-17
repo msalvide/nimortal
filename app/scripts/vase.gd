@@ -4,6 +4,9 @@ extends Node3D
 ## inside this script and scene.
 ## Clicking the vessel asks the game to select it (EventBus.SymbolSelected).
 
+## Emitted when an animated put-out ends and the fire is fully gone (B22, 2026-12-17).
+signal fire_out
+
 @onready var fatuo: MeshInstance3D = get_node("Area3D/vaseFatuo/fatuo")
 
 @export var selection_outline_material: Material
@@ -74,6 +77,7 @@ func _process(delta: float) -> void:
 			dissolving = false
 			if not fire_enabled:
 				fatuo.visible = false  # an invisible quad still costs pixels
+				fire_out.emit()
 
 	# 2. Fire speed follows its intensity (1 = fully lit, 0 = out)
 	var fire_intensity = 1.0 - dissolve_amount

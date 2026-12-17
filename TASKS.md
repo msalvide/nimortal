@@ -476,7 +476,7 @@ Reading:
 
 ---
 
-# Task 7: Compatibility as the project's default renderer — In progress (2026-12-17)
+# Task 7: Compatibility as the project's default renderer — Completed [x] (2026-12-17, v0.1.1)
 
 ## Origin
 
@@ -495,8 +495,8 @@ Reading:
 - [x] User: close the Godot editor (it can overwrite `project.godot`). (2026-12-17: editor was closed when the changes were applied.)
 - [x] Apply the changes (2026-12-17; `project.godot` and `export_presets.cfg` edited, preset 0 = "Android debug", preset 1 = "Android perf probe").
 - [x] Export; check the log on the A11 says "Compatibility" with no AA error. (2026-12-17: log "OpenGL ES 3.2 ... - Compatibility - Adreno (TM) 506", no AA message. With the redesigned scene: 60 fps (V-Sync cap; was 2–3), cold start 8.3 s (`Start proc` → `reset`; was 9.2 s), debug APK 244 MB (was 481 MB). Note: this build already contained the redesign and the unfinished Task 8 code.)
-- [ ] User: open the editor (it restarts in Compatibility) and check the game on the PC.
-- [ ] Commit and push.
+- [x] User: open the editor (it restarts in Compatibility) and check the game on the PC. (2026-12-17: OK.)
+- [x] Commit and push (`c2091a5`, fix-forward `6d039d4`, pushed 2026-12-17).
 
 ## Result
 
@@ -526,8 +526,14 @@ Reading:
 - [x] Fix break 2 in `main.gd` (temple door paths): `_tweendoors()` and `_reset()` use `$temple/temple/templeDL|DR`.
 - [x] Guardian wiring: option A (user 2026-12-17). `main.gd` `_ready()` connects `$guardian/nimGuardian/AnimationPlayer.animation_finished`; script and connection removed from `guardian.tscn` (`load_steps` 19 → 18); `nimGuardian.gd` and `EventBus.GuardianAnimationFinished` deleted.
 - [x] Headless check (Godot 4.5.1, throwaway scripts in the scratchpad, not in the project): `playerWin` → camera to the entry → doors open (templeDL z 0.21 → 0.51) → `finalScene` at 13.5 s; reset from the final scene → `main` with doors closed; `_reset()` with open doors closes them. No errors. Not checked: the look (door travel, camera framing) — headless draws nothing.
-- [ ] User: win a game in the editor; doors open, final scene follows; reset from the final scene works.
-- [ ] Commit and push.
+- [x] User: win a game in the editor; doors open, final scene follows; reset from the final scene works. (2026-12-17: all OK.)
+- [x] Commit and push: user chose one commit for the redesign + Task 8 (`44dadde`, pushed 2026-12-17).
+- [x] B22 (moved here from Task C at the user's request, 2026-12-17): on a player win the Guardian's animation starts while the last fires are still going out; it must wait until the last vessel is out, as on a loss.
+  - Decision (user, 2026-12-17): option a — wait for the real end of the fade. `vase.gd` emits `fire_out` when an animated put-out ends; `_symbolsPlayerDelete()` awaits it on the last vessel of the winning move before `_end_game("playerWin")`. Input stays disabled during the wait. The loss path keeps its 1.3 s timer (user: looks right).
+  - Headless check: fire out at +1.49 s, camera starts at +1.50 s, `playerWin` at +2.50 s (before: all at +0 s).
+- [x] Separate, by the user: the light mesh of the mountain entry (source of eternal life) must be visible when the doors open. (Done by the user 2026-12-17, commit `9d6d901`.)
+- [ ] User: win a game in the editor and check that the Guardian waits for the last fire.
+- [ ] Commit and push (B22).
 
 ## Result
 
