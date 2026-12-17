@@ -82,6 +82,7 @@ for k in used:
     kb.data.foreach_set("co", (lco + off.reshape(-1, 3)).ravel())
     kb.slider_min = kbs[k].slider_min
     kb.slider_max = kbs[k].slider_max
+    kb.value = kbs[k].value  # static value as in the source (a new key may not start at 0)
 for k in used:
     lm.attributes.remove(lm.attributes["sk_" + k])
 
@@ -98,6 +99,11 @@ def copy_anim(src_ad, dst_owner):
         for s in track.strips:
             ns = nt.strips.new(s.name, int(s.frame_start), s.action)
             ns.action_slot = s.action_slot
+            # strips.new() sizes the strip before the slot is set: copy the timing explicitly
+            ns.action_frame_start, ns.action_frame_end = s.action_frame_start, s.action_frame_end
+            ns.frame_start, ns.frame_end = s.frame_start, s.frame_end
+            ns.blend_type, ns.extrapolation = s.blend_type, s.extrapolation
+            ns.scale, ns.repeat = s.scale, s.repeat
     if src_ad.action:
         ad.action = src_ad.action
         ad.action_slot = src_ad.action_slot

@@ -570,7 +570,11 @@ Reading:
 - [x] `app/scenes/guardian.tscn` rebuilt (headless Godot script): new head mesh (same bounds as the old one, so same placement); animations taken from the new .glb (20 blend-shape tracks; old ones had 51 + rotation) with the user's mapping `playerWin` ← "lose", `playerLose` ← "win"; the head-rotation track copied from the old animations (the .glb export did not carry it); helmet, neck dress, materials, transforms unchanged; UIDs restored by hand after the save. 116 MB → 8.3 MB.
 - [x] Headless checks: win → doors → final scene → reset; B22 timing unchanged (`playerWin` at +2.51 s); no errors.
 - [x] A11 (debug APK, Compatibility): APK 244 → 93 MB; cold start 8.3 → 5.5 s (3 runs: 5.5 / 5.6 / 5.4 s); 60 fps in the main view. Not measured: fps during the Guardian close-up.
-- [ ] User: check the Guardian in the editor (look, win and lose expressions, head rotation, texture).
+- [x] User check 1 (2026-12-17): expressions wrong — smile without the mouth opening, loss sequence (surprise → anger) gone; Guardian not back to neutral on reset.
+  - Cause (Claude's bugs in the first version of the tools): `decimate_guardian.py` did not copy the shape keys' static values (`mouthSmileLeft` stayed at 1.0) and created the object NLA strips 1–2 frames long; the glTF export in NLA-track mode then baked most shape-key tracks to one constant key at 0 s. The reset was a symptom: `stop()` rewinds to frame 0, and frame 0 *was* the expression.
+  - Fix: animations in `guardian.tscn` taken from the previous `guardian.tscn` (the user's own export), minus the 31 tracks of removed shape keys (all ≤ 0.01). Tools fixed: static values and strip timing copied; export in ACTIONS mode with the NLA muted during export. The new `.glb` now matches those animations exactly (max difference 0.0 sampled every 0.1 s, 21/21 tracks incl. the head rotation).
+  - Headless checks again: expressions as before (e.g. `jawOpen` 0.25 at 1.0 s in both), reset after and during an animation returns face and head tilt to neutral, win sequence and B22 timing unchanged.
+- [ ] User check 2: expressions and reset in the editor.
 - [ ] Commit and push.
 
 ## Result
