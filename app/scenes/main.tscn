@@ -14,12 +14,16 @@ shader_parameter/outline_color = Color(1, 0.14901961, 0.16470589, 0.49019608)
 shader_parameter/outline_width = 0.0499999988824
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_74j7s"]
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 1)
 
 [sub_resource type="QuadMesh" id="QuadMesh_0qxgi"]
 size = Vector2(1.2, 2.725)
+subdivide_width = 3
+subdivide_depth = 3
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_55qah"]
-emission = Color(2, 2, 2, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o6xl0"]
+shading_mode = 0
 
 [sub_resource type="QuadMesh" id="QuadMesh_qc1u3"]
 size = Vector2(0.09, 1.45)
@@ -126,13 +130,13 @@ script = ExtResource("1_no1va")
 solver_outline_material = SubResource("ShaderMaterial_ya4ey")
 
 [node name="mountainEntry" type="MeshInstance3D" parent="."]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.6, 4.2, 0.1)
-visible = false
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.599711, 4.2, -0.060429953)
 material_override = SubResource("StandardMaterial3D_74j7s")
 mesh = SubResource("QuadMesh_0qxgi")
 
 [node name="entryLight" type="MeshInstance3D" parent="mountainEntry"]
-material_override = SubResource("StandardMaterial3D_55qah")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03414774)
+material_override = SubResource("StandardMaterial3D_o6xl0")
 mesh = SubResource("QuadMesh_qc1u3")
 skeleton = NodePath("")
 
