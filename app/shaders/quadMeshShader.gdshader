@@ -19,6 +19,17 @@ uniform bool dissolve_invert = false; // false = abajo→arriba, true = arriba�
 
 uniform float fire_time = 0.0; // Lo controlaremos por script
 
+// Flame outline (Task 15, 2026-12-17): width of the flame at its base and at its
+// top, relative to mask_texture. 1.0 and 1.0 = the original vertical outline.
+uniform float cone_base_width : hint_range(0.3, 2.0) = 1.0;
+uniform float cone_top_width : hint_range(0.3, 2.0) = 1.0;
+
+// Random fade (Task 15): 0 = pure bottom-to-top cut (original), 1 = random
+// patches only. fade_seed shifts the random pattern per vessel (set by vase.gd).
+uniform float fade_random : hint_range(0.0, 1.0) = 0.0;
+uniform float fade_noise_scale : hint_range(0.25, 4.0) = 1.5;
+uniform vec2 fade_seed = vec2(0.0);
+
 void vertex() {
 	// Billboard around the vertical axis (decision of 2026-12-08, B24): the
 	// flame keeps the vessel's position and scale but not its rotation, so the
@@ -41,7 +52,9 @@ void vertex() {
 void fragment() {
 	vec2 uv = UV + vec2(0.0, fire_time);
 	float fire_noise = texture(noise_texture,uv).r;
-	float mask = texture(mask_texture, uv).r;
+	// Cone: the outline narrows from the base (UV.y = 1) to the top (UV.y = 0).
+	float cone_width = mix(cone_top_width, cone_base_width, UV.y);
+	float mask = texture(mask_texture, vec2(0.5 + (UV.x - 0.5) / cone_width, uv.y)).r;
 
     // --- 1. CONTROL DE LA FORMA DE LA LLAMA (NO SE INVIERTE) ---
     // Esta variable siempre define la 'cima' de la llama en 1.0 (UV.y = 1.0).
@@ -70,11 +83,17 @@ void fragment() {
 	}    
     // Altura de corte con ruido, usando el eje de corte (dissolve_cut_y):
     float height_control = dissolve_cut_y + (noise_d - 0.5) * dissolve_softness * 2.0;
+	// Random patches (Task 15): a static noise pattern per vessel, normalised from
+	// the texture range (about 0.46..1) to 0..1, mixed with the vertical cut.
+	float patch = clamp((texture(noise_texture, UV * fade_noise_scale + fade_seed).r - 0.46) / 0.54, 0.0, 1.0);
+	height_control = mix(height_control, patch, fade_random);
 
     // Aplicación del Smoothstep (la misma lógica de normalización de mi respuesta anterior):
     // dissolve_amount = 0.0 -> Corte en 0.0 (fuego encendido)
     // dissolve_amount = 1.0 -> Corte en 1.0 (fuego apagado)
-	float dissolve_mask = smoothstep(dissolve_amount, dissolve_amount + dissolve_softness, height_control);
+	// The threshold runs from -softness to 1 so that the flame is whole at 0 and gone at 1.
+	float threshold = dissolve_amount * (1.0 + dissolve_softness) - dissolve_softness;
+	float dissolve_mask = smoothstep(threshold, threshold + dissolve_softness, height_control);
 	
 
 	ALPHA = fire_alpha * clamp(noise, 0.0, 1.0) * dissolve_mask;

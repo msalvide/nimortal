@@ -772,13 +772,16 @@ Reading:
 
 ## Decisions
 
-(pending)
+- 2026-12-17 (user): cone 1.3 at the base / 0.6 at the top (rejected: 1.5 / 0.45; vertical).
+- 2026-12-17 (user): fade style F — random 0.5, softness 0.3, noise scale 1.5 (rejected: G fine patches, H medium, C hard holes).
+- 2026-12-17 (user): fade time 1.5 → 1.0 s (rejected: 0.75 s, 1.2 s).
 
 ## Steps
 
-- [ ] Shader: cone width (base/top) and random fade mask as uniforms; defaults keep today's look.
-- [ ] Comparison images of the options; user chooses values and fade time.
-- [ ] Apply the chosen values; tests; user check in the editor and on the A11.
+- [x] Shader: uniforms `cone_base_width`, `cone_top_width` (outline narrows from base to top), `fade_random`, `fade_noise_scale`, `fade_seed` (static noise pattern per vessel, set by `vase.gd`); the dissolve threshold now runs from −softness to 1 so the flame is whole at 0 with any softness.
+- [x] Comparison images (headless renders, 5 option sets × 5 fade steps); user chose.
+- [x] Applied in `vase.tscn` (material) and `vase.gd` (`dissolve_duration` 1.0); 12 project tests pass; build installed on the A11.
+- [ ] User check in the editor and on the A11.
 - [ ] Docs, commit and push.
 
 ## Result

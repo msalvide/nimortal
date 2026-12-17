@@ -22,7 +22,7 @@ var fire_enabled: bool = false
 var dissolving: bool = false
 
 # Dissolve (fade in / fade out)
-var dissolve_duration: float = 1.5  # seconds (decision of 2026-12-08: keep 1.5 s for now)
+var dissolve_duration: float = 1.0  # seconds (user decision 2026-12-17, Task 15; was 1.5 s)
 var dissolve_amount: float = 1.0  # 0 = full fire, 1 = no fire
 var dissolve_target: float = 1.0
 
@@ -33,6 +33,8 @@ func _ready() -> void:
 	_set_dissolve(1.0)
 	fatuo.material_override.set_shader_parameter("dissolve_invert", false)
 	fatuo.material_override.set_shader_parameter("fire_time", 0.0)
+	# Task 15: each vessel fades with its own random pattern.
+	fatuo.material_override.set_shader_parameter("fade_seed", Vector2(randf(), randf()))
 	fatuo.visible = false
 
 func set_outline_enabled(enabled: bool, custom_outline_material: Material = null) -> void:
