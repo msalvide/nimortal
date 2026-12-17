@@ -476,7 +476,7 @@ Reading:
 
 ---
 
-# Task 7: Compatibility as the project's default renderer — Paused, not started (2026-12-08)
+# Task 7: Compatibility as the project's default renderer — In progress (2026-12-17)
 
 ## Origin
 
@@ -492,9 +492,41 @@ Reading:
 
 ## Steps
 
-- [ ] User: close the Godot editor (it can overwrite `project.godot`).
-- [ ] Apply the changes; export; check the log on the A11 says "Compatibility" with no AA error.
+- [x] User: close the Godot editor (it can overwrite `project.godot`). (2026-12-17: editor was closed when the changes were applied.)
+- [x] Apply the changes (2026-12-17; `project.godot` and `export_presets.cfg` edited, preset 0 = "Android debug", preset 1 = "Android perf probe").
+- [x] Export; check the log on the A11 says "Compatibility" with no AA error. (2026-12-17: log "OpenGL ES 3.2 ... - Compatibility - Adreno (TM) 506", no AA message. With the redesigned scene: 60 fps (V-Sync cap; was 2–3), cold start 8.3 s (`Start proc` → `reset`; was 9.2 s), debug APK 244 MB (was 481 MB). Note: this build already contained the redesign and the unfinished Task 8 code.)
 - [ ] User: open the editor (it restarts in Compatibility) and check the game on the PC.
+- [ ] Commit and push.
+
+## Result
+
+(pending)
+
+---
+
+# Task 8: Win sequence stuck after the Guardian's animation — In progress (2026-12-17)
+
+## Origin
+
+- User report 2026-12-17, after the low-poly redesign (no lights, baked textures, new temple, new Guardian): when the player wins, the Guardian's `playerWin` animation plays, then nothing; the doors should open and the final scene should follow.
+
+## Analysis (2026-12-17, files read; not run)
+
+- Break 1: the rebuilt `scenes/guardian.tscn` had lost the `nimGuardian.gd` script and the `animation_finished` connection, so `EventBus.GuardianAnimationFinished` never fired. The user restored both in the scene on 2026-12-17 (option B).
+- Break 2: `main.gd` still uses `$pilonoTemple/pilono/pilonoDL|DR` (the old temple) in `_tweendoors()` and `_reset()`; those nodes no longer exist (new path `$temple/temple/templeDL|DR`). The door tween would fail even with break 1 fixed; a reset after a win would fail too.
+
+## Decisions
+
+- 2026-12-17 (user): Guardian wiring restored in the scene (option B); Claude may switch to option A (`main.gd` connects to the Guardian's AnimationPlayer itself, robust to re-exports from Blender) if judged better.
+- 2026-12-17 (user): the Blender clips "win"/"lose" map to `playerLose`/`playerWin` in Godot on purpose (named from the Guardian's side).
+- 2026-12-17 (user): task order: Task 8 (this), Task 9 (clean-up: unused files, dead code, perf probe), Task 10 (documentation EN/ES + `appStatus.md`).
+
+## Steps
+
+- [x] Fix break 2 in `main.gd` (temple door paths): `_tweendoors()` and `_reset()` use `$temple/temple/templeDL|DR`.
+- [x] Guardian wiring: option A (user 2026-12-17). `main.gd` `_ready()` connects `$guardian/nimGuardian/AnimationPlayer.animation_finished`; script and connection removed from `guardian.tscn` (`load_steps` 19 → 18); `nimGuardian.gd` and `EventBus.GuardianAnimationFinished` deleted.
+- [x] Headless check (Godot 4.5.1, throwaway scripts in the scratchpad, not in the project): `playerWin` → camera to the entry → doors open (templeDL z 0.21 → 0.51) → `finalScene` at 13.5 s; reset from the final scene → `main` with doors closed; `_reset()` with open doors closes them. No errors. Not checked: the look (door travel, camera framing) — headless draws nothing.
+- [ ] User: win a game in the editor; doors open, final scene follows; reset from the final scene works.
 - [ ] Commit and push.
 
 ## Result

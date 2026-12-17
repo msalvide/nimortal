@@ -194,3 +194,30 @@ Confirm the next task with the user.
 
 **Resume point**
 When the user returns with art updates: read this file and `TASKS.md`; first apply Task 7 (editor must be closed), then integrate/measure the new assets, then Task C.
+
+---
+
+### 2026-12-17
+
+**Done**
+- Task 7 changes applied to `project.godot` and `export_presets.cfg` (Godot editor closed at that moment). Export and phone check pending.
+- Review of the user's redesign (files only, not run): no lights, all materials unshaded with baked textures; ≈ 195 k triangles in the scene (was ≈ 3.5 M); Guardian head ≈ 144 k triangles with 52 shape keys (budget 10–20 k); `guardian.tscn` 116 MB text; no missing `res://` references; unused files (`nimGuardian.glb` 92 MB, other `.glb`, 4 `.exr` 33 MB, `finalScene.ogv`, `texture_UV_transform.gdshader`, `sourceLight.png`, `floor.glb`); perf probe outdated; dead code in `main.gd`.
+- Win bug analysed (Task 8): Guardian scene lost its script/signal (user restored it, option B); `main.gd` still uses the old `pilonoTemple` door nodes.
+
+**Decisions (user, 2026-12-17)**
+- Guardian wiring: option B done by the user; Claude may switch to A if better.
+- Blender "win"/"lose" = Godot `playerLose`/`playerWin`, intentional.
+- Tasks: 8 win bug, 9 clean-up, 10 documentation.
+
+**Open items**
+1. Task 7: user closes the Godot editor and allows USB debugging on the A11 (shown `unauthorized`); then export and check.
+2. Task 8: fix door paths in `main.gd`; Guardian wiring A or B.
+
+**Update (2026-12-17, Task 7 on the A11, Task 8 code)**
+- Task 7 exported and checked on the A11: Compatibility (OpenGL ES 3.2, Adreno 506), no AA message; redesigned scene at 60 fps (V-Sync cap; was 2–3), cold start 8.3 s, debug APK 244 MB. Commit `c2091a5` (not pushed). A staged deletion of `nimGuardian.gd` slipped into that commit by mistake; fixed forward with `6d039d4` (no history rewrite).
+- Task 8 (option A, user 2026-12-17): `main.gd` listens to the Guardian's AnimationPlayer; script/connection removed from `guardian.tscn`; `nimGuardian.gd` and `EventBus.GuardianAnimationFinished` deleted; door paths fixed. Headless check: win → doors open → final scene → reset → main, no errors. Look not checked.
+
+**Open items**
+1. User: open the editor (now Compatibility), win a game, check doors/camera/final scene and reset (Task 7 PC check + Task 8 test).
+2. User decision: how to commit the redesign (art files, scenes, user's `main.gd`/`vase.gd` changes) together with Task 8.
+3. Then Task 9 (clean-up), Task 10 (documentation).

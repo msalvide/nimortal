@@ -1,6 +1,7 @@
 // NOTE: Shader automatically converted from Godot Engine 4.5.1.stable's StandardMaterial3D.
 
 shader_type spatial;
+render_mode unshaded;
 
 // --- TEXTURAS ---
 // Los hints por defecto (white, roughness_normal, etc.) evitan errores si dejas un espacio vacío

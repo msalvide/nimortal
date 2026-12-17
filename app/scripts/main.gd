@@ -1,6 +1,6 @@
 extends Node3D
 
-var nimSymbol = preload("res://scenes/vase_alternative.tscn")
+var nimSymbol = preload("res://scenes/vase.tscn")
 var UI = preload("res://scenes/UI.tscn")
 
 #var finalScene = preload("res://scenes/finalScene.tscn")
@@ -9,16 +9,16 @@ var UI = preload("res://scenes/UI.tscn")
 
 var UI_instance
 
-var vasesRow1Pos = [Vector3(9.7, 3.9, 5.4), Vector3(11.4, 3.9, 4.0), Vector3(12.2, 3.9, 2.5), Vector3(12.6, 3.9, 0.75),
-					Vector3(12.6, 3.9, -0.75), Vector3(12.2, 3.9, -2.5), Vector3(11.4, 3.9, -4.0), Vector3(9.7, 3.9, -5.4)]
-var vasesRow2Pos = [Vector3(12.1, 3.04, 6.0), Vector3(13.1, 3.04, 4.5), Vector3(13.8, 3.04, 3.1), Vector3(14.4, 3.04, 1.5),
-					Vector3(14.5, 3.04, 0.0), Vector3(14.4, 3.04, -1.5), Vector3(13.8, 3.04, -3.1), Vector3(13.1, 3.04, -4.5),
-					Vector3(12.1, 3.04, -6.0)]
-var vasesRow3Pos = [Vector3(14.9, 2.24, 5.2), Vector3(15.6, 2.24, 3.7), Vector3(16.1, 2.24, 2.3), Vector3(16.3, 2.24, 0.75),
-					Vector3(16.3, 2.24, -0.8), Vector3(16.1, 2.24, -2.3), Vector3(15.6, 2.24, -3.7), Vector3(14.9, 2.24, -5.2)]
-var vasesRow4Pos = [Vector3(16.1, 1.74, 6.0), Vector3(17.2, 1.74, 4.3), Vector3(17.9, 1.74, 2.9), Vector3(18.0, 1.74, 1.5),
-					Vector3(18.0, 1.74, 0.0), Vector3(18.0, 1.74, -1.5), Vector3(17.9, 1.74, -2.9), Vector3(17.2, 1.74, -4.3),
-					Vector3(16.1, 1.74, -6.0)]
+var vasesRow1Pos = [Vector3(10.2, 3.73, 5.7), Vector3(11.4, 3.73, 4.0), Vector3(12.0, 3.73, 2.5), Vector3(12.5, 3.73, 0.78),
+					Vector3(12.5, 3.73, -0.78), Vector3(12.0, 3.73, -2.5), Vector3(11.4, 3.73, -4.0), Vector3(10.2, 3.73, -5.7)]
+var vasesRow2Pos = [Vector3(11.0, 2.76, 6.5), Vector3(12.2, 2.75, 4.87), Vector3(13.0, 2.75, 3.25), Vector3(13.5, 2.75, 1.62),
+					Vector3(13.5, 2.75, 0.0), Vector3(13.5, 2.75, -1.62), Vector3(13.0, 2.75, -3.25), Vector3(12.2, 2.75, -4.87),
+					Vector3(11.0, 2.75, -6.5)]
+var vasesRow3Pos = [Vector3(13.0, 1.76, 5.7), Vector3(13.8, 1.76, 4.0), Vector3(14.4, 1.76, 2.32), Vector3(14.6, 1.76, 0.78),
+					Vector3(14.6, 1.76, -0.78), Vector3(14.4, 1.76, -2.32), Vector3(13.8, 1.76, -4.0), Vector3(13.0, 1.76, -5.7)]
+var vasesRow4Pos = [Vector3(13.6, 0.73, 6.5), Vector3(14.4, 0.73, 4.87), Vector3(15.2, 0.73, 3.25), Vector3(15.6, 0.73, 1.62),
+					Vector3(15.6, 0.73, 0.0), Vector3(15.6, 0.73, -1.62), Vector3(15.2, 0.73, -3.25), Vector3(14.4, 0.73, -4.87),
+					Vector3(13.6, 0.73, -6.5)]
 var vasesRowPos = [vasesRow1Pos,vasesRow2Pos,vasesRow3Pos,vasesRow4Pos]
 
 var vasesMaxByRow = [8,9,8,9]
@@ -49,10 +49,12 @@ var cameraGuardian = Vector3(32.0, 12.0, 0.0)
 var cameraEntry = Vector3(43.4, 9.2, 0.0)
 var cameraEntryGo = Vector3(31.0, 7.5, 0.0)
 
-@onready var doorLOrigen = $pilonoTemple.get_node("pilono/pilonoDL").position
-@onready var doorROrigen = $pilonoTemple.get_node("pilono/pilonoDR").position
+@onready var doorLOrigen = $temple.get_node("temple/templeDL").position
+@onready var doorROrigen = $temple.get_node("temple/templeDR").position
 var doorLopen = Vector3(0.0, 0.0, 0.0)
 var doorRopen = Vector3(0.0, 0.0, 0.0)
+
+var _selected_symbol: Variant = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -62,7 +64,9 @@ func _ready() -> void:
 	
 	EventBus.Reset.connect(_reset)
 	
-	EventBus.GuardianAnimationFinished.connect(_guardianAnimationFinished)
+	# Option A (Task 8, 2026-12-17): listen to the Guardian's AnimationPlayer directly,
+	# so re-exporting guardian.tscn from Blender cannot break the win sequence.
+	$guardian.get_node("nimGuardian/AnimationPlayer").animation_finished.connect(_guardianAnimationFinished)
 	
 	UI_instance = UI.instantiate()
 	resetButton = UI_instance.get_node("HBoxContainer/resetButton")
@@ -92,32 +96,82 @@ func _addVases():
 			nimSymbol_instance.set_name(str(symbolCount))
 			nimSymbol_instance.set_meta("row",i)
 			nimSymbol_instance.set_meta("selected",false)
+			if nimSymbol_instance.has_method("set_outline_enabled"):
+				nimSymbol_instance.set_outline_enabled(false)
 			$symbols.add_child(nimSymbol_instance)
 			symbolCount+=1
 
-func _symbolSelected(symbol):
-	if(symbol.is_lit()):
-		var buttonState = false
-		symbol.set_meta("selected",!symbol.get_meta("selected"))
-		$symbols.get_node(NodePath(str(symbol.get_name()) + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission = Color(0.0,1.0,0.0,1.0)
-		$symbols.get_node(NodePath(str(symbol.get_name()) + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission_intensity = 0.20
-		$symbols.get_node(NodePath(str(symbol.get_name()) + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission_enabled = ! $symbols.get_node(NodePath(symbol.get_name() + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission_enabled
-		for item in $symbols.get_children():
-			if (!item.get_meta("row") == symbol.get_meta("row")):
-				if(item.get_meta("selected")):
-					item.set_meta("selected",false)
-					item.get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
-			if(item.get_meta("selected")):
-				buttonState = true
-		deleteButton.disabled = !buttonState
+#func _symbolSelected(symbol):
+	#if(symbol.is_lit()):
+		#var buttonState = false
+		#symbol.set_meta("selected",!symbol.get_meta("selected"))
+		#$symbols.get_node(NodePath(str(symbol.get_name()) + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission = Color(0.0,1.0,0.0,1.0)
+		#$symbols.get_node(NodePath(str(symbol.get_name()) + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission_intensity = 0.20
+		#$symbols.get_node(NodePath(str(symbol.get_name()) + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission_enabled = ! $symbols.get_node(NodePath(symbol.get_name() + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission_enabled
+		#for item in $symbols.get_children():
+			#if (!item.get_meta("row") == symbol.get_meta("row")):
+				#if(item.get_meta("selected")):
+					#item.set_meta("selected",false)
+					#item.get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
+			#if(item.get_meta("selected")):
+				#buttonState = true
+		#deleteButton.disabled = !buttonState
 		
+#func _symbolSelected(symbol) -> void:
+	#if symbol.is_lit():
+		#var buttonState := false
+		#var new_selected: bool = !symbol.get_meta("selected")
+		#symbol.set_meta("selected", new_selected)
+		#symbol.set_outline_enabled(new_selected)
+#
+		#for item in $symbols.get_children():
+			#if item.get_meta("row") != symbol.get_meta("row"):
+				#if item.get_meta("selected"):
+					#item.set_meta("selected", false)
+					#item.set_outline_enabled(false)
+			#if item.get_meta("selected"):
+				#buttonState = true
+#
+		#deleteButton.disabled = !buttonState
+
+func _symbolSelected(symbol) -> void:
+	if symbol.is_lit():
+		var buttonState := false
+		var new_selected: bool = !symbol.get_meta("selected")
+		symbol.set_meta("selected", new_selected)
+		symbol.set_outline_enabled(new_selected)
+
+		for item in $symbols.get_children():
+			if item.get_meta("row") != symbol.get_meta("row"):
+				if item.get_meta("selected"):
+					item.set_meta("selected", false)
+					item.set_outline_enabled(false)
+			if item.get_meta("selected"):
+				buttonState = true
+
+		deleteButton.disabled = !buttonState
+
+func _resolve_vase_node(symbol: Variant) -> Node:
+	# Caso A: 'symbol' ya es el nodo 'vase' (Node3D)
+	if symbol is Node:
+		return symbol
+	# Caso B: 'symbol' es un dato/id/recurso y el nodo tiene una propiedad o método que lo identifica
+	for vase in get_tree().get_nodes_in_group("vases"):
+		if vase.get("symbol") == symbol:
+			return vase
+	return null
+
+
 func _symbolsPlayerDelete(button):
 	deleteButton.disabled = true
 	get_tree().get_root().set_disable_input(true)
 	for item in $symbols.get_children():
 		if(item.get_meta("selected")):
 			item.set_meta("selected", false)
-			item.get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
+			if item.has_method("set_outline_enabled"):
+				item.set_outline_enabled(false)
+			item.set_meta("locked_out", true) # Bloquea reactivación/selección en esta partida
+			#item.get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
 			item.set_lit(false)
 			var row = item.get_meta("row")
 			symbolsInEachRow[row].erase(int(str(item.get_name())))
@@ -132,6 +186,8 @@ func _symbolsPlayerDelete(button):
 		_end_game("playerWin")
 	else:
 		$timerPlay.start()
+
+@export var solver_outline_material: Material
 
 func _play():
 	var safe = 0
@@ -150,11 +206,18 @@ func _play():
 				isSafe = true
 				for i in (symbolsForRows[ind] - safe):
 					var symbolPath = NodePath(str(symbolsInEachRow[ind][i]))
-					$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission = Color(1.0,0.0,0.0,1.0)
-					$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_intensity = 0.20
-					$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = true
-					$symbols.get_node(symbolPath).set_lit(false)
+					var target_node = $symbols.get_node(symbolPath)
+					target_node.set_meta("selected", false)
+					target_node.set_meta("locked_out", true)
+					if target_node.has_method("set_outline_enabled"):
+						target_node.set_outline_enabled(true, solver_outline_material)
+					target_node.set_lit(false)
 					symbolsToDelete.append(symbolPath)
+					#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission = Color(1.0,0.0,0.0,1.0)
+					#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_intensity = 0.20
+					#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = true
+					#$symbols.get_node(symbolPath).set_lit(false)
+					#symbolsToDelete.append(symbolPath)
 				symbolsInEachRow[ind] = symbolsInEachRow[ind].slice(symbolsForRows[ind] - safe)
 				symbolsForRows[ind] = safe
 			else:
@@ -170,10 +233,16 @@ func _play():
 		randomSymbols = rng.randi_range(1,symbolsInEachRow[row].size())
 		for i in randomSymbols:
 			var symbolPath = NodePath(str(symbolsInEachRow[row][i]))
-			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission = Color(1.0,0.0,0.0,1.0)  # same red as the winning move (decision 2026-12-08)
-			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_intensity = 0.20  # B17
-			$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = true
-			$symbols.get_node(symbolPath).set_lit(false)
+			#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission = Color(1.0,0.0,0.0,1.0)  # same red as the winning move (decision 2026-12-08)
+			#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_intensity = 0.20  # B17
+			#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = true
+			#$symbols.get_node(symbolPath).set_lit(false)
+			var target_node = $symbols.get_node(symbolPath)
+			target_node.set_meta("selected", false)
+			target_node.set_meta("locked_out", true)
+			if target_node.has_method("set_outline_enabled"):
+				target_node.set_outline_enabled(true, solver_outline_material)
+			target_node.set_lit(false)
 			symbolsToDelete.append(symbolPath)
 		symbolsInEachRow[row] = symbolsInEachRow[row].slice(randomSymbols)
 		symbolsForRows[row] = symbolsForRows[row] - randomSymbols
@@ -217,12 +286,14 @@ func _reset():
 	symbolsToDelete.clear()
 	symbolsOrdered.clear()
 	
+	$guardian.get_node("nimGuardian/AnimationPlayer").stop()
+	
 	#Cerrar puertas del templo
-	if ($pilonoTemple.get_node("pilono/pilonoDL").position != doorLOrigen):
+	if ($temple.get_node("temple/templeDL").position != doorLOrigen):
 		var tweenDoorsOrigin = create_tween()
 		tweenDoorsOrigin.set_parallel(true)
-		tweenDoorsOrigin.tween_property($pilonoTemple.get_node("pilono/pilonoDL"), "position", doorLOrigen, 1.0)
-		tweenDoorsOrigin.tween_property($pilonoTemple.get_node("pilono/pilonoDR"), "position", doorROrigen, 1.0)
+		tweenDoorsOrigin.tween_property($temple.get_node("temple/templeDL"), "position", doorLOrigen, 1.0)
+		tweenDoorsOrigin.tween_property($temple.get_node("temple/templeDR"), "position", doorROrigen, 1.0)
 		
 	#Camara a posicion original
 	if($Camera3D.position != cameraOrigin):
@@ -238,7 +309,11 @@ func _reset():
 	
 	for item in $symbols.get_children():
 		item.set_meta("selected", false)
-		item.get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
+		if item.has_meta("locked_out"):
+			item.set_meta("locked_out", false)
+		if item.has_method("set_outline_enabled"):
+			item.set_outline_enabled(false)
+		#item.get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
 		item.set_lit(false, false)
 	if(randomButton.button_pressed):
 		var addName = [0,8,17,25]
@@ -283,9 +358,12 @@ func _on_timer_symbols_off_timeout(end) -> void:
 	_symbolsEmittingOff(symbolsToDelete)
 	$timerSymbolsOff.disconnect("timeout", _on_timer_symbols_off_timeout)  #Pasa varias veces. Desconectar para evitar error "Signal is already connected.."
 
-func _symbolsEmittingOff(symbolsOff):
+func _symbolsEmittingOff(symbolsOff) -> void:
 	for i in symbolsOff.size():
-		$symbols.get_node(symbolsOff[i]).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
+		var target_node := $symbols.get_node_or_null(symbolsOff[i])
+		if target_node != null and target_node.has_method("set_outline_enabled"):
+			target_node.set_outline_enabled(false)
+		#$symbols.get_node(symbolsOff[i]).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
 	get_tree().get_root().set_disable_input(false)
 	
 func _activeGuardianAnimation(p):
@@ -316,8 +394,8 @@ func _guardianAnimationFinished(animationName):
 func _tweendoors():
 	doorLopen = doorLOrigen + Vector3(0.0, 0.0,0.3)
 	doorRopen = doorROrigen + Vector3(0.0, 0.0,-0.3)
-	var pilonoDL = $pilonoTemple.get_node("pilono/pilonoDL")
-	var pilonoDR = $pilonoTemple.get_node("pilono/pilonoDR")
+	var doorL = $temple.get_node("temple/templeDL")
+	var doorR = $temple.get_node("temple/templeDR")
 	var tweenCameraEntry = create_tween()
 	#tweenEntry.set_parallel(false)
 	tweenCameraEntry.set_trans(Tween.TRANS_CIRC).set_ease(Tween.EASE_OUT) 
@@ -325,8 +403,8 @@ func _tweendoors():
 	tweenCameraEntry.finished.connect( func():
 		var tweenDoors = create_tween()
 		tweenDoors.set_parallel(true)
-		tweenDoors.tween_property(pilonoDL, "position", doorLopen, 2.0)
-		tweenDoors.tween_property(pilonoDR, "position", doorRopen, 2.0)
+		tweenDoors.tween_property(doorL, "position", doorLopen, 2.0)
+		tweenDoors.tween_property(doorR, "position", doorRopen, 2.0)
 		tweenCameraEntry.set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN) 
 		tweenDoors.chain().tween_property($Camera3D, "position", cameraEntryGo,3.0)
 		transition.play("fade_out")

@@ -23,14 +23,14 @@ script = ExtResource("1_jyu73")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="."]
 layout_mode = 0
-offset_left = 480.0
-offset_top = 600.0
-offset_right = 800.0
-offset_bottom = 700.0
+offset_left = 523.5
+offset_top = 620.0
+offset_right = 756.5
+offset_bottom = 695.0
 alignment = 1
 
 [node name="randomButton" type="TextureButton" parent="HBoxContainer"]
-custom_minimum_size = Vector2(91, 91)
+custom_minimum_size = Vector2(75, 75)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -50,7 +50,7 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="deleteButton" type="TextureButton" parent="HBoxContainer"]
-custom_minimum_size = Vector2(91, 91)
+custom_minimum_size = Vector2(75, 75)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -72,7 +72,7 @@ expand_mode = 1
 stretch_mode = 4
 
 [node name="resetButton" type="TextureButton" parent="HBoxContainer"]
-custom_minimum_size = Vector2(91, 91)
+custom_minimum_size = Vector2(75, 75)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -107,12 +107,12 @@ LOST"
 horizontal_alignment = 1
 
 [node name="quitButton" type="TextureButton" parent="."]
-custom_minimum_size = Vector2(91, 91)
+custom_minimum_size = Vector2(75, 75)
 layout_mode = 0
 offset_left = 50.0
 offset_top = 50.0
-offset_right = 141.0
-offset_bottom = 141.0
+offset_right = 125.0
+offset_bottom = 125.0
 texture_normal = ExtResource("9_5sqrc")
 texture_pressed = ExtResource("10_ilk7v")
 texture_disabled = ExtResource("11_flkkw")
@@ -120,12 +120,12 @@ ignore_texture_size = true
 stretch_mode = 4
 
 [node name="settingButton" type="TextureButton" parent="."]
-custom_minimum_size = Vector2(192, 192)
+custom_minimum_size = Vector2(75, 75)
 layout_mode = 0
 offset_left = 2260.0
 offset_top = 50.0
-offset_right = 2452.0
-offset_bottom = 242.0
+offset_right = 2335.0
+offset_bottom = 125.0
 toggle_mode = true
 texture_normal = ExtResource("11_g5y43")
 texture_pressed = ExtResource("12_igpx4")
