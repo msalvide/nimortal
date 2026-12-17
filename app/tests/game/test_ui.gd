@@ -1,0 +1,58 @@
+extends "res://tests/game_test.gd"
+## UI (Task 13): layout on wide screens, taps reach the vessels, final-scene video.
+
+const SIZES := [Vector2i(1280, 720), Vector2i(1560, 720), Vector2i(1600, 720)]
+
+
+func _resize(size: Vector2i) -> void:
+	tree.root.size = size
+	await tree.process_frame
+	await tree.process_frame
+
+
+func test_layout_on_wide_screens() -> void:
+	var main = await load_main()
+	var ui: Control = main.get_node("CanvasLayer").get_child(0)
+	for size in SIZES:
+		await _resize(size)
+		var w := tree.root.get_visible_rect().size.x
+		check(is_equal_approx(w, size.x), "%s: visible width %.0f (stretch aspect should be expand)" % [size, w])
+		var row: Rect2 = ui.get_node("HBoxContainer").get_global_rect()
+		check(absf(row.get_center().x - w / 2.0) < 1.0, "%s: button row centre x %.1f, screen centre %.1f" % [size, row.get_center().x, w / 2.0])
+		check(row.end.y <= 720 and row.position.y > 600, "%s: button row at %s" % [size, row])
+		check(ui.get_node("quitButton").get_global_rect().position == Vector2(50, 50), "%s: quit button moved" % [size])
+		check(not ui.get_node("settingButton").visible, "settingButton visible (D8: hidden until settings exist)")
+	await _resize(SIZES[0])
+
+
+func test_tap_reaches_vessel() -> void:
+	var main = await load_main()
+	var cam: Camera3D = main.get_node("Camera3D")
+	var vase: Node3D = main.get_node("symbols/4")
+	var p := cam.unproject_position(vase.global_position + Vector3(0, 0.3, 0))
+	for pressed in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = pressed
+		e.position = p
+		e.global_position = p
+		tree.root.push_input(e)
+		await tree.physics_frame
+		await tree.process_frame
+	await wait(0.2)
+	check(vase.get_meta("selected", false), "a tap on vessel 4 at %s did not select it (UI may be swallowing taps)" % p)
+	check(not main.deleteButton.disabled, "delete button not enabled after selecting a vessel")
+
+
+func test_final_video_covers_screen() -> void:
+	await load_main()
+	scene_manager().go_to_finalScene()
+	var final = await wait_for_scene("finalScene")
+	for size in SIZES:
+		await _resize(size)
+		var r: Rect2 = final.get_node("videoFrame/VideoStreamPlayer").get_global_rect()
+		check(r.position.x <= 0.5 and r.position.y <= 0.5 and r.end.x >= size.x - 0.5 and r.end.y >= size.y - 0.5,
+				"%s: video rect %s does not cover the screen" % [size, r])
+		var reset_row: Rect2 = final.get_node("CanvasLayer").get_child(0).get_node("HBoxContainer").get_global_rect()
+		check(absf(reset_row.get_center().x - size.x / 2.0) < 1.0, "%s: final reset button not centred" % [size])
+	await _resize(SIZES[0])

@@ -39,8 +39,6 @@ void vertex() {
 }
 
 void fragment() {
-	////////////////////////////////////////////////////////////////////
-	//vec2 uv = UV + TIME * vec2(fire_speed_x, fire_speed_y);
 	vec2 uv = UV + vec2(0.0, fire_time);
 	float fire_noise = texture(noise_texture,uv).r;
 	float mask = texture(mask_texture, uv).r;
@@ -61,16 +59,12 @@ void fragment() {
 
     // Eje de Corte Normalizado (dissolve_cut_y):
     // Este valor SIEMPRE es 0.0 donde el disuelto comienza (zona cortada primero).
-    //float dissolve_cut_y = UV.y;
 	
 	// Eje de corte: 0 = base, 1 = cima
 	float dissolve_cut_y = 1.0 - UV.y;
     
     // Si 'dissolve_invert' es verdadero, invertimos el eje del corte.
     // Esto hace que el corte comience en UV.y=1.0 (cima) e incremente hacia UV.y=0.0 (base).
-    //if (dissolve_invert) {
-    //    dissolve_cut_y = 1.0 - UV.y;
-    //}
 	if (dissolve_invert) {
     	dissolve_cut_y = UV.y;
 	}    
@@ -85,49 +79,3 @@ void fragment() {
 
 	ALPHA = fire_alpha * clamp(noise, 0.0, 1.0) * dissolve_mask;
 }
-	
-	////////////////////////////////////////////////////////////////////
-	/*
-	vec2 uv = UV + TIME * vec2(fire_speed_x, fire_speed_y);
-	float fire_noise = texture(noise_texture,uv).r;
-	float mask = texture(mask_texture, uv).r;
-
-    // --- 1. CONTROL DE DIRECCIÓN DE LLAMA (Y EJE DEL DISUELTO) ---
-    // Esta variable define qué extremo de la malla es la 'cima' (donde flame_uv_y = 1.0).
-    float flame_uv_y = UV.y;
-    if (dissolve_invert) {
-        // Si invertido: la 'cima ruidosa' (flame_uv_y=1.0) se mueve a la base de la malla (UV.y=0.0).
-        flame_uv_y = 1.0 - UV.y;
-    }
-    
-    // El ruido de la llama usa 'flame_uv_y' para su forma.
-	float noise = (fire_noise * (fire_filter + flame_uv_y) - fire_filter) * flame_uv_y * fire_power * mask;
-    
-	vec4 fire_color = mix(edge_color, base_color, fire_noise);
-	ALBEDO = fire_color.rgb * mask;
-
-// --- 2. DISSOLVE ORGÁNICO ---
-	float noise_d = texture(noise_texture, UV * 2.0 + TIME * 0.5).r;
-
-    // Altura de corte con ruido, usando el eje Y ajustado (flame_uv_y).
-    float height_control = flame_uv_y + (noise_d - 0.5) * dissolve_softness * 2.0;
-
-    // **CLAVE:** Invertimos el 'dissolve_amount' solo si el modo NO está invertido.
-    // Esto asegura que 1.0 siempre significa "apagado" sin importar la dirección.
-    float final_threshold = dissolve_amount;
-    
-    // Si NO está invertido, disolver DE ARRIBA HACIA ABAJO.
-    // Para disolver desde la cima, el corte debe empezar cuando flame_uv_y es 1.0.
-    // Usamos 1.0 - flame_uv_y para invertir el eje Y para el smoothstep.
-    if (!dissolve_invert) {
-        height_control = 1.0 - height_control;
-    }
-    
-    // El smoothstep siempre usa la variable ya ajustada:
-	float dissolve_mask = smoothstep(final_threshold, final_threshold + dissolve_softness, height_control);
-	
-
-	ALPHA = fire_alpha * clamp(noise, 0.0, 1.0) * dissolve_mask;
-	
-}
-*/

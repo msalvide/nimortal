@@ -28,18 +28,12 @@ var symbolsForRows = []
 var symbolsInEachRow = []
 var symbolsToDelete = []
 
-var nRows = 4
-
 var resetButton
-var moveLabel
 var deleteButton
 var randomButton 
-var randomButtonActive = false
 
 var resultLabel
 var quitButton
-
-var light
 
 var rng = RandomNumberGenerator.new()
 
@@ -58,7 +52,6 @@ var doorRopen = Vector3(0.0, 0.0, 0.0)
 func _ready() -> void:
 	EventBus.SymbolSelected.connect(_symbolSelected)
 	EventBus.SymbolsPlayerDelete.connect(_symbolsPlayerDelete)
-	EventBus.RandomButton.connect(_randomButton)
 	
 	EventBus.Reset.connect(_reset)
 	
@@ -68,7 +61,6 @@ func _ready() -> void:
 	
 	UI_instance = UI.instantiate()
 	resetButton = UI_instance.get_node("HBoxContainer/resetButton")
-	#moveLabel = UI_instance.get_node("HBoxContainer").get_node("moveLabel")
 	deleteButton = UI_instance.get_node("HBoxContainer/deleteButton")
 	randomButton = UI_instance.get_node("HBoxContainer/randomButton")
 	resultLabel = UI_instance.get_node("resultLabel")
@@ -131,8 +123,6 @@ func _symbolsPlayerDelete(button):
 			symbolsInEachRow[row].erase(int(str(item.get_name())))
 			symbolsForRows[row] = symbolsForRows[row] - 1
 	var endGame = true
-	print("user")
-	print(symbolsInEachRow)
 	for item in $symbols.get_children():
 		if(item.is_lit()):
 			endGame = false
@@ -159,7 +149,7 @@ func _play():
 		while (!isSafe and ind <= symbolsForRows.size()-1):
 			safe = 0
 			for isymbol in symbolsForRows.size():
-				if(!isymbol == ind):
+				if isymbol != ind:
 					safe = safe ^ symbolsForRows[isymbol]
 			if(safe < symbolsForRows[ind]):
 				isSafe = true
@@ -194,21 +184,14 @@ func _play():
 			symbolsToDelete.append(symbolPath)
 		symbolsInEachRow[row] = symbolsInEachRow[row].slice(randomSymbols)
 		symbolsForRows[row] = symbolsForRows[row] - randomSymbols
-		#_symbolsDelete(symbolsToDelete,1)
-	
-	print("play")
-	print(symbolsInEachRow)
-	
+
 	var endGame = true
 	
 	for item in $symbols.get_children():
 		if(item.is_lit()):
 			endGame = false
-	#if(endGame):
-	#	_end_game(1)
-	#else:
-	#	timer2.start()
-	$timerSymbolsOff.timeout.connect(_on_timer_symbols_off_timeout.bind(endGame))
+	# B14: one-shot connection, released automatically after the timeout.
+	$timerSymbolsOff.timeout.connect(_on_timer_symbols_off_timeout.bind(endGame), CONNECT_ONE_SHOT)
 	#deshabilitar emitting de los items elegidos por el nimGuardian
 	$timerSymbolsOff.start()
 
@@ -286,25 +269,19 @@ func _reset():
 		for i in symbolsInEachRow[item].size():
 			var symbolPath = NodePath(str(symbolsInEachRow[item][i]))
 			$symbols.get_node(symbolPath).set_lit(true)
-	
-	var safe = 0
-	for item in symbolsForRows.size():
-		safe = safe ^ symbolsForRows[item]
-	print("safe ",safe)
-	
-	print("reset")
-	print(symbolsInEachRow)
+
 	
 
 func _on_timer_play_timeout() -> void:
-	if($symbols.get_children().size() > 0):
+	# B12: the solver only plays while a vessel is lit (its random move would
+	# loop forever on an empty board).
+	if symbolsForRows.any(func(n): return n > 0):
 		_play()
 
 func _on_timer_symbols_off_timeout(end) -> void:
 	if(end):
 		_end_game("playerLose")
 	_symbolsEmittingOff(symbolsToDelete, end)
-	$timerSymbolsOff.disconnect("timeout", _on_timer_symbols_off_timeout)  #Pasa varias veces. Desconectar para evitar error "Signal is already connected.."
 
 func _symbolsEmittingOff(symbolsOff, end: bool) -> void:
 	for i in symbolsOff.size():
@@ -327,9 +304,6 @@ func _activeGuardianAnimation(p):
 			$guardian.get_node("nimGuardian/AnimationPlayer").play("playerLose")
 	)
 	tweenCamera.play()
-	
-func _randomButton(button):
-	randomButtonActive = !randomButtonActive
 	
 func _guardianAnimationFinished(animationName):
 	if(animationName != "playerWin"):

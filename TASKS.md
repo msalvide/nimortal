@@ -734,14 +734,17 @@ Reading:
 
 ## Decisions
 
-(pending, options given in chat 2026-12-17)
+- 2026-12-17 (user): scope = small fixes + tests, no board refactor (B11 stays as it is; rejected: refactor the board into a class; tests only).
+- 2026-12-17 (user): plain headless GDScript tests + one runner, exit code 1 on failure (rejected: GUT add-on).
+- 2026-12-17 (user): remove the debug `print`s (rejected: debug builds only; keep).
 
 ## Steps
 
-- [ ] Decide scope, test form, debug output.
-- [ ] Small fixes (B12, B13, B14, B18).
-- [ ] Tests in `app/tests/` and one command to run them all.
-- [ ] Run tests; user check in the editor.
+- [x] Decide scope, test form, debug output.
+- [x] Small fixes: B12 `_on_timer_play_timeout()` plays only while a row is not empty (the old guard counted vessel nodes, always > 0); B13 `isymbol != ind`; B14 `timerSymbolsOff` connected with `CONNECT_ONE_SHOT`, the manual `disconnect` removed; B18 unused `nRows`, `moveLabel`, `randomButtonActive`, `light` and the handler `_randomButton` (it only toggled `randomButtonActive`; reset reads the button state) removed, all 7 `print`s and the commented-out code in `_play()` removed, old commented-out fragment block (46 lines) and commented-out code lines removed from `quadMeshShader.gdshader`.
+- [x] Tests: `app/tests/run_tests.gd` (runner), `app/tests/game_test.gd` (helpers), `app/tests/game/test_solver.gd` (default board safe; 25 unsafe boards become safe; 15 safe boards get one legal move; empty board gives no move — B12), `test_end_sequence.gd` (win: input locked until the final scene, Guardian after the last fire — B5, B22; loss: locked until `playerLose` ends), `test_reset.gd` (from the final scene; doors close; Guardian face neutral — B7), `test_ui.gd` (layout at 1280/1560/1600 × 720, a real tap selects a vessel, final video covers the screen). Command: `<godot> --headless --path app -s res://tests/run_tests.gd [-- filter]`.
+- [x] Run (2026-12-17): 12 passed, 0 failed, 41 s, no engine errors. Mutation check: four deliberate breakages (input unlocked in `_end_game`; no wait for the last fire; solver row-index bug; UI root catching taps) each made the matching test fail; files restored.
+- [ ] User check in the editor (play a game; the changes touch the solver turn).
 - [ ] Docs, commit and push.
 
 ## Result
