@@ -6,23 +6,23 @@ Idioma: [English](../en/02_godot_architecture.md) · **Español** · [Índice](R
 
 | Sección | Clave | Valor | Significado | Etiqueta |
 |---|---|---|---|---|
-| application | `config/name` | `"nim_v04"` | Nombre interno (distinto del nombre provisional "Nimortal"). | [Código] |
+| application | `config/name` | `"Nimortal"` | Nombre de la aplicación (puesto por el propietario, 2026-12-08). | [Código] |
 | application | `run/main_scene` | `res://scenes/main.tscn` | Escena de inicio. | [Código] |
-| application | `config/features` | `"4.5", "Mobile"` | Godot 4.5, renderizador Mobile. | [Código] |
+| application | `run/main_scene.perfprobe` | `res://tests/perf_probe/perf_probe.tscn` | Escena de inicio de las compilaciones con la etiqueta `perfprobe` (documento 04 §9). | [Código] |
+| application | `config/features` | `"4.5", "GL Compatibility"` | Godot 4.5, renderizador Compatibility (Tarea 7). | [Código] |
+| application | `config/quit_on_go_back` | `false` | El botón Atrás de Android no cierra el motor; lo gestiona `SceneManager` (Tarea 3). | [Código] |
 | application | `config/icon` | `res://icon.svg` | Icono por defecto de Godot. | [Código] |
-| application | `config/version` | *(ausente)* | La versión "0.1.1" de `appStatus.md` no está registrada en el proyecto. | [Código] |
+| application | `config/version` | *(ausente)* | La versión 0.1.1 solo está en los presets de exportación (`version/name`). | [Código] |
 | autoload | `EventBus` | `*res://scripts/EventBus.gd` | Singleton (`*` = variable global activada). | [Código] |
 | autoload | `SceneManager` | `*res://scripts/sceneManager.gd` | Singleton. | [Código] |
 | display | `window/size/viewport_width/height` | 1280 × 720 | Resolución base, horizontal. | [Código] |
-| display | `window/stretch/mode` | `viewport` | Todo el fotograma se renderiza a 1280×720 y luego se escala a la ventana/pantalla. | [Código] |
+| display | `window/stretch/mode` | `viewport` | El fotograma se renderiza a 1280×720 y luego se escala; aspecto por defecto `keep` (barras negras en pantallas más anchas, B25). | [Código] |
 | rendering | ver documento 04 | | | |
-| input | *(no hay sección `[input]`)* | | No hay acciones de entrada propias; la entrada se lee directamente como eventos de ratón. | [Código] |
-| physics | *(no hay sección)* | por defecto | Solo se usa para el picking con ratón de `Area3D` (el object picking está activado por defecto). | [Código] / [Inferido] |
-| audio | *(no hay sección)* | por defecto | No hay audio en el proyecto (ni `AudioStreamPlayer` ni archivos de audio). | [Código] |
+| input | *(sin sección `[input]`)* | | No hay acciones de entrada propias; las vasijas leen eventos de ratón (el toque se emula como ratón por defecto). | [Código] |
+| physics | *(sin sección)* | valores por defecto | Solo se usa para la detección con el ratón de `Area3D`. | [Código] |
+| audio | *(sin sección)* | valores por defecto | Todavía no hay audio en el proyecto. | [Código] |
 
-El ejecutable del motor registrado en `.godot/editor/project_metadata.cfg` es `Godot_v4.5.1-stable_win64.exe`. [Código]
-
-**No hay `export_presets.cfg`** ni directorio `android/`: todavía no se ha configurado ningún destino de exportación. [Código]
+`export_presets.cfg` tiene dos presets Android: "Android debug" (juego, paquete `com.msalvide.nimortal.debug`, `tests/*` excluido) y "Android perf probe" (etiqueta `perfprobe`, mismo paquete). Detalles en el documento 04 §10. [Código]
 
 ## 2. Autoloads
 
@@ -32,178 +32,177 @@ Un `Node` que solo declara señales:
 
 | Señal | Emitida por | Conectada a | Datos |
 |---|---|---|---|
-| `SymbolSelected(symbol)` | `vase.gd` (clic izquierdo en el `Area3D` de una vasija) | `main._symbolSelected` | el nodo raíz de la vasija |
+| `SymbolSelected(symbol)` | `vase.gd` (clic izquierdo/toque en el `Area3D` de una vasija) | `main._symbolSelected` | el nodo raíz de la vasija |
 | `RandomButton(item)` | `UI.gd` (`randomButton.pressed`) | `main._randomButton` | el botón |
-| `SymbolsPlayerDelete(item)` | `UI.gd` (`deleteButton.pressed`) | `main._symbolsPlayerDelete` | el botón (no se usa) |
-| `GuardianAnimationFinished(item)` | `nimGuardian.gd` (`AnimationPlayer.animation_finished`) | `main._guardianAnimationFinished` | nombre de la animación |
-| `Reset()` | `UI.gd` (`resetButton.pressed`, ambas UI) | `main._reset` **y** `finalScene._reset` | — |
-| `Quit()` | `UI.gd` (`quitButton.pressed`, ambas UI) | `main._quit` **y** `finalScene._quit` | — |
+| `SymbolsPlayerDelete(item)` | `UI.gd` (`deleteButton.pressed`) | `main._symbolsPlayerDelete` | el botón (sin uso) |
+| `Reset()` | `UI.gd` (`resetButton.pressed`, ambas UI) | `main._reset` **o** `finalScene._reset` (solo existe la escena que está en el árbol) | — |
+| `Quit()` | `UI.gd` (`quitButton.pressed`, ambas UI) | `SceneManager.quit_app` | — |
 
-Todas las conexiones se hacen en código en `_ready()` y **nunca se desconectan**. [Código] Las consecuencias se analizan en la sección 7 y en el documento 05.
+Las conexiones se hacen por código en `_ready()`. Desde la Tarea 3 la escena anterior se **libera** en cada cambio de escena, y Godot elimina las conexiones de un objeto liberado, así que solo la escena actual recibe `Reset`. [Código] [Prueba]
+
+La antigua señal `GuardianAnimationFinished` y el script `nimGuardian.gd` se eliminaron en la Tarea 8: `main.gd` se conecta ahora directamente al `AnimationPlayer` del Guardián, de modo que una nueva exportación de `guardian.tscn` desde Blender no puede romper la secuencia de victoria. [Código]
 
 ### 2.2 `SceneManager` (`scripts/sceneManager.gd`)
 
-- Guarda `main_instance`, `finalScene_instance` y `current_scene`. [Código]
-- En `_ready()` guarda `get_tree().current_scene`, pero en ese momento `main_instance` todavía es `null`; por tanto, la escena principal iniciada por el motor no queda registrada como `main_instance`. [Código]
-- `go_to_finalScene()`: carga/instancia `finalScene.tscn` una sola vez, **quita** la escena actual del árbol con `remove_child` (**no se libera**), añade la escena final y fija `get_tree().current_scene`. [Código]
-- `go_to_main()`: la primera vez `main_instance` es `null`, así que **instancia un segundo `main.tscn` nuevo** en lugar de reutilizar la escena principal original desacoplada. [Código] (Detalles y consecuencias en la sección 7.)
+- `MAIN_SCENE` y `FINAL_SCENE` son constantes `PackedScene` cargadas con `preload`: ambas escenas se cargan una vez y permanecen en memoria. [Código]
+- `go_to_main()` / `go_to_finalScene()` llaman a `get_tree().change_scene_to_packed()`: Godot libera la escena actual e instancia la otra, así que cada visita ejecuta de nuevo su `_ready()`. Volver al juego tardó 29 ms en PC (2026-12-08). [Código] [Prueba]
+- `quit_app()` es la única salida de la app, conectada a `EventBus.Quit`. En Android llama a `AndroidRuntime.getActivity().moveTaskToBack(true)` (la app pasa a segundo plano, como con Inicio); en otras plataformas, `get_tree().quit()`. Motivo: la salida de Godot en Android hacía fallar la app anterior (playbook §3). [Código] [Prueba en el A11, 2026-12-08]
+- `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)` → `quit_app()`: el botón Atrás de Android se comporta como el botón de salida (decisión del propietario 2026-12-08). [Código] [Prueba]
 
 ## 3. Escenas y jerarquías de nodos
 
 ### 3.1 `main.tscn` (raíz `main`, `Node3D`, script `main.gd`)
 
 ```text
-main (Node3D) ─ main.gd
-├── mountainEntry (MeshInstance3D, QuadMesh 1.2×2.725, en (5.6, 4.2, 0.1), girado 90° en Y)
-│   └── entryLight (MeshInstance3D, QuadMesh fino, material emisivo, emisión Color(2,2,2))
-├── pilonoTemple (instancia de pilono.tscn, escala 1.5, en (6.175, 4.511, 0.1))
-├── mountain (instancia de mountain.tscn)
-├── stairs (instancia de stairs.tscn, en (11.628, 1.54, 0))
-├── guardian (instancia de guardian.tscn, escala 1.5, en (7.4, 8, 0))
-├── floor (instancia de floor.tscn, en (10.607, 0, 0))
-├── symbols (Node3D)                      ← aquí se añaden las 34 vasijas en ejecución
-├── timerPlay (Timer, 1.3 s, one-shot)    → main._on_timer_play_timeout
-├── timerSymbolsOff (Timer, 1.3 s, one-shot; conectado en código)
-├── DirectionalLight3D  (0.5 lux, sombras, distancia máx. 5)
-├── DirectionalLight3D2 (1.0 lux, sombras, distancia máx. 70)
-├── DirectionalLight3D3 (0.7 lux, sin sombras, apuntando hacia abajo)
-├── CanvasLayer                           ← aquí se añade UI.tscn en ejecución
-├── Camera3D (current, FOV 12°, en (71, 14, 0), mirando hacia −X y 10° hacia abajo)
+main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outline_solver.gdshader, rojo)
+├── mountainEntry (MeshInstance3D, QuadMesh negro sin sombreado 1.2×2.725, en (4.6, 4.2, −0.06), girado hacia la cámara)
+│   └── entryLight (MeshInstance3D, QuadMesh blanco fino sin sombreado 0.09×1.45): la franja de luz tras las puertas
+├── symbols (Node3D)                      ← las 34 vasijas se añaden aquí en ejecución
+├── timerPlay (Timer, 1,3 s, one-shot)    → main._on_timer_play_timeout
+├── timerSymbolsOff (Timer, 1,3 s, one-shot; conectado por código en cada turno del solver)
+├── CanvasLayer                           ← UI.tscn se añade aquí en ejecución
+├── Camera3D (actual, FOV 12°, en (71, 14, 0), mirando hacia −X y 10° hacia abajo)
 ├── transition (AnimationPlayer: RESET, fade_in, fade_out) → main._on_transition_animation_finished
 │   └── ColorRect (negro, 2550×1440, oculto)
-└── vase (instancia de vase.tscn en (16.076, 1.994, 0))   ← vasija extra, ver nota
+├── mountain (MeshInstance3D, QuadMesh escalado 28 × 28 en (4.53, 2.61, 0), sin sombreado, mountainMaterial.png)
+├── temple (instancia de temple.tscn, escala 1.3, en (6.30, 4.86, 0))
+├── stairs (instancia de stairs.tscn, en (8.88, 0.07, 0))
+└── guardian (instancia de guardian.tscn, en (7.09, 7.85, 0))
 ```
 
-[Código] Nota sobre el último nodo: existe una instancia de vasija extra directamente bajo `main`, fuera de `symbols`. Está en el hueco central de la tercera fila vista desde la cámara (fila índice 2) y nunca se enciende. Al hacer clic en ella se emite `SymbolSelected`, y `_symbolSelected` busca entonces `symbols/vase/...`, que no existe → error de script. [Código] / [Inferido] (documento 05, B2).
+[Código] No hay luces ni `WorldEnvironment`: todos los materiales son sin sombreado y la iluminación está horneada en las texturas (rediseño del propietario, 2026-12-17). Se eliminaron la vasija extra del 2026-12-05 y el `floor`.
 
-Geometría de la escena: el templo está en x ≈ 6 y la cámara en x = 71 mirando a lo largo del eje −X. Las cuatro filas de vasijas suben por la escalinata hacia el templo: la fila 0 del código es la más alta y la más cercana al templo (x ≈ 9,7–12,6, y = 3,66) y la fila 3 del código la más baja y la más cercana a la cámara (x ≈ 16,1–18,0, y = 1,5). [Código]
+Geometría de la escena: el templo está en x ≈ 6 y la cámara en x = 71 mirando a lo largo del eje −X. Las cuatro filas de vasijas suben por la escalinata hacia el templo. La fila 0 del código es la más alta y la más cercana al templo (x 10,2–12,5, y 3,73); la fila 3 es la más baja y la más cercana a la cámara (x 13,6–15,6, y 0,73). [Código]
 
-### 3.2 `vase.tscn` (raíz `vase`, `Node3D`, escala 0.75, script `vase.gd`)
+### 3.2 `vase.tscn` (raíz `vase`, `Node3D`, escala 0.8, script `vase.gd`)
 
 ```text
-vase (Node3D) ─ vase.gd
+vase (Node3D) ─ vase.gd; export selection_outline_material = ShaderMaterial(selectObjectShader.gdshader, verde)
 └── Area3D                 input_event → vase._on_area_3d_input_event
     ├── CollisionShape3D   (ConvexPolygonShape3D)
-    └── vaseFatuo (MeshInstance3D, 51.489 vértices / 102.396 triángulos,
-        │          surface_material_override/0 = StandardMaterial3D "marble_110")
-        └── fatuo (instancia de fatuo.tscn, y = 0.928, emitting = false)
+    └── vaseFatuo (MeshInstance3D, 2.176 triángulos,
+        │          surface_material_override/0 = StandardMaterial3D sin sombreado, vaseMaterial.png, local a la escena)
+        └── fatuo (MeshInstance3D, QuadMesh, escala 1.2 × 1.8, y = 1.56,
+                   material_override = ShaderMaterial(quadMeshShader.gdshader), local a la escena)
 ```
 
-- El material de override es un **sub-recurso sin `resource_local_to_scene`**. En Godot, estos recursos se comparten entre todas las instancias de la escena, así que las 35 vasijas (34 + la extra) muy probablemente comparten **un único** objeto material. El código cambia `emission`/`emission_enabled` en él para resaltar una sola vasija. [Código] / [Inferido] → documento 05, B1.
-- `vase.gd`: ante un `InputEventMouseButton` con el botón izquierdo pulsado, emite `EventBus.SymbolSelected(self)`. El toque funciona gracias a la opción por defecto de Godot "emular ratón desde toque". [Código] / [Inferido]
+- Ambos materiales son `resource_local_to_scene`: cada vasija tiene su propia copia, así que el contorno y el fuego de una vasija no afectan a las demás (B1, corregido por el propietario; material del fuego corregido en la Tarea 6). [Código] [Prueba]
+- API de `vase.gd` que usa `main.gd`: [Código]
+  - `set_lit(lit, animate = true)`: enciende o apaga el fuego. Con `animate`, el `dissolve_amount` del shader cambia durante 1,5 s; sin él (reset), el cambio es inmediato.
+  - `is_lit()`: el estado activo de la vasija (el registro del juego de si una vasija sigue en juego).
+  - `set_outline_enabled(enabled, material = null)`: pone como `next_pass` del material un material de contorno (verde por defecto, o el rojo del solver) o lo quita.
+  - Señal `fire_out`: se emite cuando termina un apagado animado (B22, Tarea 8).
+- `_process()` anima el fuego (`fire_time`) y la disolución, y oculta el quad cuando el fuego se ha apagado, porque un quad invisible sigue costando píxeles. [Código]
+- Clic: con el botón izquierdo pulsado, emite `EventBus.SymbolSelected(self)`. [Código]
 
-### 3.3 `fatuo.tscn` (raíz `fatuo`, `GPUParticles3D`)
-
-400 partículas, lifetime 3 s (sobrescrito por el código), speed scale 1.5, emisión en caja 0.4 × 0 × 0.4, dirección hacia arriba, sin gravedad, curvas de escala/velocidad/rotación; draw pass = QuadMesh 0.7 × 0.5 con un material sin sombreado, aditivo, en billboard de partícula, con la textura `fatuoCircle.png`. [Código] La propiedad `emitting` de este nodo es también **el registro que usa el juego para saber si una vasija está activa** (documento 03).
-
-### 3.4 `guardian.tscn` (raíz `guardian`, `Node3D`, script `nimGuardian.gd`; 227 MB)
+### 3.3 `guardian.tscn` (raíz `guardian`, `Node3D`; 8,3 MB)
 
 ```text
-guardian (Node3D) ─ nimGuardian.gd
-└── nimGuardian (MeshInstance3D, malla de cabeza "guardian_FBHead_mesh_003", 51 blend shapes)
-    ├── AnimationPlayer (root_node "../..", biblioteca: loseBack, playerLose, playerWin, winBack)
-    ├── neckdress (MeshInstance3D)
-    ├── helmet (MeshInstance3D)
-    ├── neckdressSymbol (MeshInstance3D)
-    └── helmetSign (MeshInstance3D)
+guardian (Node3D)
+└── nimGuardian (MeshInstance3D, escala 1.3, malla de la cabeza 20.000 triángulos / 12.352 vértices, 20 blend shapes,
+    │            sin sombreado, guardianMaterial.png)
+    ├── AnimationPlayer (root_node "../..", biblioteca: playerLose, playerWin)
+    ├── neckdress (MeshInstance3D, 6.100 triángulos, neckdressMaterial.png)
+    └── helmet (MeshInstance3D, 6.320 triángulos, helmetMaterial.png)
 ```
 
-- Los 51 blend shapes usan nombres faciales de estilo ARKit (`eyeBlinkLeft`, `jawOpen`, `mouthSmileLeft`, …). [Código]
-- Animaciones (importadas del GLB): `playerLose` 3,5 s, `playerWin` 3,5 s, `loseBack` 1,5 s, `winBack` 1,5 s; cada una tiene una pista de rotación sobre `nimGuardian` y una pista por blend shape. [Código]
-- El código solo reproduce `playerLose` y `playerWin`; `loseBack`/`winBack` nunca se usan. [Código]
-- `nimGuardian.gd` reenvía `animation_finished` como `EventBus.GuardianAnimationFinished(anim_name)`. [Código]
+- Las 20 blend shapes son las formas faciales ARKit que usan las animaciones (`jawOpen`, `mouthSmileLeft`, `eyeWideLeft`, …); las otras 31 de la cabeza original se eliminaron en la Tarea 9 porque ninguna animación las movía. [Código]
+- `playerWin` y `playerLose`: 3,5 s cada una, 21 pistas (20 blend shapes + una pista de rotación en `nimGuardian`). `playerWin` proviene de la acción `lose` de Blender y `playerLose` de `win` (decisión del propietario). [Código]
+- El fotograma 0 de ambas animaciones es la cara neutra, así que `AnimationPlayer.stop()` en `_reset()` devuelve al Guardián a la expresión neutra (verificado en headless después y durante una animación, Tarea 9). [Código] [Prueba]
+- Sin script ni conexión dentro de la escena (Tarea 8). [Código]
 
-### 3.5 `pilono.tscn` (raíz `pilonoTemple`; 66 MB)
+### 3.4 `temple.tscn` y `templeDoor.tscn`
 
-`pilono` (cuerpo de la puerta) con seis hijos `pilonoWL`, `pilonoSL`, `pilonoWR`, `pilonoSR`, `pilonoDL`, `pilonoDR`. Cada parte usa un `ShaderMaterial` con `texture_UV_transform.gdshader` y el conjunto de texturas `marble_55`, cada una con su propio desplazamiento/escala/rotación de UV. `pilonoDL` y `pilonoDR` son las puertas que mueve `main.gd`. [Código]
+`temple` (`Node3D`, escala 1.3) → `temple` (`MeshInstance3D`, 776 triángulos, sin sombreado, `templeMaterial.png`) con dos hijos `templeDL` y `templeDR`, instancias de `templeDoor.tscn` (una caja de 12 triángulos, gris claro sin sombreado). `main.gd` desliza las puertas 0,3 unidades en Z para abrirlas y las devuelve en el reset. [Código]
 
-### 3.6 Otro decorado
+### 3.5 Resto del escenario
 
-| Escena | Contenido | Material | Etiqueta |
+| Elemento | Contenido | Material | Etiqueta |
 |---|---|---|---|
-| `mountain.tscn` | malla `mountainWall` (≈ 69k vértices) | StandardMaterial3D, `marble_cliff_05` | [Código] |
-| `stairs.tscn` | malla `stairs` | ShaderMaterial (shader UV), solo con albedo `marble_55_basecolor` | [Código] |
-| `floor.tscn` | malla caja 26,7 × 0,7 × 42,6 (escala 1.5) | ShaderMaterial, `marble_cliff_05`, escala UV 10 | [Código] |
-| `buttonBox.tscn` | malla no usada | material por defecto | [Código] |
+| `stairs.tscn` | malla `stairs`, 390 triángulos | sin sombreado, `stairsMaterial.png` | [Código] |
+| `mountain` (en `main.tscn`) | un quad, 2 triángulos | sin sombreado, `mountainMaterial.png` (768²) | [Código] |
+| `mountainEntry` / `entryLight` (en `main.tscn`) | quads | negro sin sombreado / blanco sin sombreado | [Código] |
 
-### 3.7 `UI.tscn` (raíz `UI`, `Control`, script `UI.gd`)
+### 3.6 `UI.tscn` (raíz `UI`, `Control`, script `UI.gd`)
 
 | Nodo | Tipo | Posición (px, en el lienzo de 1280×720) | Comportamiento | Etiqueta |
 |---|---|---|---|---|
-| `HBoxContainer` | HBoxContainer | (480, 600)–(800, 700) | contiene los tres botones inferiores | [Código] |
-| `randomButton` | TextureButton, **interruptor** (toggle) | en el HBox | `pressed` → `EventBus.RandomButton` | [Código] |
+| `HBoxContainer` | HBoxContainer | (523,5, 620)–(756,5, 695) | contiene los tres botones inferiores | [Código] |
+| `randomButton` | TextureButton, **interruptor** | en el HBox | `pressed` → `EventBus.RandomButton` | [Código] |
 | `deleteButton` | TextureButton, empieza desactivado | en el HBox | `pressed` → `EventBus.SymbolsPlayerDelete` | [Código] |
 | `resetButton` | TextureButton | en el HBox | `pressed` → `EventBus.Reset` | [Código] |
-| `light` (×3) | TextureRect, totalmente transparente | hijos de los tres botones | el código nunca los cambia | [Código] |
-| `resultLabel` | Label, rojo, tamaño 60, oculto | (500, 250) | texto y visibilidad fijados por `main.gd` | [Código] |
-| `quitButton` | TextureButton | (50, 50) | `pressed` → `EventBus.Quit` | [Código] |
-| `settingButton` | TextureButton, interruptor | **(2260, 50)** | sin señal conectada; fuera del lienzo de 1280 px de ancho, así que no es visible | [Código] / [Inferido] |
+| `light` (×3) | TextureRect `lightFrame.png`, modulate alfa 0 | hijos de los tres botones | el código nunca los cambia | [Código] |
+| `resultLabel` | Label, oculta | (500, 250) | texto puesto por `main.gd`; las líneas que la mostraban están comentadas (propietario, D6) | [Código] |
+| `quitButton` | TextureButton, 75 × 75 | (50, 50) | `pressed` → `EventBus.Quit` | [Código] |
+| `settingButton` | TextureButton, interruptor | **(2260, 50)** | sin señal; fuera del lienzo de 1280 px, así que no se ve; ajustes aún no implementados | [Código] |
 
-### 3.8 `finalScene.tscn` (raíz `finalScene`, `Control`, script `finalScene.gd`)
+### 3.7 `finalScene.tscn` (raíz `finalScene`, `Control`, script `finalScene.gd`)
 
 ```text
 finalScene (Control; offsets right −2550, bottom −1440)
 ├── transition (AnimationPlayer: RESET, fade_in 2 s)
 │   └── VideoStreamPlayer (stream 0001-0240.ogv, autoplay, expand, ≈ 1314×733 px)
 ├── ColorRect (negro; rectángulo (639, 361)–(1919, 1081))
-├── Timer (8 s, one-shot) → finalScene._on_timer_timeout
-└── CanvasLayer           ← aquí se añade UI_finalScene.tscn en ejecución
+├── Timer (8 s, one-shot) → finalScene._on_timer_timeout (pausa el vídeo)
+└── CanvasLayer           ← UI_finalScene.tscn se añade aquí en ejecución
 ```
 
-- `UI_finalScene.tscn` reutiliza `UI.gd` y solo tiene `resetButton` y `quitButton`. [Código]
-- El `ColorRect` negro que usa `fade_in` solo cubre el área de (639, 361) a (1919, 1081), es decir, la parte inferior derecha de una pantalla de 1280×720, así que el fundido de entrada probablemente cubre solo una parte del vídeo. [Código] / [Inferido]
-- El temporizador pausa el vídeo a los 8 s aunque el vídeo dura 10 s (240 fotogramas a 24 fps). [Código]
+- `UI_finalScene.tscn` reutiliza `UI.gd` y solo tiene `resetButton` (vuelve al juego) y `quitButton` (sale de la app) — decisión del propietario 2026-12-08. El botón de reset no está centrado (tarea de UI). [Código]
+- El `ColorRect` negro que usa `fade_in` solo cubre la parte inferior derecha de una pantalla de 1280×720 (B15, abierto). [Código] / [Inferido]
+- El vídeo (10 s) se pausa a los 8 s a propósito (propietario, 2026-12-08). [Código]
 
 ## 4. Scripts
 
-| Script | Adjunto a | Líneas | Resumen |
+| Script | Asociado a | Líneas | Resumen |
 |---|---|---|---|
-| `EventBus.gd` | autoload | 8 | 6 declaraciones de señales. |
-| `sceneManager.gd` | autoload | 53 | Cambio de escenas (sección 2.2). |
-| `main.gd` | `main` | 345 | Controlador del juego (documento 03 y este). |
-| `vase.gd` | `vase` | 6 | Clic → `SymbolSelected`. |
-| `nimGuardian.gd` | `guardian` | 5 | Animación terminada → `GuardianAnimationFinished`. |
+| `EventBus.gd` | autoload | 7 | 5 declaraciones de señales. |
+| `sceneManager.gd` | autoload | 46 | Escenas en caché, cambio de escena, salida única, botón Atrás de Android (sección 2.2). |
+| `main.gd` | `main` | 358 | Controlador del juego (este documento y el documento 03). |
+| `vase.gd` | `vase` | 98 | Vasija: fuego, contorno, clic (sección 3.2). |
 | `UI.gd` | `UI`, `UI_finalScene` | 13 | Botones → señales de `EventBus`. |
-| `finalScene.gd` | `finalScene` | 31 | Construye la UI, fundido de entrada, temporizador de 8 s, manejadores de reset/quit. |
+| `finalScene.gd` | `finalScene` | 28 | Crea la UI, fundido de entrada, temporizador de 8 s, reset → `SceneManager.go_to_main()`. |
+| `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Prueba de fps (documento 04 §9); no forma parte de la compilación del juego. |
 
 Mapa de funciones de `main.gd`:
 
-| Función | Disparador | Hace |
-|---|---|---|
-| `_ready` | escena lista | Conecta 6 señales de `EventBus`, instancia `UI.tscn` en `CanvasLayer`, llama a `_addVases()` y `_reset()`. |
-| `_addVases` | `_ready` | Crea 34 instancias de `vase.tscn` en las posiciones fijadas en el código, las nombra `"1"`…`"34"`, fija los metadatos `row` y `selected`. |
-| `_reset` | inicio, `Reset` | Limpia los datos, cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos, imprime la suma nim. |
-| `_symbolSelected` | `SymbolSelected` | Alterna la selección de una vasija activa, deselecciona las otras filas, activa/desactiva delete. |
-| `_symbolsPlayerDelete` | `SymbolsPlayerDelete` | Aplica la jugada del jugador, comprueba si el jugador gana; si no, arranca `timerPlay`. |
-| `_on_timer_play_timeout` | `timerPlay` (1,3 s) | Llama a `_play()`. |
-| `_play` | temporizador | El solver (documento 03). |
-| `_on_timer_symbols_off_timeout(end)` | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita el resaltado rojo, se desconecta a sí misma. |
-| `_symbolsEmittingOff` | anterior | Desactiva la emisión en las vasijas del solver; vuelve a activar la entrada. |
-| `_end_game(c)` | victoria/derrota | Reactiva la entrada, fija el texto de la etiqueta y la muestra, inicia la secuencia del Guardián. |
-| `_activeGuardianAnimation(p)` | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce `playerWin`/`playerLose`. |
-| `_guardianAnimationFinished(name)` | `GuardianAnimationFinished` | Si es `playerWin`: `_tweendoors()`. |
-| `_tweendoors` | anterior | Cámara a la entrada (2 s) → puertas abiertas + `fade_out` (5 s) → la cámara entra (3 s, después de las puertas). |
-| `_on_transition_animation_finished` | `transition.animation_finished` | Rebobina `transition`, llama a `SceneManager.go_to_finalScene()`. |
-| `_randomButton` | `RandomButton` | Alterna `randomButtonActive`, una variable que nadie lee. |
-| `_quit` | `Quit` | `get_tree().quit()`. |
+| Función | Líneas | Disparador | Hace |
+|---|---|---|---|
+| `_ready` | 58–80 | escena lista | Conecta 4 señales de `EventBus` y el `animation_finished` del Guardián, instancia `UI.tscn` en `CanvasLayer`, llama a `_addVases()` y `_reset()`. |
+| `_addVases` | 82–100 | `_ready` | Crea 34 instancias de `vase.tscn` en las posiciones fijas con una rotación Y aleatoria, las nombra `"1"`…`"34"`, fija los metadatos `row` y `selected`. |
+| `_symbolSelected` | 102–117 | `SymbolSelected` | Alterna la selección de una vasija activa (contorno verde), deselecciona otras filas, activa/desactiva delete. |
+| `_symbolsPlayerDelete` | 119–147 | `SymbolsPlayerDelete` | Aplica la jugada del jugador; si gana, espera el `fire_out` de la última vasija apagada y luego `_end_game("playerWin")`; si no, arranca `timerPlay`. |
+| `_play` | 151–213 | `timerPlay` (1,3 s) | El solver (documento 03): contorno rojo, fuegos apagados, luego `timerSymbolsOff`. |
+| `_end_game(c)` | 215–227 | victoria/derrota | Reactiva la entrada, pone el texto de la etiqueta (la etiqueta sigue oculta), inicia la secuencia del Guardián. |
+| `_reset` | 229–293 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra), cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos, imprime la nim-suma. |
+| `_on_timer_play_timeout` | 296–298 | `timerPlay` | Llama a `_play()`. |
+| `_on_timer_symbols_off_timeout(end)` | 300–304 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, se desconecta. |
+| `_symbolsEmittingOff` | 306–311 | anterior | Quita los contornos del solver; reactiva la entrada. |
+| `_activeGuardianAnimation(p)` | 313–325 | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce `playerWin`/`playerLose`. |
+| `_randomButton` | 327–328 | `RandomButton` | Alterna `randomButtonActive`, que nada lee (el tablero lee `randomButton.button_pressed`). |
+| `_guardianAnimationFinished(name)` | 330–334 | `animation_finished` del Guardián | Si `playerWin`: `_tweendoors()`. |
+| `_tweendoors` | 337–354 | anterior | Cámara a la entrada (2 s) → apertura de puertas (2 s) y `fade_out` (5 s) → la cámara entra (3 s, tras las puertas). |
+| `_on_transition_animation_finished` | 356–358 | `transition.animation_finished` | Rebobina `transition`, llama a `SceneManager.go_to_finalScene()`. |
 
-Declaraciones no usadas en `main.gd`: `symbolsInRow`, `isymbol` (en `_addVases`), `nRows`, `moveLabel`, `light`, `randomButtonActive` (se escribe, nunca se lee), `quitButton` (se asigna, nunca se usa). Quedan varias sentencias `print` de depuración. [Código]
+Declaraciones sin uso que quedan en `main.gd`: `nRows`, `moveLabel`, `light`, `randomButtonActive` (se escribe, nunca se lee), `quitButton` (asignada, nunca usada), `symbolsInRow`/`isymbol` en `_addVases`. Quedan `print` de depuración (`"user"`, `"play"`, `"reset"`, `"safe "`). [Código] (B18)
 
 ## 5. Señales y conexiones de eventos
 
-Conexiones declaradas en archivos de escena: [Código]
+Conexiones declaradas en los archivos de escena: [Código]
 
 | Escena | Señal | Destino |
 |---|---|---|
 | `main.tscn` | `timerPlay.timeout` | `main._on_timer_play_timeout` |
 | `main.tscn` | `transition.animation_finished` | `main._on_transition_animation_finished` |
 | `vase.tscn` | `Area3D.input_event` | `vase._on_area_3d_input_event` |
-| `guardian.tscn` | `AnimationPlayer.animation_finished` | `guardian._on_animation_player_animation_finished` |
 | `UI.tscn` | 4 × `pressed` (random, delete, reset, quit) | `UI._on_*_pressed` |
 | `UI_finalScene.tscn` | 2 × `pressed` (reset, quit) | `UI._on_*_pressed` |
 | `finalScene.tscn` | `Timer.timeout` | `finalScene._on_timer_timeout` |
 
-Conexiones hechas en código: las 6 conexiones de `EventBus` de `main.gd`, las 2 de `finalScene.gd` y, en `_play()`, una conexión `timerSymbolsOff.timeout → _on_timer_symbols_off_timeout.bind(endGame)` creada en **cada turno del solver** y eliminada por el manejador. La desconexión con el callable sin bind funciona porque Godot compara el callable base de un callable con bind. [Código] / [Inferido]
+Conexiones hechas por código: [Código]
+
+- `main.gd`: 4 señales de `EventBus`; `guardian/nimGuardian/AnimationPlayer.animation_finished`; en `_play()`, `timerSymbolsOff.timeout → _on_timer_symbols_off_timeout.bind(endGame)` en **cada turno del solver**, eliminada por el manejador (B14); `finished` de los tweens de cámara (lambdas).
+- `finalScene.gd`: `EventBus.Reset`. `sceneManager.gd`: `EventBus.Quit`.
+- `await lastPutOut.fire_out` en `_symbolsPlayerDelete` (espera única a una señal de la vasija).
 
 ## 6. Secuencia de un turno (flujo de eventos)
 
@@ -214,73 +213,80 @@ sequenceDiagram
   participant UI as UI.gd
   participant EB as EventBus
   participant M as main.gd
-  participant G as Guardián
-  U->>V: clic en vasija activa
+  participant G as AnimationPlayer del Guardián
+  U->>V: toca una vasija activa
   V->>EB: SymbolSelected(vase)
-  EB->>M: _symbolSelected (alternar, deseleccionar otras filas)
+  EB->>M: _symbolSelected (contorno verde, deselecciona otras filas)
   U->>UI: pulsa delete
   UI->>EB: SymbolsPlayerDelete
-  EB->>M: _symbolsPlayerDelete (fuegos apagados, entrada desactivada)
+  EB->>M: _symbolsPlayerDelete (los fuegos se apagan, entrada desactivada)
   alt tablero vacío
+    V-->>M: fire_out (≈ 1,5 s, última vasija)
     M->>M: _end_game("playerWin")
   else
-    M->>M: timerPlay 1,3 s → _play() (el solver resalta en rojo, apaga fuegos)
-    M->>M: timerSymbolsOff 1,3 s → resaltado apagado, entrada activada
+    M->>M: timerPlay 1,3 s → _play() (contorno rojo, los fuegos se apagan)
+    M->>M: timerSymbolsOff 1,3 s → contornos fuera, entrada activada
     opt tablero vacío
       M->>M: _end_game("playerLose")
     end
   end
-  M->>G: tween de cámara 1 s → AnimationPlayer.play(playerWin/playerLose)
-  G->>EB: GuardianAnimationFinished(nombre)
-  EB->>M: si playerWin → _tweendoors → fade_out → go_to_finalScene()
+  M->>G: tween de cámara 1 s → play(playerWin / playerLose)
+  G-->>M: animation_finished(name)
+  M->>M: si playerWin → _tweendoors → fade_out → SceneManager.go_to_finalScene()
 ```
+
+Medido en headless (2026-12-17): en una victoria, `fire_out` a +1,49 s, cámara a +1,50 s, `playerWin` a +2,50 s; la escena final aparece unos 13,5 s después de la jugada ganadora. [Prueba]
 
 ## 7. Máquina de estados del juego (tal como está implementada)
 
-No hay una variable de estado explícita; el estado está implícito en los temporizadores, el indicador de entrada del viewport raíz y los indicadores `emitting` de las partículas. La máquina de estados equivalente es: [Código] / [Inferido]
+No hay una variable de estado explícita. El estado está implícito en los temporizadores, el indicador de entrada del viewport raíz y los indicadores `is_lit()` de las vasijas. La máquina de estados equivalente es: [Código] / [Inferido]
 
 ```mermaid
 stateDiagram-v2
   [*] --> TurnoJugador: _ready → _reset
-  TurnoJugador --> TurnoJugador: clic en vasija activa (seleccionar/deseleccionar)
+  TurnoJugador --> TurnoJugador: toca vasija activa (seleccionar/deseleccionar)
   TurnoJugador --> EsperaSolver: delete (≥1 seleccionada) / entrada desactivada
-  TurnoJugador --> JugadorGana: delete vacía el tablero
-  EsperaSolver --> SolverMuestra: timerPlay 1,3 s / _play()
-  SolverMuestra --> TurnoJugador: timerSymbolsOff 1,3 s / entrada activada
-  SolverMuestra --> JugadorPierde: timerSymbolsOff 1,3 s, tablero vacío
-  JugadorPierde --> TurnoJugador: reset
-  JugadorGana --> PuertasYFundido: animación playerWin terminada
-  JugadorGana --> TurnoJugador: reset (pero la secuencia de puertas empieza igualmente después)
-  PuertasYFundido --> EscenaFinal: fade_out terminado / SceneManager.go_to_finalScene
-  EscenaFinal --> TurnoJugador: reset / SceneManager.go_to_main (nueva instancia de main)
-  EscenaFinal --> [*]: quit
+  TurnoJugador --> ApagadoVictoria: delete vacía el tablero / entrada desactivada
+  ApagadoVictoria --> GuardianVictoria: fire_out / entrada activada
+  EsperaSolver --> MuestraSolver: timerPlay 1,3 s / _play()
+  MuestraSolver --> TurnoJugador: timerSymbolsOff 1,3 s / entrada activada
+  MuestraSolver --> GuardianDerrota: timerSymbolsOff 1,3 s, tablero vacío
+  GuardianDerrota --> TurnoJugador: reset
+  GuardianVictoria --> PuertasYFundido: playerWin terminada
+  GuardianVictoria --> TurnoJugador: reset (pero la secuencia puede seguir, B5)
+  PuertasYFundido --> EscenaFinal: fade_out terminado / go_to_finalScene
+  EscenaFinal --> TurnoJugador: reset / go_to_main (nueva instancia de main)
+  EscenaFinal --> [*]: salir (Android: segundo plano)
 ```
 
-Bloqueo de entrada: `get_tree().get_root().set_disable_input(true)` se llama cuando el jugador confirma una jugada; bloquea **toda** la entrada, incluidos los botones de la UI, hasta que `_symbolsEmittingOff()` o `_end_game()` la vuelve a activar (unos 2,6 s por turno del solver). [Código]
+Bloqueo de la entrada: `get_tree().get_root().set_disable_input(true)` bloquea **toda** la entrada, incluidos los botones de la UI. Se activa cuando el jugador confirma una jugada. `_symbolsEmittingOff()` o `_end_game()` la reactivan: unos 2,6 s por turno del solver y unos 1,5 s antes de la secuencia de victoria. [Código]
 
-### 7.1 Cambio de escenas en detalle
+Abierto (B5): desde `_end_game()` hasta la escena final la entrada está activada. Un reset en ese tiempo reinicia el tablero y el Guardián, pero los tweens en curso no se cancelan. Sus callbacks todavía pueden iniciar la animación del Guardián o la secuencia de las puertas. Decisión del propietario (2026-12-08): la UI queda desactivada desde una victoria hasta la escena final (Tarea C). [Código] / [Inferido]
 
-1. Al inicio, el motor instancia `main.tscn` (llamémosla *main A*). `SceneManager.current_scene = main A`; `main_instance = null`. [Código]
-2. Al ganar, `go_to_finalScene()` desacopla *main A* (sin liberarla) y añade la escena final. *main A* conserva sus conexiones a `EventBus.Reset`/`Quit`. [Código]
-3. En la escena final, **reset** emite `EventBus.Reset`. Los manejadores se ejecutan en orden de conexión: primero *main A* `._reset()` (fuera del árbol) y luego `finalScene._reset()` → `go_to_main()`. Como `main_instance` es `null`, se instancia y añade un `main.tscn` **nuevo** (*main B*); su `_ready()` construye un tablero nuevo. *main A* sigue en memoria, desacoplada. [Código] / [Inferido]
-4. En la escena final, **quit** emite `EventBus.Quit`: primero se ejecuta *main A* `._quit()`, que llama a `get_tree()` estando fuera del árbol, lo que devuelve `null` → error "Cannot call method 'quit' on a null value"; después `finalScene._quit()` llama a `get_tree().quit()`. Ejecutando desde el editor, el depurador se detiene en el primer error, lo que parece un cierre inesperado (crash). Esta es la causa más probable del problema "quitButton crashes in finalScene" indicado en `appStatus.md`. [Inferido] / [No verificado]
-5. Tras volver a *main B*, la escena final desacoplada y *main A* siguen recibiendo `Reset`/`Quit`. Una victoria posterior llama a `go_to_finalScene()`, que **reutiliza** la instancia existente de la escena final: su `_ready()` no vuelve a ejecutarse, así que no se repiten el fundido de entrada, la preparación de la UI ni el temporizador de 8 s. [Código] / [Inferido]
+### 7.1 Cambio de escena
+
+1. Al inicio, el motor instancia `main.tscn`; `SceneManager` ya ha precargado ambas escenas. [Código]
+2. En una victoria, `go_to_finalScene()` → `change_scene_to_packed(FINAL_SCENE)`: `main` se libera con sus conexiones; `finalScene._ready()` crea su UI, reproduce `fade_in` y arranca el temporizador de 8 s. [Código] [Prueba]
+3. Reset en la escena final → `go_to_main()`: se crea un `main` nuevo a partir del `PackedScene` en caché (29 ms en PC). [Prueba]
+4. Una segunda victoria vuelve a ejecutar el `_ready()` de la escena final (B6 corregido). [Prueba]
+5. Salir desde cualquier sitio → solo `SceneManager.quit_app()` (B3 corregido). [Prueba]
 
 ## 8. Sistemas de animación
 
 | Sistema | Dónde | Uso | Etiqueta |
 |---|---|---|---|
-| `AnimationPlayer` | `main/transition` | `fade_out` (5 s, capa negra 0→1) antes de la escena final; `fade_in` y `RESET` existen pero `fade_in` nunca se reproduce en `main`. | [Código] |
-| `AnimationPlayer` | `guardian/nimGuardian/AnimationPlayer` | Animaciones faciales mediante blend shapes + rotación de la cabeza. | [Código] |
+| `AnimationPlayer` | `main/transition` | `fade_out` (5 s, capa negra) antes de la escena final; `fade_in` (3 s) y `RESET` existen pero no se reproducen en `main`. | [Código] |
+| `AnimationPlayer` | `guardian/nimGuardian/AnimationPlayer` | Animaciones faciales (blend shapes) + rotación de la cabeza. | [Código] |
 | `AnimationPlayer` | `finalScene/transition` | `fade_in` (2 s). | [Código] |
 | `Tween` (código) | `main.gd` | Movimientos de cámara (`TRANS_BACK`/`TRANS_CIRC`), apertura/cierre de puertas. | [Código] |
-| `GPUParticles3D` | `fatuo` | Fuego de las vasijas. | [Código] |
+| Shader + `_process` | `vase.gd`, `quadMeshShader.gdshader` | Movimiento del fuego y disolución de 1,5 s al encender o apagar un fuego. | [Código] |
 
-Los tweens se crean con `create_tween()` y nunca se guardan ni se detienen; un reset durante una secuencia en curso no detiene los tweens anteriores. [Código]
+Los tweens se crean con `create_tween()` y no se guardan ni se cancelan (B5). [Código]
 
 ## 9. Carga e instanciación de recursos
 
-- `preload` al cargar el script: `vase.tscn` y `UI.tscn` (main), `UI_finalScene.tscn` (escena final). [Código]
-- `load()` en ejecución: `finalScene.tscn` y `main.tscn` en `SceneManager`. [Código]
-- Instancias estáticas en `main.tscn`: `pilono`, `mountain`, `stairs`, `guardian`, `floor` y una `vase`. Cargar `main.tscn` supone, por tanto, analizar ≈ 309 MB de datos de escena en texto (guardian 227 MB + pilono 66 MB + mountain 8,5 MB + vase 6,8 MB + archivos pequeños). [Código] Su efecto en el tiempo de arranque es [Inferido] (documento 04).
-- Ningún recurso se carga en segundo plano (no se usa `ResourceLoader.load_threaded_request`). [Código]
+- `preload` al arrancar el autoload: `main.tscn` y `finalScene.tscn` (`SceneManager`), así que ambas escenas están en memoria durante toda la sesión. [Código]
+- `preload` en scripts: `vase.tscn` y `UI.tscn` (main), `UI_finalScene.tscn` (escena final). [Código]
+- Instancias estáticas en `main.tscn`: `temple`, `stairs`, `guardian`. Los archivos de escena suman ahora 8,6 MB de texto (8,3 MB de ellos el Guardián), frente a ≈ 309 MB el 2026-12-05. La exportación los convierte a binario. [Código]
+- Arranque en frío en el A11: 5,3–5,5 s (2026-12-17). [Prueba]
+- No hay carga en segundo plano (no se usa `ResourceLoader.load_threaded_request`); no hace falta con este tiempo de arranque. [Código]

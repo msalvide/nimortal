@@ -4,102 +4,120 @@ Language: **English** · [Español](../es/05_issues_and_recommendations.md) · [
 
 Severity scale: **High** = wrong behaviour or crash in normal use; **Medium** = wrong behaviour in some situations, or a serious risk for the mobile release; **Low** = cleanliness, maintainability, minor visual issue.
 
+Status on 2026-12-17. The owner's answers of 2026-12-08 are in `05_issues_and_recommendations_response.md` (repository root); the tasks that fixed each item are in `TASKS.md`.
+
 ## 1. Discrepancies between the preliminary documents and the implementation
 
-| # | Source statement | Implementation | Label |
+| # | Source statement (2026-12-05) | Implementation / resolution | Status |
 |---|---|---|---|
-| D1 | `CLAUDE.md`: rows have capacities 9, 8, 9, 8. | `vasesMaxByRow = [8, 9, 8, 9]` indexed from the temple; equal to 9, 8, 9, 8 when counted from the camera. The counting direction is not stated in either place. In addition, an extra non-playable vessel makes the third row seen from the camera *look* like 9 vessels. | [Code] |
-| D2 | `CLAUDE.md`: default board 7, 6, 3, 2 active. | `symbolsForRows = [2, 3, 6, 7]` in code order = 7, 6, 3, 2 from the camera. Safe (nim-sum 0), as stated. | [Code] [Sim] |
-| D3 | `appStatus.md`: `deleteButton` "pressing it deselects all currently selected vessels". | The delete button **extinguishes** the selected vessels: it is the button that commits the player's move. There is no "deselect all" function. | [Code] |
-| D4 | `appStatus.md`: `randomButton` "When active, the game board resets with a randomized configuration". | The button is a toggle; pressing it does not reset. The next press of reset builds a random board while the toggle is on. | [Code] |
-| D5 | `appStatus.md`: in `finalScene`, `quitButton` "returns the game to the start screen". | In `finalScene` the **reset** button returns to the main scene; the quit button calls `get_tree().quit()` (and errors first, see B3). | [Code] |
-| D6 | `appStatus.md`: outcome labels "are currently set to be invisible". | `resultLabel` is hidden in the scene and at reset, but `_end_game()` sets `visible = true` with "YOU WIN"/"YOU LOSE". | [Code] |
-| D7 | `appStatus.md`: "When a game session ends, the application transitions to different scenes based on the outcome." | Only a win changes scene. A loss stays in `main` (camera on the Guardian) until reset. | [Code] |
-| D8 | `appStatus.md`: `settingButton` "currently non-functional". | Correct; also it is placed at x = 2260 px, outside the 1280-px canvas, so it is not visible. | [Code] / [Inferred] |
-| D9 | `CLAUDE.md` (workflow): "State clearly which events, guards, or actions are being added or modified in XState." | The project does not use XState (a JavaScript library); state is implicit in GDScript. | [Code] |
-| D10 | `CLAUDE.md`: technology stack lists Blender 5.3.0. | No Blender files in the repository (`Blender/` is empty). | [Code] |
-| D11 | Provisional name "Nimortal", version 0.1.1 (`appStatus.md`). | `config/name = "nim_v04"`; no `config/version`. | [Code] |
-| D12 | `CLAUDE.md`: solver plays randomly in safe positions; theory as described. | Confirmed. | [Code] [Sim] |
+| D1 | `CLAUDE.md`: rows have capacities 9, 8, 9, 8. | `vasesMaxByRow = [8, 9, 8, 9]` indexed from the temple = 9, 8, 9, 8 from the camera. Owner (2026-12-08): rows are counted from the camera; stated in `CLAUDE.md` (Task 11). The extra vessel was removed. | Resolved |
+| D2 | `CLAUDE.md`: default board 7, 6, 3, 2 active. | `[2, 3, 6, 7]` in code order = 7, 6, 3, 2 from the camera; safe. | Confirmed |
+| D3 | `appStatus.md`: `deleteButton` "deselects all currently selected vessels". | It **puts out** the selected vessels (commits the move); owner confirmed. Corrected in the `appStatus.md` entry of 2026-12-17. | Resolved |
+| D4 | `appStatus.md`: `randomButton` resets the board with a random configuration. | It is a toggle applied at the next reset; owner keeps it so. Corrected in `appStatus.md`. | Resolved |
+| D5 | `appStatus.md`: in `finalScene`, `quitButton` returns to the start screen. | Owner (2026-12-08): quit leaves the app, reset returns to the game; implemented in Task 3. | Resolved |
+| D6 | `appStatus.md`: outcome labels are invisible. | The owner commented out the lines that showed them; they may be replaced later. | Resolved |
+| D7 | `appStatus.md`: the app changes scene according to the outcome. | Only a win changes scene; a loss stays on the Guardian until reset. Owner confirmed; corrected in `appStatus.md`. | Resolved |
+| D8 | `appStatus.md`: `settingButton` non-functional. | Still true; also placed at x = 2260 px, outside the 1280-px canvas. | Open (UI task) |
+| D9 | `CLAUDE.md`: "…in XState." | Belonged to another project (owner); line removed from `CLAUDE.md` (Task 11). | Resolved |
+| D10 | Blender 5.3.0 in the stack, no `.blend` files. | `Blender/` now holds the sources and tools. | Resolved |
+| D11 | Name "Nimortal", version 0.1.1. | `config/name = "Nimortal"`; the version is set only in the export presets (`config/version` absent). | Partly |
+| D12 | Solver plays randomly in safe positions. | Confirmed. | Confirmed |
 
 ## 2. Defects and risks
 
-| # | Severity | Problem | Evidence | Label |
+| # | Severity | Problem | Status (2026-12-17) | Label |
 |---|---|---|---|---|
-| B1 | High | **Shared vessel material.** All vessel instances share one `StandardMaterial3D` (sub-resource without `resource_local_to_scene`). Highlighting one vessel (`emission_enabled`, colour) changes every vessel; and because the code *inverts* `emission_enabled`, selecting two vessels in a row switches the highlight off again. The solver's red highlight would also apply to all vessels. | `vase.tscn` lines 43–48, 62; `main.gd` 102–104, 154–156, 175–176 | [Code] / [Inferred] — confirm at runtime |
-| B2 | High | **Extra vessel node** `vase` in `main.tscn`, outside `symbols`. Clicking it raises a script error (`symbols/vase/...` not found → property access on null). It is also an unexplained visual 9th vessel in code row 2. | `main.tscn` line 191; `main.gd` 99 | [Code] / [Inferred] |
-| B3 | High | **Quit in the final scene errors.** The detached main scene still listens to `EventBus.Quit` and calls `get_tree()` outside the tree (null) before the final scene's own handler. Likely cause of the reported crash. | `main.gd` 64, 279–280; `finalScene.gd` 17, 30–31; `sceneManager.gd` | [Inferred] / [Unverified] |
-| B4 | Medium | **Scene instances are leaked and stay connected.** `SceneManager` never records the original main scene, creates a second `main` on return, and never frees detached scenes; all of them keep their `EventBus` connections (Reset/Quit run on detached scenes). | `sceneManager.gd` 10–33 | [Code] / [Inferred] |
-| B5 | Medium | **Reset during the win sequence does not cancel it.** After a win, input is enabled; if reset is pressed during the camera/Guardian animation, the board resets but `playerWin` still finishes and starts the doors + fade + final scene. Running tweens are never killed. | `main.gd` 200–212, 297–345 | [Inferred] |
-| B6 | Medium | **Second visit to the final scene** reuses the old instance: no fade-in, no new timer; the video state depends on `VideoStreamPlayer` autoplay/pause behaviour. | `sceneManager.gd` 36–53; `finalScene.gd` 14–25 | [Inferred] / [Unverified] |
-| B7 | Medium | **Guardian expression is not restored** on reset (it keeps the last frame of `playerWin`/`playerLose`); `loseBack`/`winBack` exist but are unused. | `main.gd` `_reset` | [Code] |
-| B8 | Medium | **Missing source file** `images/exitActive.png` (quit button pressed texture). Works only thanks to the cached import in `.godot/`; lost on a clean checkout or cache rebuild. | `UI.tscn` line 12 | [Code] |
-| B9 | Medium | **Start-up time and mobile performance**: 309 MB of text scenes, multi-million-triangle geometry, 13,600 particles, Mobile renderer, 4× MSAA + FXAA. | document 04 | [Code] / [Inferred] |
-| B10 | Medium | **Android quit** with `get_tree().quit()` crashed in the previous app (playbook §3). | `main.gd` 280; `finalScene.gd` 31 | [Inferred] |
-| B11 | Low | Board state stored three times (`emitting`, counts, id lists); end of game read from particle flags. Easy to break when the fire effect changes (e.g. shader instead of particles). | `main.gd` | [Code] |
-| B12 | Low | `_play()` would loop forever on an empty board; the guard in `_on_timer_play_timeout` is ineffective. Unreachable today. | `main.gd` 166–171, 282–284 | [Code] |
-| B13 | Low | `!a == b` relies on Godot 4 precedence (`!` below `==`); correct but easy to misread. | `main.gd` 106, 148 | [Code] / [Inferred] |
-| B14 | Low | `timerSymbolsOff` connected and disconnected every turn (comment in Spanish explains the "already connected" error); `CONNECT_ONE_SHOT` would express it directly. | `main.gd` 196, 290 | [Code] |
-| B15 | Low | Final scene: black fade rectangle covers only part of the screen; root offsets and `settingButton` positions suggest a former 2560×1440 layout. | `finalScene.tscn`, `UI.tscn` | [Code] / [Inferred] |
-| B16 | Low | Video paused at 8 s of 10 s. | `finalScene.tscn` Timer | [Code] |
-| B17 | Low | Safe-branch highlight does not set `emission_intensity` (keeps the last value). | `main.gd` 175–176 | [Code] |
-| B18 | Low | Dead code and debug output: unused variables, `print("hola ", …)`, `print("Intentando ir a B...")`, commented code. | `main.gd`, `sceneManager.gd`, `nimGuardian.gd` | [Code] |
-| B19 | Low | Unused assets (all `.glb`, HDRIs, most texture sets, `buttonBox.tscn`, `finalScene.ogv`, `sourceLight.png`) and orphan `.import` files. | document 01 §6 | [Code] |
-| B20 | Low | Result texts not localised; label default text "YOU\nLOST" differs from the code's "YOU \nLOSE". | `UI.tscn`, `main.gd` 205, 209 | [Code] |
-| B21 | Low | `.gitignore`/`.gitattributes` exist but the folder is not a Git repository: no version history. | project root | [Code] |
+| B1 | High | All vessels shared one material: highlighting one changed every vessel. | **Fixed** by the owner (material local to scene); highlight is now an outline per vessel. The fire material had the same problem and was fixed in Task 6. | [Test] |
+| B2 | High | Extra vessel node outside `symbols` (script error on click). | **Fixed** by the owner (removed). | [Code] |
+| B3 | High | Quit in the final scene errored (detached main scene still connected). | **Fixed** (Task 3): scenes freed on change; single quit in `SceneManager`. | [Test] |
+| B4 | Medium | Scene instances leaked and stayed connected to `EventBus`. | **Fixed** (Task 3): `change_scene_to_packed()`. | [Test] |
+| B5 | Medium | Reset during the end-of-game sequence does not cancel it (tweens and their callbacks keep running). | **Open** → Task C. Owner's decision (2026-12-08): the UI stays disabled from a win until the final scene. | [Code] / [Inferred] |
+| B6 | Medium | Second visit to the final scene reused the old instance (no fade-in, no timer). | **Fixed** (Task 3). | [Test] |
+| B7 | Medium | Guardian expression not restored on reset. | **Fixed**: `_reset()` stops the `AnimationPlayer`; frame 0 is the neutral face (verified after and during an animation, Task 9). A reset before the camera reaches the Guardian can still let the animation start afterwards (B5). | [Test] |
+| B8 | Medium | Missing source file `images/exitActive.png`. | **Fixed** by the owner (`exitNormal`/`exitPressed`/`exitDisabled`). | [Code] |
+| B9 | Medium | Start-up time and mobile performance. | **Fixed** (Tasks 4–10 and the owner's redesign): A11 60 fps, cold start ≈ 5.4 s, debug APK 78 MB. | [Test] |
+| B10 | Medium | Android quit with `get_tree().quit()` crashed in the previous app. | **Fixed** (Task 3), verified on the A11 (Task 4): quit and Back send the app to the background. | [Test] |
+| B11 | Low | Board state stored three times; end of game read from the fire. | **Partly**: since Task 6 the fire is behind the vessel API (`set_lit`/`is_lit`); the triple storage remains. | [Code] |
+| B12 | Low | `_play()` would loop forever on an empty board; ineffective guard (line 297). | Open (unreachable today). | [Code] |
+| B13 | Low | `!a == b` relies on Godot 4 precedence. | Open at line 162 (line 105 now uses `!` on a bool only). | [Code] |
+| B14 | Low | `timerSymbolsOff` connected and disconnected every turn. | Open. | [Code] |
+| B15 | Low | Final scene: fade rectangle covers part of the screen; offsets from an old 2560×1440 layout; `settingButton` off-canvas; final-scene reset button not centred. | Open (UI task). | [Code] |
+| B16 | Low | Video paused at 8 s of 10 s. | **Not a defect**: intentional (owner). | [Code] |
+| B17 | Low | Safe-branch highlight intensity. | **Fixed** (Task 6); highlights are now outlines with one red. | [Code] |
+| B18 | Low | Dead code and debug output. | **Partly** (Task 10): dead functions and comments removed from `main.gd`; unused variables and four `print`s remain; old shader code commented out in `quadMeshShader.gdshader`. | [Code] |
+| B19 | Low | Unused assets and orphan `.import` files. | **Fixed** (owner's redesign, Task 10). | [Code] |
+| B20 | Low | Result texts not localised. | Deferred: the label is hidden and may be removed (owner). | [Code] |
+| B21 | Low | No version control. | **Fixed** (Task 2): Git + LFS, private GitHub repository. | [Code] |
+| B22 | Medium | On a win the end sequence started while the last fires were still going out. | **Fixed** (Task 8): `vase.gd` emits `fire_out`; `main.gd` waits for it. | [Test] |
+| B23 | Medium | Final-scene quit button had lost its images. | **Fixed** (Task 3). | [Test] |
+| B24 | Medium | Shader flame turned with the vessel's random rotation. | **Fixed** (Task 6): Y-axis billboard. | [Test] |
+| B25 | Low | Black bars at the sides on wide phone screens (16:9 game, stretch aspect `keep`, A11 is 19.5:9). | Open (UI task). | [Test] |
+| B26 | Low | UI images are 2048 × 2048 (30 MB in total) for buttons drawn at ≈ 75 px: APK size and memory. | Open (UI task). | [Code] |
+| B27 | High | After the redesign the win sequence stopped after the Guardian's animation (lost script connection; old temple door paths). | **Fixed** (Task 8): `main.gd` listens to the Guardian's `AnimationPlayer`; door paths updated. | [Test] |
+| B28 | Low | Updating `guardian.tscn` from a new `.glb` is a manual step (copy mesh and animations, restore UIDs, rename animations). | Open; see 5.3. | [Code] |
+| B29 | Low | `.gitattributes` still sends `guardian.tscn` (now 8.3 MB) and the deleted `pilono.tscn` to LFS "until B9". | Open; optional clean-up. | [Code] |
 
-## 3. Runtime verification checklist (not performed)
+## 3. Runtime verification
 
-These checks need the app running (editor or device) and were deliberately not done. Suggested order:
+The checklist of 2026-12-05 has been run, except where stated: [Test]
 
-1. Select one vessel, then a second one in the same row: do only the selected vessels glow, or all / none? (B1)
-2. Click the vessel in the centre of the third row from the camera. (B2)
-3. Win a game, then press quit in the final scene from the editor and from an exported build. (B3)
-4. Win, press reset in the final scene, win again: fade-in, timer and video on the second visit. (B4, B6)
-5. Press reset while the Guardian's `playerWin` animation is running. (B5)
-6. Measure start-up time with and without the Guardian/temple scenes; profile frame time on a mid/low-end phone. (B9)
-7. Check how the default light values and the 0.20-nit emission look with physical light units. (document 04 §2)
-8. Delete `.godot/` in a **copy** of the project and open it: confirm the missing `exitActive.png`. (B8)
+| Check | Result |
+|---|---|
+| Selection of two vessels in a row (B1) | Only the selected vessels are outlined (owner, editor). |
+| Extra vessel (B2) | Removed. |
+| Quit in the final scene, editor and phone (B3, B10) | Works; on Android the app goes to the background. |
+| Win → reset in the final scene → win again (B4, B6) | Fade-in, timer and video work on the second visit. |
+| Reset during the Guardian's `playerWin` (B5) | Not re-tested; open (Task C). |
+| Start-up and frame rate on a low-end phone (B9) | Measured on the A11 (document 04 §9). |
+| Light values with physical units | No longer relevant: no lights. |
+| Open a clean copy without `.godot/` (B8) | **Not done** [Unverified]; the Task 2 clone check compared files only. |
+| Guardian expressions after the low-poly conversion | Owner: "looks perfect" (Task 9). |
+| Win sequence after the redesign | Guardian → doors → final scene → reset (headless and owner, Task 8). |
 
-## 4. Open questions for the project owner
+## 4. Questions for the project owner
 
-1. Is the extra `vase` node in `main.tscn` intentional (decoration) or a leftover?
-2. Which counting direction should official documents use for rows (from the camera or from the temple)?
-3. Should the delete button keep its current meaning (commit move) — `appStatus.md` describes it differently?
-4. Should the random toggle reset the board immediately?
-5. In the final scene, should quit leave the app or return to the start screen?
-6. Should the result label be visible?
-7. Is pausing the 10 s video at 8 s intentional?
+Answered on 2026-12-08 (`05_issues_and_recommendations_response.md`):
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Is the extra `vase` node intentional? | No, it was a test; removed. |
+| 2 | Counting direction for rows? | From the camera. |
+| 3 | Meaning of the delete button? | It removes (puts out) the vessels. |
+| 4 | Should the random toggle reset at once? | No, keep the toggle. |
+| 5 | Quit in the final scene? | Quit leaves the app; reset returns to the start. |
+| 6 | Should the result label be visible? | No; it will be replaced or removed later. |
+| 7 | Is pausing the video at 8 s intentional? | Yes; the video is a temporary solution. |
+
+Still open:
+
+1. What should the settings button offer (sound, language, help)?
+2. What will replace the video in the final scene?
+3. When should the store build (release package, AAB, both ABIs) be prepared?
 
 ## 5. Recommendations (advisory only)
 
-No implementation is authorised by this task. Recommendations are ordered by expected value.
+Nothing here is authorised until the owner chooses it as a task.
 
 ### 5.1 Correctness
 
-1. **Per-vessel highlight state:** make the vessel material local to each instance (`resource_local_to_scene`, or a per-instance `material_override`/`instance uniform` in a shader), and set the highlight from the `selected` flag instead of inverting it. (B1)
-2. **Remove or isolate the extra vessel** (or make `_symbolSelected` ignore nodes that are not children of `symbols`). (B2)
-3. **Scene management:** either use `get_tree().change_scene_to_packed()`/`change_scene_to_file()` (frees the old scene), or have `SceneManager` register the initial main scene and disconnect `EventBus` signals in `_exit_tree()`. Handle quit in one place only. (B3, B4, B6)
-4. **Cancel end-of-game sequences on reset:** keep references to running tweens and kill them; stop the Guardian animation and return it to a neutral pose (`RESET` animation or `loseBack`/`winBack`); ignore `GuardianAnimationFinished` after a reset. (B5, B7)
-5. **Single source of truth for the board:** a small pure-GDScript class (e.g. counts + id lists + `nim_sum()`, `is_safe()`, `best_move()`, `random_move()`) used by the scene only for display. It can be unit-tested headless, as the playbook recommends (`app/tests/`). (B11, B12)
-6. Restore `images/exitActive.png` from its original location. (B8)
+1. **Task C — end-of-game sequence (B5):** disable the UI from a win until the final scene (owner's decision). Keep references to the running tweens and kill them on reset, and ignore the Guardian's `animation_finished` after a reset.
+2. **Single source of truth for the board (B11, B12):** a small pure-GDScript class (counts + id lists + `nim_sum()`, `best_move()`, `random_move()`), used by the scene only for display, with headless unit tests in `app/tests/`.
+3. Small fixes: write `isymbol != ind` (B13); connect `timerSymbolsOff` once or with `CONNECT_ONE_SHOT` (B14); remove the remaining unused variables and `print`s (B18).
 
-### 5.2 Performance and mobile readiness
+### 5.2 Mobile and release
 
-1. Investigate the start-up cost first: compare loading `main.tscn` with the Guardian/temple removed; consider binary `.scn`/`.res` resources or referencing the imported `.glb` scenes instead of text-embedded meshes; consider threaded loading with a loading screen. (B9)
-2. Reduce polygon counts (decimate in Blender, or use Godot's mesh LOD), especially the vessel (×35) and the Guardian. (B9)
-3. Evaluate the shader-based fire mentioned in `appStatus.md` instead of `GPUParticles3D`, or reduce particle counts. (B9)
-4. Decide the renderer for Android (playbook: `gl_compatibility`), then tune MSAA/FXAA/anisotropy and shadows for it. (B9)
-5. Apply the playbook's Android quit approach and start the export set-up (package name, debug preset, Gradle template) early. (B10)
+1. **UI task:** fill wide screens (`stretch/aspect = expand` with anchored UI) or design for 19.5:9 (B25); resize the button images to their drawn size (B26); centre the final-scene reset button and place or remove `settingButton` (B15, D8).
+2. **Store build:** Gradle build template, release keystore, AAB, both ABIs, landscape declaration, `config/version` in `project.godot` (playbook §2).
+3. Keep the perf probe as the acceptance gate for every new asset (document 06).
+4. Fire fade look: faster fade plus a random mask (owner's idea, Task 6).
 
 ### 5.3 Maintainability
 
-1. Put the project under Git (the ignore files are already there) before any refactor. (B21)
-2. Move unused assets out of `res://` (or add `.gdignore` to an archive folder) to shorten imports and exports; delete orphan `.import` files only after confirming the sources are not needed. (B19)
-3. Record `config/version` and the final application name in `project.godot`. (D11)
-4. Make the game state explicit (an `enum` or a small state machine) instead of relying on input locking and timers. (§7 of document 02)
-5. Replace debug `print`s with a debug flag; remove dead code. (B18)
-6. Add localisation (EN/ES) for every user-visible text. (B20)
-7. Update `appStatus.md`/`CLAUDE.md` descriptions where they differ from the code (D1–D9), once the owner decides which behaviour is correct.
+1. Turn the throwaway headless checks of Tasks 8–10 (win sequence, reset, B22 timing, Guardian reset) into project tests in `app/tests/`, run before every release (playbook §8).
+2. Make the Guardian import repeatable (B28): a small headless Godot script in the project that copies mesh and animations from `nimGuardian.glb` into `guardian.tscn`, or an inherited scene from the `.glb`.
+3. Clean the LFS rules (B29) at a convenient moment.
+4. Add localisation (EN/ES) when user-visible texts are added (playbook §8).
+5. Make the game state explicit (an `enum` or a small state machine) instead of relying on input locking and timers (document 02 §7); this also helps B5.
 
 ### 5.4 Game design options (for the owner's consideration)
 

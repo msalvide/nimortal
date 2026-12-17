@@ -6,23 +6,23 @@ Language: **English** · [Español](../es/02_godot_architecture.md) · [Index](R
 
 | Section | Key | Value | Meaning | Label |
 |---|---|---|---|---|
-| application | `config/name` | `"nim_v04"` | Internal name (differs from the provisional name "Nimortal"). | [Code] |
+| application | `config/name` | `"Nimortal"` | Application name (set by the owner, 2026-12-08). | [Code] |
 | application | `run/main_scene` | `res://scenes/main.tscn` | Start scene. | [Code] |
-| application | `config/features` | `"4.5", "Mobile"` | Godot 4.5, Mobile renderer. | [Code] |
+| application | `run/main_scene.perfprobe` | `res://tests/perf_probe/perf_probe.tscn` | Start scene of builds with the `perfprobe` feature tag (document 04 §9). | [Code] |
+| application | `config/features` | `"4.5", "GL Compatibility"` | Godot 4.5, Compatibility renderer (Task 7). | [Code] |
+| application | `config/quit_on_go_back` | `false` | Android Back does not quit the engine; `SceneManager` handles it (Task 3). | [Code] |
 | application | `config/icon` | `res://icon.svg` | Default Godot icon. | [Code] |
-| application | `config/version` | *(absent)* | The version "0.1.1" of `appStatus.md` is not recorded in the project. | [Code] |
+| application | `config/version` | *(absent)* | Version 0.1.1 is set only in the export presets (`version/name`). | [Code] |
 | autoload | `EventBus` | `*res://scripts/EventBus.gd` | Singleton (`*` = global variable enabled). | [Code] |
 | autoload | `SceneManager` | `*res://scripts/sceneManager.gd` | Singleton. | [Code] |
 | display | `window/size/viewport_width/height` | 1280 × 720 | Base resolution, landscape. | [Code] |
-| display | `window/stretch/mode` | `viewport` | The whole frame is rendered at 1280×720 and then scaled to the window/screen. | [Code] |
+| display | `window/stretch/mode` | `viewport` | The frame is rendered at 1280×720 and then scaled; default aspect `keep` (black bars on wider screens, B25). | [Code] |
 | rendering | see document 04 | | | |
-| input | *(no `[input]` section)* | | No custom input actions; input is read directly as mouse events. | [Code] |
-| physics | *(no section)* | defaults | Only used for mouse picking of `Area3D` (object picking is on by default). | [Code] / [Inferred] |
-| audio | *(no section)* | defaults | There is no audio in the project (no `AudioStreamPlayer`, no audio files). | [Code] |
+| input | *(no `[input]` section)* | | No custom input actions; vessels read mouse events (touch is emulated as mouse by default). | [Code] |
+| physics | *(no section)* | defaults | Only used for mouse picking of `Area3D`. | [Code] |
+| audio | *(no section)* | defaults | No audio in the project yet. | [Code] |
 
-The engine executable recorded in `.godot/editor/project_metadata.cfg` is `Godot_v4.5.1-stable_win64.exe`. [Code]
-
-There is **no `export_presets.cfg`** and no `android/` directory: no export target has been configured yet. [Code]
+`export_presets.cfg` has two Android presets: "Android debug" (game, package `com.msalvide.nimortal.debug`, `tests/*` excluded) and "Android perf probe" (feature tag `perfprobe`, same package). Details in document 04 §10. [Code]
 
 ## 2. Autoloads
 
@@ -32,162 +32,158 @@ A `Node` that only declares signals:
 
 | Signal | Emitted by | Connected to | Payload |
 |---|---|---|---|
-| `SymbolSelected(symbol)` | `vase.gd` (left click on a vessel's `Area3D`) | `main._symbolSelected` | the vessel root node |
+| `SymbolSelected(symbol)` | `vase.gd` (left click/tap on a vessel's `Area3D`) | `main._symbolSelected` | the vessel root node |
 | `RandomButton(item)` | `UI.gd` (`randomButton.pressed`) | `main._randomButton` | the button |
 | `SymbolsPlayerDelete(item)` | `UI.gd` (`deleteButton.pressed`) | `main._symbolsPlayerDelete` | the button (unused) |
-| `GuardianAnimationFinished(item)` | `nimGuardian.gd` (`AnimationPlayer.animation_finished`) | `main._guardianAnimationFinished` | animation name |
-| `Reset()` | `UI.gd` (`resetButton.pressed`, both UIs) | `main._reset` **and** `finalScene._reset` | — |
-| `Quit()` | `UI.gd` (`quitButton.pressed`, both UIs) | `main._quit` **and** `finalScene._quit` | — |
+| `Reset()` | `UI.gd` (`resetButton.pressed`, both UIs) | `main._reset` **or** `finalScene._reset` (only the scene in the tree exists) | — |
+| `Quit()` | `UI.gd` (`quitButton.pressed`, both UIs) | `SceneManager.quit_app` | — |
 
-All connections are made in code in `_ready()` and are **never disconnected**. [Code] Consequences are analysed in section 7 and in document 05.
+Connections are made in code in `_ready()`. Since Task 3 the old scene is **freed** at every scene change, and Godot removes the connections of a freed object, so only the current scene receives `Reset`. [Code] [Test]
+
+The former signal `GuardianAnimationFinished` and the script `nimGuardian.gd` were removed in Task 8: `main.gd` now connects to the Guardian's `AnimationPlayer` directly, so a new export of `guardian.tscn` from Blender cannot break the win sequence. [Code]
 
 ### 2.2 `SceneManager` (`scripts/sceneManager.gd`)
 
-- Keeps `main_instance`, `finalScene_instance` and `current_scene`. [Code]
-- In `_ready()` it stores `get_tree().current_scene`, but at that moment `main_instance` is still `null`; the main scene started by the engine is therefore not recorded as `main_instance`. [Code]
-- `go_to_finalScene()`: loads/instantiates `finalScene.tscn` once, **removes** the current scene from the tree with `remove_child` (it is **not freed**), adds the final scene and sets `get_tree().current_scene`. [Code]
-- `go_to_main()`: the first time, `main_instance` is `null`, so it **instantiates a second, new `main.tscn`** instead of reusing the detached original main scene. [Code] (Details and consequences in section 7.)
+- `MAIN_SCENE` and `FINAL_SCENE` are `preload`ed `PackedScene` constants: both scenes are loaded once and stay in memory. [Code]
+- `go_to_main()` / `go_to_finalScene()` call `get_tree().change_scene_to_packed()`: Godot frees the current scene and instantiates the other, so every visit runs its `_ready()` again. Returning to the game took 29 ms on PC (2026-12-08). [Code] [Test]
+- `quit_app()` is the only quit in the app, connected to `EventBus.Quit`. On Android it calls `AndroidRuntime.getActivity().moveTaskToBack(true)` (the app goes to the background, like Home); elsewhere `get_tree().quit()`. Reason: Godot's quit on Android crashed the previous app (playbook §3). [Code] [Test on the A11, 2026-12-08]
+- `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)` → `quit_app()`: Android Back behaves like the quit button (owner's decision 2026-12-08). [Code] [Test]
 
 ## 3. Scenes and node hierarchies
 
 ### 3.1 `main.tscn` (root `main`, `Node3D`, script `main.gd`)
 
 ```text
-main (Node3D) ─ main.gd
-├── mountainEntry (MeshInstance3D, QuadMesh 1.2×2.725, at (5.6, 4.2, 0.1), rotated 90° on Y)
-│   └── entryLight (MeshInstance3D, thin QuadMesh, emissive material, emission Color(2,2,2))
-├── pilonoTemple (instance of pilono.tscn, scale 1.5, at (6.175, 4.511, 0.1))
-├── mountain (instance of mountain.tscn)
-├── stairs (instance of stairs.tscn, at (11.628, 1.54, 0))
-├── guardian (instance of guardian.tscn, scale 1.5, at (7.4, 8, 0))
-├── floor (instance of floor.tscn, at (10.607, 0, 0))
+main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outline_solver.gdshader, red)
+├── mountainEntry (MeshInstance3D, black unshaded QuadMesh 1.2×2.725, at (4.6, 4.2, −0.06), turned to face the camera)
+│   └── entryLight (MeshInstance3D, thin white unshaded QuadMesh 0.09×1.45): the strip of light behind the doors
 ├── symbols (Node3D)                      ← the 34 vessels are added here at runtime
 ├── timerPlay (Timer, 1.3 s, one-shot)    → main._on_timer_play_timeout
-├── timerSymbolsOff (Timer, 1.3 s, one-shot; connected in code)
-├── DirectionalLight3D  (0.5 lux, shadows, max distance 5)
-├── DirectionalLight3D2 (1.0 lux, shadows, max distance 70)
-├── DirectionalLight3D3 (0.7 lux, no shadows, pointing straight down)
+├── timerSymbolsOff (Timer, 1.3 s, one-shot; connected in code every solver turn)
 ├── CanvasLayer                           ← UI.tscn is added here at runtime
 ├── Camera3D (current, FOV 12°, at (71, 14, 0), looking towards −X and 10° down)
 ├── transition (AnimationPlayer: RESET, fade_in, fade_out) → main._on_transition_animation_finished
 │   └── ColorRect (black, 2550×1440, hidden)
-└── vase (instance of vase.tscn at (16.076, 1.994, 0))   ← extra vessel, see note
+├── mountain (MeshInstance3D, QuadMesh scaled 28 × 28 at (4.53, 2.61, 0), unshaded, mountainMaterial.png)
+├── temple (instance of temple.tscn, scale 1.3, at (6.30, 4.86, 0))
+├── stairs (instance of stairs.tscn, at (8.88, 0.07, 0))
+└── guardian (instance of guardian.tscn, at (7.09, 7.85, 0))
 ```
 
-[Code] Note on the last node: an extra vessel instance exists directly under `main`, outside `symbols`. It sits in the centre gap of the third row seen from the camera (row index 2) and is never lit. Clicking it emits `SymbolSelected`, and `_symbolSelected` then looks for `symbols/vase/...`, which does not exist → script error. [Code] / [Inferred] (document 05, B2).
+[Code] There are no lights and no `WorldEnvironment`: every material is unshaded, and the lighting is baked into the textures (owner's redesign, 2026-12-17). The extra vessel of 2026-12-05 and the `floor` were removed.
 
-Scene geometry: the temple is at x ≈ 6, the camera at x = 71 looking down the −X axis. The four rows of vessels climb the stairs towards the temple: code row 0 is the highest and closest to the temple (x ≈ 9.7–12.6, y = 3.66), code row 3 the lowest and closest to the camera (x ≈ 16.1–18.0, y = 1.5). [Code]
+Scene geometry: the temple is at x ≈ 6, the camera at x = 71 looking down the −X axis. The four rows of vessels climb the stairs towards the temple. Code row 0 is the highest and closest to the temple (x 10.2–12.5, y 3.73); code row 3 is the lowest and closest to the camera (x 13.6–15.6, y 0.73). [Code]
 
-### 3.2 `vase.tscn` (root `vase`, `Node3D`, scale 0.75, script `vase.gd`)
+### 3.2 `vase.tscn` (root `vase`, `Node3D`, scale 0.8, script `vase.gd`)
 
 ```text
-vase (Node3D) ─ vase.gd
+vase (Node3D) ─ vase.gd; export selection_outline_material = ShaderMaterial(selectObjectShader.gdshader, green)
 └── Area3D                 input_event → vase._on_area_3d_input_event
     ├── CollisionShape3D   (ConvexPolygonShape3D)
-    └── vaseFatuo (MeshInstance3D, 51,489 vertices / 102,396 triangles,
-        │          surface_material_override/0 = StandardMaterial3D "marble_110")
-        └── fatuo (instance of fatuo.tscn, y = 0.928, emitting = false)
+    └── vaseFatuo (MeshInstance3D, 2,176 triangles,
+        │          surface_material_override/0 = unshaded StandardMaterial3D, vaseMaterial.png, local to scene)
+        └── fatuo (MeshInstance3D, QuadMesh, scale 1.2 × 1.8, y = 1.56,
+                   material_override = ShaderMaterial(quadMeshShader.gdshader), local to scene)
 ```
 
-- The material override is a **sub-resource without `resource_local_to_scene`**. In Godot, such resources are shared by every instance of the scene, so the 35 vessels (34 + the extra one) very probably share **one** material object. The code changes `emission`/`emission_enabled` on it to highlight a single vessel. [Code] / [Inferred] → document 05, B1.
-- `vase.gd`: on `InputEventMouseButton` with left button pressed, emits `EventBus.SymbolSelected(self)`. Touch works through Godot's default "emulate mouse from touch". [Code] / [Inferred]
+- Both materials are `resource_local_to_scene`: every vessel has its own copy, so the outline and the fire of one vessel do not affect the others (B1, fixed by the owner; fire material fixed in Task 6). [Code] [Test]
+- `vase.gd` API used by `main.gd`: [Code]
+  - `set_lit(lit, animate = true)`: lights or puts out the fire. With `animate`, the shader's `dissolve_amount` moves over 1.5 s; without it (reset), the change is immediate.
+  - `is_lit()`: the vessel's active state (the game's record of whether a vessel is still in play).
+  - `set_outline_enabled(enabled, material = null)`: sets the material's `next_pass` to an outline material (green by default, or the solver's red) or removes it.
+  - Signal `fire_out`: emitted when an animated put-out ends (B22, Task 8).
+- `_process()` animates the fire (`fire_time`) and the dissolve, and hides the quad once the fire is out, because an invisible quad still costs pixels. [Code]
+- Click: on a pressed left mouse button, emits `EventBus.SymbolSelected(self)`. [Code]
 
-### 3.3 `fatuo.tscn` (root `fatuo`, `GPUParticles3D`)
-
-400 particles, lifetime 3 s (overwritten by code), speed scale 1.5, box emission 0.4 × 0 × 0.4, upward direction, no gravity, curves for scale/velocity/rotation; draw pass = QuadMesh 0.7 × 0.5 with an unshaded, additive, particle-billboard material textured with `fatuoCircle.png`. [Code] The `emitting` flag of this node is also **the game's record of whether a vessel is active** (document 03).
-
-### 3.4 `guardian.tscn` (root `guardian`, `Node3D`, script `nimGuardian.gd`; 227 MB)
+### 3.3 `guardian.tscn` (root `guardian`, `Node3D`; 8.3 MB)
 
 ```text
-guardian (Node3D) ─ nimGuardian.gd
-└── nimGuardian (MeshInstance3D, head mesh "guardian_FBHead_mesh_003", 51 blend shapes)
-    ├── AnimationPlayer (root_node "../..", library: loseBack, playerLose, playerWin, winBack)
-    ├── neckdress (MeshInstance3D)
-    ├── helmet (MeshInstance3D)
-    ├── neckdressSymbol (MeshInstance3D)
-    └── helmetSign (MeshInstance3D)
+guardian (Node3D)
+└── nimGuardian (MeshInstance3D, scale 1.3, head mesh 20,000 triangles / 12,352 vertices, 20 blend shapes,
+    │            unshaded, guardianMaterial.png)
+    ├── AnimationPlayer (root_node "../..", library: playerLose, playerWin)
+    ├── neckdress (MeshInstance3D, 6,100 triangles, neckdressMaterial.png)
+    └── helmet (MeshInstance3D, 6,320 triangles, helmetMaterial.png)
 ```
 
-- The 51 blend shapes use ARKit-style face names (`eyeBlinkLeft`, `jawOpen`, `mouthSmileLeft`, …). [Code]
-- Animations (imported from the GLB): `playerLose` 3.5 s, `playerWin` 3.5 s, `loseBack` 1.5 s, `winBack` 1.5 s; each has one rotation track on `nimGuardian` plus one track per blend shape. [Code]
-- Only `playerLose` and `playerWin` are played by the code; `loseBack`/`winBack` are never used. [Code]
-- `nimGuardian.gd` forwards `animation_finished` as `EventBus.GuardianAnimationFinished(anim_name)`. [Code]
+- The 20 blend shapes are the ARKit face shapes that the animations use (`jawOpen`, `mouthSmileLeft`, `eyeWideLeft`, …); the other 31 of the original head were removed in Task 9 because no animation moved them. [Code]
+- `playerWin` and `playerLose`: 3.5 s each, 21 tracks (20 blend shapes + one rotation track on `nimGuardian`). `playerWin` comes from the Blender action `lose` and `playerLose` from `win` (owner's decision). [Code]
+- Frame 0 of both animations is the neutral face, so `AnimationPlayer.stop()` in `_reset()` returns the Guardian to neutral (verified headless after and during an animation, Task 9). [Code] [Test]
+- No script and no connection inside the scene (Task 8). [Code]
 
-### 3.5 `pilono.tscn` (root `pilonoTemple`; 66 MB)
+### 3.4 `temple.tscn` and `templeDoor.tscn`
 
-`pilono` (gate body) with six children `pilonoWL`, `pilonoSL`, `pilonoWR`, `pilonoSR`, `pilonoDL`, `pilonoDR`. Every part uses a `ShaderMaterial` with `texture_UV_transform.gdshader` and the `marble_55` texture set, each with its own UV offset/scale/rotation. `pilonoDL` and `pilonoDR` are the doors moved by `main.gd`. [Code]
+`temple` (`Node3D`, scale 1.3) → `temple` (`MeshInstance3D`, 776 triangles, unshaded, `templeMaterial.png`) with two children `templeDL` and `templeDR`, instances of `templeDoor.tscn` (a box of 12 triangles, unshaded light grey). `main.gd` slides the doors 0.3 units along Z to open them and back on reset. [Code]
 
-### 3.6 Other scenery
+### 3.5 Other scenery
 
-| Scene | Content | Material | Label |
+| Element | Content | Material | Label |
 |---|---|---|---|
-| `mountain.tscn` | `mountainWall` mesh (≈ 69k vertices) | StandardMaterial3D, `marble_cliff_05` | [Code] |
-| `stairs.tscn` | `stairs` mesh | ShaderMaterial (UV shader), only albedo `marble_55_basecolor` set | [Code] |
-| `floor.tscn` | box mesh 26.7 × 0.7 × 42.6 (scaled 1.5) | ShaderMaterial, `marble_cliff_05`, UV scale 10 | [Code] |
-| `buttonBox.tscn` | unused mesh | default material | [Code] |
+| `stairs.tscn` | `stairs` mesh, 390 triangles | unshaded, `stairsMaterial.png` | [Code] |
+| `mountain` (in `main.tscn`) | one quad, 2 triangles | unshaded, `mountainMaterial.png` (768²) | [Code] |
+| `mountainEntry` / `entryLight` (in `main.tscn`) | quads | unshaded black / unshaded white | [Code] |
 
-### 3.7 `UI.tscn` (root `UI`, `Control`, script `UI.gd`)
+### 3.6 `UI.tscn` (root `UI`, `Control`, script `UI.gd`)
 
 | Node | Type | Position (px, in the 1280×720 canvas) | Behaviour | Label |
 |---|---|---|---|---|
-| `HBoxContainer` | HBoxContainer | (480, 600)–(800, 700) | holds the three bottom buttons | [Code] |
+| `HBoxContainer` | HBoxContainer | (523.5, 620)–(756.5, 695) | holds the three bottom buttons | [Code] |
 | `randomButton` | TextureButton, **toggle** | in HBox | `pressed` → `EventBus.RandomButton` | [Code] |
 | `deleteButton` | TextureButton, starts disabled | in HBox | `pressed` → `EventBus.SymbolsPlayerDelete` | [Code] |
 | `resetButton` | TextureButton | in HBox | `pressed` → `EventBus.Reset` | [Code] |
-| `light` (×3) | TextureRect, fully transparent | children of the three buttons | never changed by code | [Code] |
-| `resultLabel` | Label, red, size 60, hidden | (500, 250) | text and visibility set by `main.gd` | [Code] |
-| `quitButton` | TextureButton | (50, 50) | `pressed` → `EventBus.Quit` | [Code] |
-| `settingButton` | TextureButton, toggle | **(2260, 50)** | no signal connected; outside the 1280-px-wide canvas, so not visible | [Code] / [Inferred] |
+| `light` (×3) | TextureRect `lightFrame.png`, modulate alpha 0 | children of the three buttons | never changed by code | [Code] |
+| `resultLabel` | Label, hidden | (500, 250) | text set by `main.gd`; the lines that showed it are commented out (owner, D6) | [Code] |
+| `quitButton` | TextureButton, 75 × 75 | (50, 50) | `pressed` → `EventBus.Quit` | [Code] |
+| `settingButton` | TextureButton, toggle | **(2260, 50)** | no signal; outside the 1280-px canvas, so not visible; settings not implemented yet | [Code] |
 
-### 3.8 `finalScene.tscn` (root `finalScene`, `Control`, script `finalScene.gd`)
+### 3.7 `finalScene.tscn` (root `finalScene`, `Control`, script `finalScene.gd`)
 
 ```text
 finalScene (Control; offsets right −2550, bottom −1440)
 ├── transition (AnimationPlayer: RESET, fade_in 2 s)
 │   └── VideoStreamPlayer (stream 0001-0240.ogv, autoplay, expand, ≈ 1314×733 px)
 ├── ColorRect (black; rectangle (639, 361)–(1919, 1081))
-├── Timer (8 s, one-shot) → finalScene._on_timer_timeout
+├── Timer (8 s, one-shot) → finalScene._on_timer_timeout (pauses the video)
 └── CanvasLayer           ← UI_finalScene.tscn is added here at runtime
 ```
 
-- `UI_finalScene.tscn` reuses `UI.gd` and has only `resetButton` and `quitButton`. [Code]
-- The black `ColorRect` used by `fade_in` covers only the area from (639, 361) to (1919, 1081), i.e. the lower-right part of a 1280×720 screen, so the fade-in probably covers only part of the video. [Code] / [Inferred]
-- The timer pauses the video after 8 s although the video lasts 10 s (240 frames at 24 fps). [Code]
+- `UI_finalScene.tscn` reuses `UI.gd` and has only `resetButton` (returns to the game) and `quitButton` (leaves the app) — owner's decision 2026-12-08. The reset button is not centred (UI task). [Code]
+- The black `ColorRect` used by `fade_in` covers only the lower-right part of a 1280×720 screen (B15, open). [Code] / [Inferred]
+- The video (10 s) is paused at 8 s on purpose (owner, 2026-12-08). [Code]
 
 ## 4. Scripts
 
 | Script | Attached to | Lines | Summary |
 |---|---|---|---|
-| `EventBus.gd` | autoload | 8 | 6 signal declarations. |
-| `sceneManager.gd` | autoload | 53 | Scene swapping (section 2.2). |
-| `main.gd` | `main` | 345 | Game controller (documents 03 and this one). |
-| `vase.gd` | `vase` | 6 | Click → `SymbolSelected`. |
-| `nimGuardian.gd` | `guardian` | 5 | Animation finished → `GuardianAnimationFinished`. |
+| `EventBus.gd` | autoload | 7 | 5 signal declarations. |
+| `sceneManager.gd` | autoload | 46 | Cached scenes, scene change, single quit, Android Back (section 2.2). |
+| `main.gd` | `main` | 358 | Game controller (this document and document 03). |
+| `vase.gd` | `vase` | 98 | Vessel: fire, outline, click (section 3.2). |
 | `UI.gd` | `UI`, `UI_finalScene` | 13 | Buttons → `EventBus` signals. |
-| `finalScene.gd` | `finalScene` | 31 | Builds UI, fade-in, 8 s timer, reset/quit handlers. |
+| `finalScene.gd` | `finalScene` | 28 | Builds the UI, fade-in, 8 s timer, reset → `SceneManager.go_to_main()`. |
+| `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Frame-rate test (document 04 §9); not part of the game build. |
 
 `main.gd` function map:
 
-| Function | Trigger | Does |
-|---|---|---|
-| `_ready` | scene ready | Connects 6 `EventBus` signals, instantiates `UI.tscn` into `CanvasLayer`, calls `_addVases()` and `_reset()`. |
-| `_addVases` | `_ready` | Creates 34 `vase.tscn` instances at the hard-coded positions, names them `"1"`…`"34"`, sets metadata `row` and `selected`. |
-| `_reset` | start, `Reset` | Clears data, closes the doors (tween 1 s), returns the camera (tween 0.5 s), switches all fires off, builds the default or random board, switches the chosen fires on, prints the nim-sum. |
-| `_symbolSelected` | `SymbolSelected` | Toggles the selection of an active vessel, deselects other rows, enables/disables delete. |
-| `_symbolsPlayerDelete` | `SymbolsPlayerDelete` | Applies the player's move, checks for a player win, otherwise starts `timerPlay`. |
-| `_on_timer_play_timeout` | `timerPlay` (1.3 s) | Calls `_play()`. |
-| `_play` | timer | The solver (document 03). |
-| `_on_timer_symbols_off_timeout(end)` | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red highlight, disconnects itself. |
-| `_symbolsEmittingOff` | above | Disables emission on the solver's vessels; re-enables input. |
-| `_end_game(c)` | win/lose | Re-enables input, sets the label text and shows it, starts the Guardian sequence. |
-| `_activeGuardianAnimation(p)` | `_end_game` | Camera tween to the Guardian (1 s), then plays `playerWin`/`playerLose`. |
-| `_guardianAnimationFinished(name)` | `GuardianAnimationFinished` | If `playerWin`: `_tweendoors()`. |
-| `_tweendoors` | above | Camera to the entrance (2 s) → doors open + `fade_out` (5 s) → camera moves inside (3 s, after the doors). |
-| `_on_transition_animation_finished` | `transition.animation_finished` | Rewinds `transition`, calls `SceneManager.go_to_finalScene()`. |
-| `_randomButton` | `RandomButton` | Toggles `randomButtonActive`, a variable that nothing reads. |
-| `_quit` | `Quit` | `get_tree().quit()`. |
+| Function | Lines | Trigger | Does |
+|---|---|---|---|
+| `_ready` | 58–80 | scene ready | Connects 4 `EventBus` signals and the Guardian's `animation_finished`, instantiates `UI.tscn` into `CanvasLayer`, calls `_addVases()` and `_reset()`. |
+| `_addVases` | 82–100 | `_ready` | Creates 34 `vase.tscn` instances at the hard-coded positions with a random Y rotation, names them `"1"`…`"34"`, sets metadata `row` and `selected`. |
+| `_symbolSelected` | 102–117 | `SymbolSelected` | Toggles the selection of an active vessel (green outline), deselects other rows, enables/disables delete. |
+| `_symbolsPlayerDelete` | 119–147 | `SymbolsPlayerDelete` | Applies the player's move; on a win, waits for `fire_out` of the last vessel put out, then `_end_game("playerWin")`; otherwise starts `timerPlay`. |
+| `_play` | 151–213 | `timerPlay` (1.3 s) | The solver (document 03): red outline, fires put out, then `timerSymbolsOff`. |
+| `_end_game(c)` | 215–227 | win/lose | Re-enables input, sets the label text (label stays hidden), starts the Guardian sequence. |
+| `_reset` | 229–293 | start, `Reset` | Clears data, stops the Guardian (neutral face), closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires, prints the nim-sum. |
+| `_on_timer_play_timeout` | 296–298 | `timerPlay` | Calls `_play()`. |
+| `_on_timer_symbols_off_timeout(end)` | 300–304 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, disconnects itself. |
+| `_symbolsEmittingOff` | 306–311 | above | Removes the solver's outlines; re-enables input. |
+| `_activeGuardianAnimation(p)` | 313–325 | `_end_game` | Camera tween to the Guardian (1 s), then plays `playerWin`/`playerLose`. |
+| `_randomButton` | 327–328 | `RandomButton` | Toggles `randomButtonActive`, which nothing reads (the board reads `randomButton.button_pressed`). |
+| `_guardianAnimationFinished(name)` | 330–334 | Guardian `animation_finished` | If `playerWin`: `_tweendoors()`. |
+| `_tweendoors` | 337–354 | above | Camera to the entrance (2 s) → doors open (2 s) and `fade_out` (5 s) → camera moves inside (3 s, after the doors). |
+| `_on_transition_animation_finished` | 356–358 | `transition.animation_finished` | Rewinds `transition`, calls `SceneManager.go_to_finalScene()`. |
 
-Unused declarations in `main.gd`: `symbolsInRow`, `isymbol` (in `_addVases`), `nRows`, `moveLabel`, `light`, `randomButtonActive` (written, never read), `quitButton` (assigned, never used). Several `print` debug statements remain. [Code]
+Unused declarations remaining in `main.gd`: `nRows`, `moveLabel`, `light`, `randomButtonActive` (written, never read), `quitButton` (assigned, never used), `symbolsInRow`/`isymbol` in `_addVases`. Debug `print`s remain (`"user"`, `"play"`, `"reset"`, `"safe "`). [Code] (B18)
 
 ## 5. Signals and event connections
 
@@ -198,12 +194,15 @@ Connections declared in scene files: [Code]
 | `main.tscn` | `timerPlay.timeout` | `main._on_timer_play_timeout` |
 | `main.tscn` | `transition.animation_finished` | `main._on_transition_animation_finished` |
 | `vase.tscn` | `Area3D.input_event` | `vase._on_area_3d_input_event` |
-| `guardian.tscn` | `AnimationPlayer.animation_finished` | `guardian._on_animation_player_animation_finished` |
 | `UI.tscn` | 4 × `pressed` (random, delete, reset, quit) | `UI._on_*_pressed` |
 | `UI_finalScene.tscn` | 2 × `pressed` (reset, quit) | `UI._on_*_pressed` |
 | `finalScene.tscn` | `Timer.timeout` | `finalScene._on_timer_timeout` |
 
-Connections made in code: the 6 `EventBus` connections of `main.gd`, the 2 of `finalScene.gd`, and in `_play()` a connection `timerSymbolsOff.timeout → _on_timer_symbols_off_timeout.bind(endGame)` created on **every solver turn** and removed by the handler. Disconnecting with the unbound callable works because Godot compares the base callable of a bound callable. [Code] / [Inferred]
+Connections made in code: [Code]
+
+- `main.gd`: 4 `EventBus` signals; `guardian/nimGuardian/AnimationPlayer.animation_finished`; in `_play()`, `timerSymbolsOff.timeout → _on_timer_symbols_off_timeout.bind(endGame)` on **every solver turn**, removed by the handler (B14); `finished` of the camera tweens (lambdas).
+- `finalScene.gd`: `EventBus.Reset`. `sceneManager.gd`: `EventBus.Quit`.
+- `await lastPutOut.fire_out` in `_symbolsPlayerDelete` (one-shot wait on a vessel signal).
 
 ## 6. Turn sequence (event flow)
 
@@ -214,73 +213,80 @@ sequenceDiagram
   participant UI as UI.gd
   participant EB as EventBus
   participant M as main.gd
-  participant G as Guardian
-  U->>V: click active vessel
+  participant G as Guardian AnimationPlayer
+  U->>V: tap active vessel
   V->>EB: SymbolSelected(vase)
-  EB->>M: _symbolSelected (toggle, deselect other rows)
+  EB->>M: _symbolSelected (green outline, deselect other rows)
   U->>UI: press delete
   UI->>EB: SymbolsPlayerDelete
-  EB->>M: _symbolsPlayerDelete (fires off, input disabled)
+  EB->>M: _symbolsPlayerDelete (fires fade out, input disabled)
   alt board empty
+    V-->>M: fire_out (≈ 1.5 s, last vessel)
     M->>M: _end_game("playerWin")
   else
-    M->>M: timerPlay 1.3 s → _play() (solver highlights red, fires off)
-    M->>M: timerSymbolsOff 1.3 s → highlight off, input enabled
+    M->>M: timerPlay 1.3 s → _play() (red outline, fires fade out)
+    M->>M: timerSymbolsOff 1.3 s → outlines off, input enabled
     opt board empty
       M->>M: _end_game("playerLose")
     end
   end
-  M->>G: camera tween 1 s → AnimationPlayer.play(playerWin/playerLose)
-  G->>EB: GuardianAnimationFinished(name)
-  EB->>M: if playerWin → _tweendoors → fade_out → go_to_finalScene()
+  M->>G: camera tween 1 s → play(playerWin / playerLose)
+  G-->>M: animation_finished(name)
+  M->>M: if playerWin → _tweendoors → fade_out → SceneManager.go_to_finalScene()
 ```
+
+Measured headless (2026-12-17): on a win, `fire_out` at +1.49 s, camera at +1.50 s, `playerWin` at +2.50 s; the final scene appears about 13.5 s after the winning move. [Test]
 
 ## 7. Game state machine (as implemented)
 
-There is no explicit state variable; the state is implicit in timers, the root viewport's input flag and the particle `emitting` flags. The equivalent state machine is: [Code] / [Inferred]
+There is no explicit state variable. The state is implicit in the timers, the root viewport's input flag and the vessels' `is_lit()` flags. The equivalent state machine is: [Code] / [Inferred]
 
 ```mermaid
 stateDiagram-v2
   [*] --> PlayerTurn: _ready → _reset
-  PlayerTurn --> PlayerTurn: click active vessel (select/deselect)
+  PlayerTurn --> PlayerTurn: tap active vessel (select/deselect)
   PlayerTurn --> SolverWait: delete (≥1 selected) / input disabled
-  PlayerTurn --> PlayerWon: delete empties the board
+  PlayerTurn --> WinFade: delete empties the board / input disabled
+  WinFade --> GuardianWin: fire_out / input enabled
   SolverWait --> SolverShow: timerPlay 1.3 s / _play()
   SolverShow --> PlayerTurn: timerSymbolsOff 1.3 s / input enabled
-  SolverShow --> PlayerLost: timerSymbolsOff 1.3 s, board empty
-  PlayerLost --> PlayerTurn: reset
-  PlayerWon --> DoorsAndFade: playerWin animation finished
-  PlayerWon --> PlayerTurn: reset (but the door sequence still starts later)
-  DoorsAndFade --> FinalScene: fade_out finished / SceneManager.go_to_finalScene
-  FinalScene --> PlayerTurn: reset / SceneManager.go_to_main (new main instance)
-  FinalScene --> [*]: quit
+  SolverShow --> GuardianLose: timerSymbolsOff 1.3 s, board empty
+  GuardianLose --> PlayerTurn: reset
+  GuardianWin --> DoorsAndFade: playerWin finished
+  GuardianWin --> PlayerTurn: reset (but the sequence may continue, B5)
+  DoorsAndFade --> FinalScene: fade_out finished / go_to_finalScene
+  FinalScene --> PlayerTurn: reset / go_to_main (new main instance)
+  FinalScene --> [*]: quit (Android: background)
 ```
 
-Input locking: `get_tree().get_root().set_disable_input(true)` is called when the player commits a move; it blocks **all** input, including the UI buttons, until `_symbolsEmittingOff()` or `_end_game()` re-enables it (about 2.6 s per solver turn). [Code]
+Input locking: `get_tree().get_root().set_disable_input(true)` blocks **all** input, including the UI buttons. It is set when the player commits a move. `_symbolsEmittingOff()` or `_end_game()` re-enables it: about 2.6 s per solver turn, about 1.5 s before the win sequence. [Code]
 
-### 7.1 Scene switching in detail
+Open (B5): from `_end_game()` until the final scene, input is enabled. A reset during that time resets the board and the Guardian, but the running tweens are not killed. Their callbacks can still start the Guardian animation or the door sequence. Owner's decision (2026-12-08): the UI stays disabled from a win until the final scene (Task C). [Code] / [Inferred]
 
-1. At start, the engine instantiates `main.tscn` (call it *main A*). `SceneManager.current_scene = main A`; `main_instance = null`. [Code]
-2. On a win, `go_to_finalScene()` detaches *main A* (not freed) and adds the final scene. *main A* keeps its `EventBus.Reset`/`Quit` connections. [Code]
-3. In the final scene, **reset** emits `EventBus.Reset`. Handlers run in connection order: first *main A* `._reset()` (outside the tree), then `finalScene._reset()` → `go_to_main()`. Because `main_instance` is `null`, a **new** `main.tscn` (*main B*) is instantiated and added; its `_ready()` builds a fresh board. *main A* stays in memory, detached. [Code] / [Inferred]
-4. In the final scene, **quit** emits `EventBus.Quit`: *main A* `._quit()` runs first and calls `get_tree()` while outside the tree, which returns `null` → error "Cannot call method 'quit' on a null value"; then `finalScene._quit()` calls `get_tree().quit()`. Running from the editor, the debugger stops on the first error, which looks like a crash. This is the most likely cause of the "quitButton crashes in finalScene" problem reported in `appStatus.md`. [Inferred] / [Unverified]
-5. After returning to *main B*, the detached final scene and *main A* still receive `Reset`/`Quit`. A later win calls `go_to_finalScene()`, which **reuses** the existing final-scene instance: its `_ready()` does not run again, so the fade-in, the UI set-up and the 8 s timer are not repeated. [Code] / [Inferred]
+### 7.1 Scene switching
+
+1. At start, the engine instantiates `main.tscn`; `SceneManager` has already preloaded both scenes. [Code]
+2. On a win, `go_to_finalScene()` → `change_scene_to_packed(FINAL_SCENE)`: `main` is freed with its connections; `finalScene._ready()` builds its UI, plays `fade_in` and starts the 8 s timer. [Code] [Test]
+3. Reset in the final scene → `go_to_main()`: a new `main` is built from the cached `PackedScene` (29 ms on PC). [Test]
+4. A second win runs the final scene's `_ready()` again (B6 fixed). [Test]
+5. Quit anywhere → `SceneManager.quit_app()` only (B3 fixed). [Test]
 
 ## 8. Animation systems
 
 | System | Where | Used for | Label |
 |---|---|---|---|
-| `AnimationPlayer` | `main/transition` | `fade_out` (5 s, black overlay 0→1) before the final scene; `fade_in` and `RESET` exist but `fade_in` is never played in `main`. | [Code] |
-| `AnimationPlayer` | `guardian/nimGuardian/AnimationPlayer` | Facial animations through blend shapes + head rotation. | [Code] |
+| `AnimationPlayer` | `main/transition` | `fade_out` (5 s, black overlay) before the final scene; `fade_in` (3 s) and `RESET` exist but are not played in `main`. | [Code] |
+| `AnimationPlayer` | `guardian/nimGuardian/AnimationPlayer` | Facial animations (blend shapes) + head rotation. | [Code] |
 | `AnimationPlayer` | `finalScene/transition` | `fade_in` (2 s). | [Code] |
 | `Tween` (code) | `main.gd` | Camera moves (`TRANS_BACK`/`TRANS_CIRC`), door opening/closing. | [Code] |
-| `GPUParticles3D` | `fatuo` | Vessel fire. | [Code] |
+| Shader + `_process` | `vase.gd`, `quadMeshShader.gdshader` | Fire movement and the 1.5 s dissolve when a fire is lit or put out. | [Code] |
 
-Tweens are created with `create_tween()` and never stored or killed; a reset during a running sequence does not stop earlier tweens. [Code]
+Tweens are created with `create_tween()` and are neither stored nor killed (B5). [Code]
 
 ## 9. Asset loading and instantiation
 
-- `preload` at script load: `vase.tscn` and `UI.tscn` (main), `UI_finalScene.tscn` (final scene). [Code]
-- `load()` at runtime: `finalScene.tscn` and `main.tscn` in `SceneManager`. [Code]
-- Static instances in `main.tscn`: `pilono`, `mountain`, `stairs`, `guardian`, `floor`, one `vase`. Loading `main.tscn` therefore parses ≈ 309 MB of text scene data (guardian 227 MB + pilono 66 MB + mountain 8.5 MB + vase 6.8 MB + small files). [Code] Its effect on start-up time is [Inferred] (document 04).
-- No resource is loaded in the background (`ResourceLoader.load_threaded_request` is not used). [Code]
+- `preload` when the autoload starts: `main.tscn` and `finalScene.tscn` (`SceneManager`), so both scenes are in memory for the whole session. [Code]
+- `preload` in scripts: `vase.tscn` and `UI.tscn` (main), `UI_finalScene.tscn` (final scene). [Code]
+- Static instances in `main.tscn`: `temple`, `stairs`, `guardian`. The scene files now total 8.6 MB of text (8.3 MB of it the Guardian), against ≈ 309 MB on 2026-12-05. The export converts them to binary. [Code]
+- Cold start on the A11: 5.3–5.5 s (2026-12-17). [Test]
+- No threaded loading (`ResourceLoader.load_threaded_request` is not used); not needed at this start-up time. [Code]

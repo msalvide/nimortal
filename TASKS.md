@@ -627,9 +627,9 @@ Reading:
 
 ## Steps
 
-- [ ] English docs 01–06 + README.
-- [ ] Spanish mirror 01–06 + README.
-- [ ] `appStatus.md` entry; `CLAUDE.md`; `GODOT_ANDROID_PLAYBOOK.md`.
+- [x] English docs 01–06 + README (2026-12-17): rewritten for the current state; new evidence label [Test] for headless runs, owner checks and phone measurements; document 05 keeps every D/B item with its status and adds B25–B29 (B25 black side bars, B26 oversized UI images, B27 win sequence stuck after the redesign — fixed in Task 8, B28 manual Guardian import, B29 stale LFS rules); document 06 gets a "Result (2026-12-17)" section.
+- [x] Spanish mirror 01–06 + README (same sections and tables as the English files; `docs/es/06_art_budget.md` added).
+- [x] `appStatus.md`: entry 17/12/2026 appended (changes since 08/12, corrections D3–D7 to the 05/12 entry, open items; nothing deleted). `CLAUDE.md`: rows counted from the camera (D1); XState line removed (D9). `GODOT_ANDROID_PLAYBOOK.md`: §11 lessons of 2026-12-17.
 - [ ] User review; commit and push.
 
 ## Result

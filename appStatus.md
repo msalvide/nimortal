@@ -35,3 +35,30 @@ The entire app is subject to review and potential complete restructuring. The fo
 - **First tests on a phone (Tasks 4–5),** Samsung Galaxy A11 (low-end, 32-bit Android): start-up 9 s; 2–3 fps — unplayable. Measured cause: lighting and shadows per pixel, large surfaces (mountain), particle fire. Decisions: Compatibility renderer; particle fire dropped; all visual elements to be redesigned as low-poly, keeping the story (`docs/en/06_art_budget.md`).
 - **Fire (Task 6):** the vessels now use the shader fire (`vase_alternative.tscn`); flames stay upright whatever the vessel's rotation; the solver's red highlight has the same intensity for every move. The fade-out still needs work (faster, plus a random mask).
 - **Known open items:** reset during the win sequence (UI to stay disabled until the final scene), Guardian's face not reset, camera moving before the last fires go out on a win, black side bars on wide phone screens, reset button not centred in the final scene, `settingButton` not implemented.
+# Entry 17/12/2026
+
+## Version 0.1.1 (development, not released)
+
+- **Renderer (Task 7):** the project now uses the Compatibility renderer everywhere (editor, PC and phones).
+- **Low-poly redesign (owner):** new temple, stairs, mountain and vessels with few polygons; no lights in the scene; all lighting baked into the textures in Blender; every material unshaded. Vessels are highlighted with an outline: green for the player's selection, red for the Guardian's move.
+- **Win sequence (Task 8):** after the redesign the game stopped after the Guardian's animation; fixed. On a win, the Guardian now waits until the last fire has gone out, as on a loss. When the doors open, the strip of light from the source of eternal life is visible (owner).
+- **Guardian (Task 9):** the head was reduced from 143,820 to 20,000 triangles with tools in `Blender/tools/`. The facial animations are unchanged: when the player loses, a mocking smile with the mouth slightly open; when the player wins, surprise and then annoyance. The face returns to neutral on reset.
+- **Clean-up (Task 10):** unused files and dead code removed; the frame-rate test scene updated.
+- **On the reference phone** (Samsung Galaxy A11, low-end): 60 fps (was 2–3), start-up ≈ 5.4 s (was 9 s), debug APK 78 MB (was 481 MB).
+- **Documentation (Task 11):** `docs/en` and `docs/es` describe the current state.
+
+### Corrections to the entry of 05/12/2026 (confirmed by the owner on 08/12/2026)
+
+- `deleteButton` puts out the selected vessels: it completes the player's move. A vessel is selected or deselected by tapping it.
+- `randomButton` is a toggle: the random board is built at the next reset, not when the button is pressed.
+- In the final scene, `quitButton` leaves the app and `resetButton` returns to the game.
+- Only a win changes scene; after a loss the game stays on the Guardian until reset.
+- The result labels ("YOU WIN"/"YOU LOSE") are hidden; they may be replaced or removed.
+- Rows are counted from the camera.
+
+### Still open
+
+- Reset during the end-of-game sequence (the UI will stay disabled from a win until the final scene).
+- Black side bars on wide phone screens; final-scene reset button not centred; `settingButton` not implemented; button images much larger than needed.
+- Fire fade-out look (faster, with a random mask).
+- No music or sound effects yet; no user guidance; no ads; final scene still a video.

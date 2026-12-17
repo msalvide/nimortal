@@ -2,95 +2,96 @@
 
 Idioma: [English](../en/03_game_logic_and_algorithm.md) · **Español** · [Índice](README.md)
 
-Todas las referencias de línea apuntan a `app/scripts/main.gd`.
+Todas las referencias de línea apuntan a `app/scripts/main.gd` en su estado del 2026-12-17.
 
 ## 1. Representación del tablero
 
 ### 1.1 Filas, capacidades e ids de las vasijas
 
-`vasesMaxByRow = [8, 9, 8, 9]` (línea 24) y cuatro arrays de posiciones (líneas 12–22) definen el tablero. `_addVases()` crea las vasijas fila a fila y las nombra con un id entero correlativo: [Código]
+`vasesMaxByRow = [8, 9, 8, 9]` (línea 24) y cuatro arrays de posiciones (líneas 12–21) definen el tablero. `_addVases()` crea las vasijas fila a fila y las nombra con un id entero correlativo: [Código]
 
-| Índice de fila en el código `i` | Capacidad | Ids de vasija | Altura y | Distancia a la cámara | Número de fila "visto por el jugador" |
+| Índice de fila en el código `i` | Capacidad | Ids de vasija | Altura y | Distancia a la cámara | Número de fila en los documentos del proyecto (desde la cámara) |
 |---|---|---|---|---|---|
-| 0 | 8 | 1–8 | 3,66 | la más lejana (junto al templo) | 4.ª |
-| 1 | 9 | 9–17 | 2,80 | | 3.ª |
-| 2 | 8 | 18–25 | 2,00 | | 2.ª |
-| 3 | 9 | 26–34 | 1,50 | la más cercana | 1.ª |
+| 0 | 8 | 1–8 | 3,73 | la más lejana (junto al templo) | 4.ª |
+| 1 | 9 | 9–17 | 2,75 | | 3.ª |
+| 2 | 8 | 18–25 | 1,76 | | 2.ª |
+| 3 | 9 | 26–34 | 0,73 | la más cercana | 1.ª |
 
-Dentro de una fila, los ids crecen de +Z a −Z (de un extremo del arco al otro). [Código] Qué extremo aparece a la izquierda de la pantalla depende de la orientación de la cámara; con la cámara mirando hacia −X, +Z queda a la izquierda de la pantalla. [Inferido]
+Dentro de una fila, los ids crecen de +Z a −Z, es decir, de izquierda a derecha de la pantalla. Cada vasija recibe una rotación aleatoria alrededor de Y al crearse (línea 93); el fuego se mantiene vertical (documento 04 §4). [Código]
 
-**Relación con `CLAUDE.md`:** `CLAUDE.md` da capacidades 9, 8, 9, 8 y cantidades activas 7, 6, 3, 2 para "la primera, segunda, tercera y cuarta fila". Esto coincide con el código si las filas se cuentan **desde la cámara** (primero la fila índice 3). El código indexa las filas al revés (desde el templo). Ambas descripciones son coherentes, pero el orden está invertido y no se indica en ningún sitio. [Código]
+**Sentido de conteo (decisión del propietario, 2026-12-08):** los documentos del proyecto cuentan las filas **desde la cámara**. Así, las capacidades 9, 8, 9, 8 y los conteos por defecto 7, 6, 3, 2 de `CLAUDE.md` coinciden con el código leído desde el índice 3 hasta el 0. [Código]
 
-**Vasija extra:** `main.tscn` contiene una instancia de vasija más (nodo `vase`) en el hueco central de la fila 2 del código (la fila con un número par de vasijas). Vista desde la cámara, esa fila muestra por tanto 9 vasijas, pero solo 8 son jugables. [Código] / [Inferido]
+La vasija extra no jugable que contenía `main.tscn` el 2026-12-05 la eliminó el propietario (B2). [Código]
 
 ### 1.2 Estructuras de datos
 
 | Variable | Tipo | Contenido | Etiqueta |
 |---|---|---|---|
-| hijos de `$symbols` | 34 nodos de vasija | Nombre del nodo = id; metadatos `row` (0–3) y `selected` (bool). | [Código] |
-| `fatuo.emitting` (por vasija) | bool | **Estado activo** de la vasija: `true` = fuego = todavía en juego. Se usa para aceptar clics y para detectar el fin de la partida. | [Código] |
-| `symbolsForRows` | `Array[int]` (4) | Número de vasijas activas por fila: los tamaños de los montones de Nim $x_0, x_1, x_2, x_3$. Lo usa el solver. | [Código] |
+| Hijos de `$symbols` | 34 nodos de vasija | Nombre del nodo = id; metadatos `row` (0–3) y `selected` (bool). | [Código] |
+| `vase.is_lit()` (por vasija) | bool | **Estado activo** de la vasija: `true` = sigue en juego. Se usa para aceptar toques y para detectar el fin de la partida. Se guarda en `vase.gd` (`fire_enabled`) desde la Tarea 6; el dibujo del fuego queda dentro de la vasija. | [Código] |
+| `symbolsForRows` | `Array[int]` (4) | Número de vasijas activas por fila: los tamaños de los montones de Nim $x_0, x_1, x_2, x_3$. Los usa el solver. | [Código] |
 | `symbolsInEachRow` | `Array[Array[int]]` (4) | Ids de las vasijas activas de cada fila, **en un orden significativo** (el solver quita desde el principio). | [Código] |
 | `symbolsToDelete` | `Array[NodePath]` | Vasijas elegidas por el solver en el turno actual. | [Código] |
-| `symbolsOrdered` | `Array[int]` | Lista temporal usada por el generador aleatorio. | [Código] |
+| `symbolsOrdered` | `Array[int]` | Lista temporal que usa el generador aleatorio. | [Código] |
 
-Por tanto, el estado activo se guarda **tres veces** (`emitting`, `symbolsForRows`, `symbolsInEachRow`); el código los mantiene sincronizados a mano. [Código]
+El estado activo se guarda **tres veces** (`is_lit()`, `symbolsForRows`, `symbolsInEachRow`); el código las mantiene sincronizadas a mano (B11). [Código]
 
 ### 1.3 Modelo matemático
 
-Una posición es el vector $\mathbf{x} = (x_0, x_1, x_2, x_3)$ con $0 \le x_i \le c_i$, $\mathbf{c} = (8, 9, 8, 9)$. Hay $9 \cdot 10 \cdot 9 \cdot 10 = 8.100$ posiciones. Una jugada elige una fila $i$ y un entero $1 \le k \le x_i$ y sustituye $x_i$ por $x_i - k$. Gana el jugador que deja el tablero en $\mathbf{0}$ (juego normal). Matemáticamente no importa qué vasijas concretas se apagan; solo importan las cantidades.
+Una posición es el vector $\mathbf{x} = (x_0, x_1, x_2, x_3)$ con $0 \le x_i \le c_i$, $\mathbf{c} = (8, 9, 8, 9)$. Hay $9 \cdot 10 \cdot 9 \cdot 10 = 8{.}100$ posiciones. Una jugada elige una fila $i$ y un entero $1 \le k \le x_i$ y sustituye $x_i$ por $x_i - k$. El jugador que deja el tablero en $\mathbf{0}$ gana (juego normal). Qué vasijas concretas se apagan no importa matemáticamente; solo importan los conteos.
 
 ## 2. Reglas de selección y acciones del jugador
 
-`_symbolSelected(symbol)` (líneas 98–112): [Código]
+`_symbolSelected(symbol)` (líneas 102–117): [Código]
 
-1. Si la vasija pulsada **no** está activa (`fatuo.emitting == false`), no ocurre nada. Las vasijas inactivas no se pueden seleccionar.
-2. Si no, se alterna su indicador `selected`, la emisión del material se pone en verde (`Color(0,1,0)`, intensidad 0,20) y `emission_enabled` se **invierte**.
-3. Toda vasija seleccionada de **otra** fila se deselecciona (`selected = false`, emisión desactivada).
-4. `deleteButton.disabled` pasa a `true` si no queda ninguna vasija seleccionada y a `false` en caso contrario.
+1. Si la vasija tocada **no** está activa (`is_lit() == false`), no ocurre nada. Las vasijas inactivas no se pueden seleccionar.
+2. Si lo está, se invierte su indicador `selected` y su contorno verde sigue al indicador (`set_outline_enabled(new_selected)`).
+3. Toda vasija seleccionada de **otra** fila se deselecciona (indicador apagado, contorno quitado).
+4. `deleteButton.disabled` pasa a `true` si no queda ninguna vasija seleccionada, y a `false` en caso contrario.
 
-`_symbolsPlayerDelete()` (líneas 114–135), llamada por el botón delete: [Código]
+Como cada vasija tiene su propio material (local a la escena), solo las vasijas seleccionadas muestran el contorno (B1 corregido). [Código] [Prueba]
+
+`_symbolsPlayerDelete()` (líneas 119–147), llamada por el botón delete: [Código]
 
 1. Desactiva el botón delete y **toda la entrada** (`root.set_disable_input(true)`).
-2. Para cada vasija seleccionada: la deselecciona, desactiva la emisión, pone el lifetime de las partículas a 1,0 y `emitting = false` (el fuego se extingue), quita su id de `symbolsInEachRow[row]` y decrementa `symbolsForRows[row]`.
-3. Si ninguna vasija sigue emitiendo → `_end_game("playerWin")`; si no, arranca `timerPlay` (1,3 s) → `_play()`.
+2. Para cada vasija seleccionada: la deselecciona, quita el contorno, `set_lit(false)` (el fuego se desvanece en 1,5 s), quita su id de `symbolsInEachRow[row]` y decrementa `symbolsForRows[row]`. Recuerda la última vasija tratada.
+3. Si ya no queda ninguna vasija encendida: espera la señal `fire_out` de esa vasija y luego `_end_game("playerWin")` (B22, Tarea 8). Todas las vasijas de una jugada se desvanecen a la vez, así que basta con esperar a una. Si quedan, arranca `timerPlay` (1,3 s) → `_play()`.
 
-Acciones no válidas y cómo se evitan: [Código]
+Acciones no válidas y cómo se impiden: [Código]
 
 | Acción no válida | Tratamiento |
 |---|---|
-| Seleccionar una vasija inactiva | Se ignora (paso 1 anterior). |
-| Seleccionar vasijas de dos filas | Seleccionar en una fila nueva deselecciona la fila anterior. |
-| Confirmar una jugada vacía | El botón delete está desactivado mientras no haya nada seleccionado. |
-| Actuar durante el turno del solver | Toda la entrada está desactivada hasta que se quita el resaltado del solver. |
-| Hacer clic en el nodo `vase` extra | **No se trata**: error de script (no se encuentra la ruta `symbols/vase/...`). |
+| Seleccionar una vasija inactiva | Se ignora (paso 1 de arriba). |
+| Seleccionar vasijas de dos filas | Seleccionar en una fila nueva deselecciona la anterior. |
+| Confirmar una jugada vacía | Botón delete desactivado mientras no hay nada seleccionado. |
+| Actuar durante el turno del solver o durante el apagado final de una victoria | Toda la entrada desactivada. |
 
 ## 3. Gestión de turnos
 
 ```text
-El jugador selecciona ─► delete ─► [¿tablero vacío?] ─sí─► gana el jugador
+El jugador selecciona ─► delete ─► [¿tablero vacío?] ─sí─► espera al último fuego (≈ 1,5 s) ─► gana el jugador
                                           │no
                                           ▼
-                     timerPlay 1,3 s ─► _play(): el solver elige, resalta en rojo, apaga fuegos
+                      timerPlay 1,3 s ─► _play(): el solver elige, contorno rojo, los fuegos se apagan
                                           ▼
-                     timerSymbolsOff 1,3 s ─► resaltado apagado, entrada activada ─► [¿tablero vacío?] ─sí─► pierde el jugador
+                      timerSymbolsOff 1,3 s ─► contornos fuera, entrada activada ─► [¿tablero vacío?] ─sí─► pierde el jugador
                                           │no
                                           ▼
-                                 otra vez turno del jugador
+                                 turno del jugador otra vez
 ```
 
 [Código] El jugador humano siempre empieza; no hay opción para que empiece el solver. [Código]
 
 ## 4. Fin de la partida
 
-- **Victoria del jugador:** se detecta en `_symbolsPlayerDelete` cuando, tras la jugada del jugador, ningún `fatuo` emite. [Código]
-- **Derrota del jugador:** en `_play()`, `endGame` se calcula tras la jugada del solver y se pasa (con bind) a `_on_timer_symbols_off_timeout`, que llama a `_end_game("playerLose")` 1,3 s después. [Código]
-- `_end_game(c)` reactiva la entrada, desactiva delete, fija `resultLabel.text` a `"YOU \nWIN"` o `"YOU \nLOSE"`, hace **visible** la etiqueta e inicia la secuencia del Guardián (documento 02). [Código]
-- Una partida nueva requiere el botón reset. Reset se acepta en cualquier momento en que la entrada esté activada, también mientras se reproduce la secuencia de cámara/Guardián del final (documento 05, B5). [Código]
+- **Victoria del jugador:** se detecta en `_symbolsPlayerDelete` cuando ninguna vasija está encendida tras la jugada del jugador. La secuencia del Guardián empieza cuando el último fuego se ha apagado del todo. [Código] [Prueba]
+- **Derrota del jugador:** en `_play()`, `endGame` se calcula tras la jugada del solver y se pasa (con bind) a `_on_timer_symbols_off_timeout`, que llama a `_end_game("playerLose")` 1,3 s después, cuando los últimos fuegos casi se han apagado (al propietario le parece bien ese tiempo). [Código]
+- `_end_game(c)` reactiva la entrada, desactiva delete, pone `resultLabel.text` en `"YOU \nWIN"` o `"YOU \nLOSE"` e inicia la secuencia del Guardián (documento 02). La etiqueta sigue oculta: las líneas que la mostraban están comentadas (propietario, D6). [Código]
+- Una nueva partida requiere el botón reset. El reset se acepta siempre que la entrada está activada, también mientras transcurre la secuencia de fin de partida (B5, abierto). [Código]
 
 ## 5. Tablero por defecto
 
-`_reset()` con el interruptor random desactivado (líneas 258–263): [Código]
+`_reset()` con el interruptor aleatorio apagado (líneas 275–280): [Código]
 
 | Fila del código | Capacidad | Ids activos | $x_i$ | Binario |
 |---|---|---|---|---|
@@ -98,92 +99,94 @@ El jugador selecciona ─► delete ─► [¿tablero vacío?] ─sí─► gana
 | 1 | 9 | 12, 13, 14 | 3 | `0011` |
 | 2 | 8 | 19–24 | 6 | `0110` |
 | 3 | 9 | 27–33 | 7 | `0111` |
-| | | | suma nim | `0000` |
+| | | | nim-suma | `0000` |
 
-$2 \oplus 3 \oplus 6 \oplus 7 = 0$, así que el tablero por defecto es **seguro** para el jugador que mueve: si el solver juega correctamente, el jugador no puede ganar. Verificado de forma exhaustiva mediante una búsqueda en el árbol de juego sobre todas las respuestas posibles del jugador [Sim]. En cada fila, las vasijas activas son las centrales. [Código]
+$2 \oplus 3 \oplus 6 \oplus 7 = 0$, así que el tablero por defecto es **seguro** para el jugador que mueve: si el solver juega bien, el jugador no puede ganar. Verificado exhaustivamente con una búsqueda en el árbol de juego sobre todas las respuestas posibles del jugador [Sim]. En cada fila, las vasijas activas son las centrales. [Código]
 
 ## 6. Tablero aleatorio
 
-Con el interruptor random pulsado, `_reset()` hace, para cada fila $i$ (líneas 246–257): [Código]
+Con el interruptor aleatorio pulsado, `_reset()` hace, para cada fila $i$ (líneas 263–274): [Código]
 
-1. `symbolsOrdered = [1..c_i]` (8 o 9 elementos) y `shuffle()` (RNG global).
+1. `symbolsOrdered = [1..c_i]` (8 o 9 entradas) y `shuffle()` (RNG global).
 2. `nrand = rng.randi_range(1, c_i)`: el número de vasijas activas, **uniforme en $\{1, …, c_i\}$**.
 3. Los primeros `nrand` números barajados más el desplazamiento de la fila (`addName = [0, 8, 17, 25]`) son los ids activos.
 
 Propiedades:
 
 - Cada fila empieza con **al menos una** vasija activa. [Código]
-- Las cantidades son uniformes por fila; dada la cantidad, el conjunto de vasijas es un subconjunto aleatorio uniforme. [Código]
-- El orden de la lista en `symbolsInEachRow` es aleatorio, así que las vasijas que quite después el solver estarán en posiciones aleatorias de la fila. [Código]
-- De los $8 \cdot 9 \cdot 8 \cdot 9 = 5.184$ vectores de cantidades equiprobables, **388 son seguros (7,48 %)** y 4.796 no seguros (92,52 %). Como el jugador mueve primero, puede forzar la victoria en el **92,52 %** de los tableros aleatorios (si juega perfectamente). [Sim]
-- `rng` es un `RandomNumberGenerator.new()` (con semilla aleatoria puesta por Godot); `Array.shuffle()` usa el RNG global, al que Godot también da una semilla aleatoria al arrancar. [Código] / [Inferido]
+- Los conteos son uniformes por fila; dado el conteo, el conjunto de vasijas es un subconjunto aleatorio uniforme. [Código]
+- El orden de la lista en `symbolsInEachRow` es aleatorio, así que las retiradas posteriores del solver caen en posiciones aleatorias de la fila. [Código]
+- De los $8 \cdot 9 \cdot 8 \cdot 9 = 5{.}184$ vectores de conteo equiprobables, **388 son seguros (7,48 %)** y 4.796 no seguros (92,52 %). Como el jugador mueve primero, puede forzar la victoria en el **92,52 %** de los tableros aleatorios (si juega perfectamente). [Sim]
+- `rng` es un `RandomNumberGenerator.new()` (con semilla aleatoria de Godot); `Array.shuffle()` usa el RNG global, que Godot también inicializa al azar al arrancar. [Código] / [Inferido]
 
-Nota: pulsar el botón random no reinicia el tablero por sí mismo; el modo aleatorio se aplica en el **siguiente reset**. [Código]
+El botón aleatorio es un interruptor: pulsarlo no reinicia el tablero; el modo aleatorio se aplica en el **siguiente reset** (decisión del propietario de mantenerlo así, 2026-12-08). [Código]
 
-## 7. La teoría de Bouton
+## 7. Teoría de Bouton
 
 Bouton (Annals of Mathematics, 1901–1902, vol. 3, pp. 35–39) analiza el Nim con tres montones y lo generaliza a cualquier número de montones (§5):
 
-- **Combinación segura:** se escriben los tamaños de los montones en binario, uno debajo de otro; la posición es *segura* si cada columna tiene un número par de unos. En notación moderna, la **suma nim** $s = x_0 \oplus x_1 \oplus \dots \oplus x_{n-1}$ (XOR bit a bit) es 0.
+- **Combinación segura:** se escriben los tamaños de los montones en binario, uno debajo de otro; la posición es *segura* si cada columna tiene un número par de unos. En notación moderna, la **nim-suma** $s = x_0 \oplus x_1 \oplus \dots \oplus x_{n-1}$ (XOR bit a bit) es 0.
 - **Teorema I:** desde una posición segura, toda jugada lleva a una posición no segura ($s \ne 0$), porque cambiar un montón cambia la paridad de al menos una columna.
-- **Teorema II:** desde una posición no segura siempre hay una jugada a una segura. Se toma la columna (bit) más alta en la que $s$ tiene un 1; se elige un montón $x_i$ con un 1 en esa columna; se sustituye $x_i$ por $x_i \oplus s$, que es menor que $x_i$.
-- **Consecuencia:** gana el jugador que primero pueda dejar una posición segura; el primer jugador gana exactamente cuando la posición inicial no es segura.
-- El §3 calcula la probabilidad de que un inicio aleatorio de tres montones sea seguro y el §4 enumera los tríos seguros; el §6 (una variante) no lo usa esta app.
+- **Teorema II:** desde una posición no segura siempre hay una jugada a una segura. Se toma la columna (bit) más alta donde $s$ tiene un 1; se elige un montón $x_i$ con un 1 en esa columna; se sustituye $x_i$ por $x_i \oplus s$, que es menor que $x_i$.
+- **Consecuencia:** gana el jugador que puede dejar primero una posición segura; el primer jugador gana exactamente cuando la posición inicial no es segura.
+- El §3 calcula la probabilidad de que un inicio aleatorio de tres montones sea seguro y el §4 enumera ternas seguras; el §6 (una variante) no lo usa esta app.
 
-## 8. Implementación del solver (`_play`, líneas 137–198)
+## 8. Implementación del solver (`_play`, líneas 151–213)
 
-### 8.1 Recorrido por el código
+### 8.1 Recorrido del código
 
-1. **Suma nim** (líneas 138–140): `safe = x_0 ^ x_1 ^ x_2 ^ x_3` (en GDScript `^` es el XOR bit a bit). A pesar de su nombre, `safe > 0` significa que la posición **no es segura**. [Código]
-2. **Posición no segura** (`safe > 0`, líneas 144–163): para `ind = 0, 1, 2, 3` en orden:
-   - calcula $t = \bigoplus_{j \ne ind} x_j$ (el XOR de las otras filas; igual a $s \oplus x_{ind}$);
-   - si $t < x_{ind}$: quita $k = x_{ind} - t$ vasijas de la fila `ind` (los **primeros** $k$ ids de `symbolsInEachRow[ind]`), les pone emisión roja (intensidad 0,20), detiene sus partículas, las anota en `symbolsToDelete`, recorta la lista y fija $x_{ind} = t$; termina.
-   - si no, prueba la fila siguiente.
-3. **Posición segura** (`safe == 0`, líneas 165–181): elige un índice de fila aleatorio hasta encontrar una fila no vacía; elige $k$ uniforme en $[1, x_{row}]$; quita los primeros $k$ ids de esa fila (emisión rojo oscuro `Color(0.5,0,0)`; la intensidad no se fija, así que conserva el último valor escrito en el material compartido).
-4. **Detección del final** (líneas 187–191): `endGame = true` si ningún `fatuo` emite; después se hace la conexión de un solo uso con `timerSymbolsOff` y se arranca el temporizador.
+1. **Nim-suma** (líneas 152–154): `safe = x_0 ^ x_1 ^ x_2 ^ x_3` (en GDScript `^` es XOR bit a bit). Pese a su nombre, `safe > 0` significa que la posición **no es segura**. [Código]
+2. **Posición no segura** (`safe > 0`, líneas 158–177): para `ind = 0, 1, 2, 3` en orden:
+   - se calcula $t = \bigoplus_{j \ne ind} x_j$ (el XOR de las demás filas; igual a $s \oplus x_{ind}$);
+   - si $t < x_{ind}$: se quitan $k = x_{ind} - t$ vasijas de la fila `ind` (los **primeros** $k$ ids de `symbolsInEachRow[ind]`): cada una recibe el contorno rojo del solver y `set_lit(false)` y se anota en `symbolsToDelete`; se recorta la lista y se fija $x_{ind} = t$; fin.
+   - si no, se prueba la fila siguiente.
+3. **Posición segura** (`safe == 0`, líneas 179–196): se elige un índice de fila al azar hasta encontrar una fila no vacía; se elige $k$ uniforme en $[1, x_{row}]$; se quitan los primeros $k$ ids de esa fila con el mismo contorno rojo.
+4. **Detección del final** (líneas 202–213): `endGame = true` si ninguna vasija está encendida; luego se hace la conexión de un solo uso con `timerSymbolsOff` y se arranca el temporizador.
+
+La lógica del solver no ha cambiado desde el análisis del 2026-12-05. La Tarea 6 y el rediseño del propietario solo cambiaron cómo se muestran (contorno en lugar de emisión) y cómo se apagan (`set_lit` en lugar de partículas) las vasijas elegidas. [Código]
 
 ### 8.2 Correspondencia con la teoría
 
 | Teoría | Código |
 |---|---|
 | Posición $(x_0,\dots,x_3)$ | `symbolsForRows` |
-| Suma nim $s$ | variable `safe` tras las líneas 138–140 |
+| Nim-suma $s$ | variable `safe` tras las líneas 152–154 |
 | Segura ⇔ $s = 0$ | rama `else` de `if (safe > 0)` |
 | Valor objetivo de un montón: $x_i \oplus s$ | $t = \bigoplus_{j\ne i} x_j$, que es el mismo número |
-| Montón elegible ⇔ $x_i \oplus s < x_i$ ⇔ $x_i$ tiene un 1 en el bit más alto de $s$ | `if (safe < symbolsForRows[ind])` |
+| El montón es elegible ⇔ $x_i \oplus s < x_i$ ⇔ $x_i$ tiene un 1 en el bit más alto de $s$ | `if (safe < symbolsForRows[ind])` |
 | Jugada: $x_i \to x_i \oplus s$ | quitar `symbolsForRows[ind] - safe` vasijas |
 
 ### 8.3 Verificación [Sim]
 
-El solver se reimplementó línea a línea (mismo orden de bucle y mismas comparaciones) y se ejecutó sobre todas las posiciones:
+El solver se reimplementó línea a línea (mismo orden de bucles y comparaciones) y se ejecutó en todas las posiciones (2026-12-05):
 
 | Comprobación | Resultado |
 |---|---|
 | Posiciones | 8.100 (618 seguras, incluido el tablero vacío; 7.482 no seguras) |
-| Posiciones no seguras en las que el solver no llega a suma nim 0, quita 0 vasijas o no encuentra fila | **0** |
+| Posiciones no seguras en las que el solver no llega a nim-suma 0, quita 0 vasijas o no encuentra fila | **0** |
 | Posiciones no seguras con más de una fila ganadora | 1.920 (25,7 %) — el solver siempre toma el índice más bajo |
 | Filas elegidas por el solver (índice 0/1/2/3) | 2.592 / 2.109 / 1.164 / 1.617 |
 | Tablero por defecto $(2,3,6,7)$: ¿puede el jugador forzar la victoria? | **No** |
 | Todo inicio seguro no vacío (617): ¿puede el jugador forzar la victoria? | No, en ninguno |
 | Todo inicio no seguro (7.482): ¿puede el jugador forzar la victoria? | Sí, en todos |
 
-La búsqueda de "forzar la victoria" supone que el solver juega exactamente como está programado (jugada ganadora determinista si la posición no es segura, cualquier jugada si es segura). [Sim]
+La búsqueda de "forzar la victoria" supone que el solver juega exactamente como está programado (jugada ganadora determinista si no es segura, cualquier jugada si es segura). [Sim]
 
 ### 8.4 Elección de jugada cuando varias ganan
 
-- **Fila:** determinista, la primera fila elegible en el orden del código (0 → 3), es decir, la fila más cercana al templo. [Código]
-- **Vasijas dentro de la fila:** los primeros $k$ elementos de `symbolsInEachRow[ind]`. En el tablero por defecto esta lista está en orden creciente de id, así que el solver siempre quita vasijas del mismo extremo de la fila; en los tableros aleatorios el orden es aleatorio. [Código]
+- **Fila:** determinista, la primera fila elegible en orden del código (0 → 3), es decir, la más cercana al templo. [Código]
+- **Vasijas de la fila:** las primeras $k$ entradas de `symbolsInEachRow[ind]`. En el tablero por defecto esta lista está en orden ascendente de id, así que el solver siempre quita vasijas del mismo extremo de la fila; en los tableros aleatorios el orden es aleatorio. [Código]
 - En consecuencia, ante la misma secuencia de jugadas del jugador en el tablero por defecto, el solver responde siempre igual. [Código] / [Inferido]
 
 ### 8.5 Comportamiento en una posición segura
 
-Como dice `CLAUDE.md`, el solver hace una jugada legal aleatoria. La fila se elige por muestreo con rechazo (`while` hasta sacar una fila no vacía) y $k$ es uniforme. Una posición segura no vacía tiene al menos dos filas no vacías (con una sola fila no vacía, $s = x_i \ne 0$), así que la jugada aleatoria nunca vacía el tablero: el solver nunca gana con su jugada aleatoria. [Código] / [Sim]
+Como dice `CLAUDE.md`, el solver hace una jugada legal aleatoria. La fila se elige por muestreo con rechazo (`while` hasta sacar una fila no vacía) y $k$ es uniforme. Una posición segura no vacía tiene al menos dos filas no vacías (una sola fila no vacía tiene $s = x_i \ne 0$), así que la jugada aleatoria nunca vacía el tablero: el solver nunca gana con su jugada aleatoria. [Código] / [Sim]
 
 ### 8.6 Estados terminales
 
-- El solver solo se llama tras una jugada del jugador que **no** vació el tablero, así que en el flujo normal `_play()` nunca ve el tablero vacío. [Código]
-- Si se le llamara con el tablero vacío, la rama segura entraría en un bucle infinito (no existe ninguna fila no vacía). La protección de `_on_timer_play_timeout` (`$symbols.get_children().size() > 0`) siempre es verdadera (34 hijos) y no protege contra esto. [Código]
-- La última jugada ganadora del solver apaga las vasijas finales y `endGame` dispara la secuencia de derrota 1,3 s después. [Código]
+- El solver solo se llama tras una jugada del jugador que **no** vació el tablero, así que `_play()` nunca ve el tablero vacío en el flujo normal. [Código]
+- Si se le llamara con el tablero vacío, la rama segura entraría en un bucle infinito (no existe fila no vacía). La guarda de `_on_timer_play_timeout` (`$symbols.get_children().size() > 0`, línea 297) siempre es verdadera (34 hijos) y no protege de esto (B12). [Código]
+- La última jugada ganadora del solver apaga las últimas vasijas y `endGame` lanza la secuencia de derrota 1,3 s después. [Código]
 
 ### 8.7 Ejemplos resueltos
 
@@ -201,10 +204,10 @@ ind 2: t = 5⊕4⊕1 = 0  → ¿0 < 3? sí → quitar 3 vasijas de la fila 2
 resultado (5, 4, 0, 1): 5⊕4⊕0⊕1 = 0 → seguro
 ```
 
-**Ejemplo 2 — tablero por defecto tras una jugada del jugador.** El jugador quita 4 vasijas de la fila 3 del código: $(2,3,6,7) \to (2,3,6,3)$, $s = 2 \oplus 3 \oplus 6 \oplus 3 = 4$ (`100`). Fila 0: $t = 6$, no es $< 2$; fila 1: $t = 7$, no es $< 3$; fila 2: $t = 2 < 6$ → quitar 4 de la fila 2 → $(2,3,2,3)$, $s = 0$. [Sim]
+**Ejemplo 2 — tablero por defecto tras una jugada del jugador.** El jugador quita 4 vasijas de la fila 3 del código: $(2,3,6,7) \to (2,3,6,3)$, $s = 2 \oplus 3 \oplus 6 \oplus 3 = 4$ (`100`). Fila 0: $t = 6$, no $< 2$; fila 1: $t = 7$, no $< 3$; fila 2: $t = 2 < 6$ → quitar 4 de la fila 2 → $(2,3,2,3)$, $s = 0$. [Sim]
 
 ## 9. Notas sobre la implementación
 
-- Operadores: las líneas 106 y 148 usan `!a == b`. En Godot 4 el operador `!`/`not` tiene menor precedencia que `==`, así que se lee como `!(a == b)` (es decir, `a != b`), que es el significado buscado. Con la precedencia contraria, la línea 148 compararía un `bool` con un `int` y fallaría en ejecución cada vez que el solver se encontrara una posición no segura. Por tanto, el comportamiento buscado depende de esta regla de precedencia; no se comprobó con la app en ejecución. [Código] / [Inferido]
-- `int(str(item.get_name()))` convierte el nombre del nodo de nuevo en el id que se usa en `symbolsInEachRow` (línea 124). [Código]
-- `_reset()` imprime la suma nim del tablero nuevo (`print("safe ", safe)`): un valor 0 significa que el jugador no puede ganar contra un juego correcto. [Código]
+- Precedencia de operadores: la línea 162 usa `!isymbol == ind`. En Godot 4 el operador `!`/`not` tiene menor precedencia que `==`, así que se lee como `!(isymbol == ind)` (es decir, `isymbol != ind`), que es lo que se pretende. [Código] / [Inferido] (B13: correcto pero fácil de malinterpretar; el análisis del 2026-12-05 se basó en la misma regla.)
+- `int(str(item.get_name()))` convierte el nombre del nodo en el id que usa `symbolsInEachRow` (línea 131). [Código]
+- `_reset()` imprime la nim-suma del tablero nuevo (`print("safe ", safe)`, línea 290): un valor 0 significa que el jugador no puede ganar contra un juego correcto. [Código]

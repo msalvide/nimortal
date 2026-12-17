@@ -6,36 +6,30 @@ Language: **English** · [Español](../es/04_rendering_assets_and_configuration.
 
 | Key | Value | Meaning | Label |
 |---|---|---|---|
-| `renderer/rendering_method` | `mobile` | Forward Mobile renderer (Vulkan on desktop/Android; D3D12/Metal where applicable). **Not** the Compatibility (OpenGL) renderer recommended for low-end phones in `GODOT_ANDROID_PLAYBOOK.md`. | [Code] |
-| `lights_and_shadows/use_physical_light_units` | `true` | Lights in lux, emission in nits, camera exposure from physical parameters. | [Code] |
-| `anti_aliasing/quality/msaa_3d` | `2` | 4× MSAA for 3D. | [Code] |
-| `anti_aliasing/quality/screen_space_aa` | `1` | FXAA, on top of MSAA. | [Code] |
-| `anti_aliasing/screen_space_roughness_limiter/amount` | `4.0` | Roughness limiter strength (default 0.25). | [Code] |
-| `anti_aliasing/screen_space_roughness_limiter/limit` | `1.0` | Maximum limiter value (default 0.18). | [Code] |
-| `textures/default_filters/anisotropic_filtering_level` | `3` | 8× anisotropic filtering (default 4×). | [Code] |
-| `textures/canvas_textures/default_texture_filter` | `0` | Nearest filtering for 2D/UI textures (pixelated scaling of the button images). | [Code] |
+| `renderer/rendering_method` | `gl_compatibility` | Compatibility renderer (OpenGL 3.3 on desktop, OpenGL ES 3 on Android), as the playbook recommends for low-end phones (Task 7). | [Code] |
+| `renderer/rendering_method.mobile` | `gl_compatibility` | Needed: without it, phones would use the default `mobile` renderer. | [Code] |
+| `textures/vram_compression/import_etc2_astc` | `true` | ETC2/ASTC texture compression, required for the Android export (Task 4). | [Code] |
+| `anti_aliasing/quality/msaa_3d` | `2` | 4× MSAA for 3D (value 2 = 4×; the Task 7 notes say "2×" by mistake). No measurable cost on the A11. | [Code] [Test] |
+| `lights_and_shadows/use_physical_light_units` | `true` | Has no visible effect now: there are no lights and all materials are unshaded. | [Code] / [Inferred] |
+| `anti_aliasing/screen_space_roughness_limiter/*` | amount 4.0, limit 1.0 | Has no effect on unshaded materials. | [Code] / [Inferred] |
+| `textures/default_filters/anisotropic_filtering_level` | `3` | 8× anisotropic filtering (helps the stairs texture seen at a low angle). | [Code] |
+| `textures/canvas_textures/default_texture_filter` | `0` | Nearest filtering for 2D/UI textures (the 2048² button images are scaled down to ≈ 75 px with nearest filtering). | [Code] |
 | `textures/decals/filter`, `textures/light_projectors/filter` | `0` | Nearest (no decals or projectors are used). | [Code] |
 | `textures/lossless_compression/force_png` | `true` | Lossless textures stored as PNG instead of WebP. | [Code] |
 
-Display: 1280 × 720 base viewport, `stretch/mode = "viewport"` (the scene is rendered at 1280×720 and scaled), default aspect handling (`keep`), no orientation setting (landscape default). [Code]
+FXAA (`screen_space_aa`) was removed in Task 7: the Compatibility renderer does not support it and only logged a warning. [Code]
+
+Display: 1280 × 720 base viewport, `stretch/mode = "viewport"`, default aspect `keep`, landscape. On the A11 (19.5:9 screen) this leaves black bars at the sides (B25, UI task). [Code] [Test]
 
 ## 2. Environment and lighting
 
-- **No `WorldEnvironment` / `Environment` resource exists** in any scene. The background, ambient light and tone mapping are the engine defaults; the four HDRI skies in `textures/environment/` are not used. [Code]
-- No `CameraAttributes` resource is set on the camera, so with physical light units the exposure is the engine default. The visual effect of the low light values (0.5–1.0 lux) and the 0.20-nit selection emission was not observed. [Code] / [Unverified]
-- Lights in `main.tscn`: [Code]
-
-| Light | Intensity | Shadows | Notes |
-|---|---|---|---|
-| `DirectionalLight3D` | 0.5 lux | yes, orthogonal, max distance 5, normal bias 0.929 | |
-| `DirectionalLight3D2` | 1.0 lux, slightly cyan | yes, orthogonal, max distance 70 | |
-| `DirectionalLight3D3` | 0.7 lux | no (max distance 0) | points straight down |
-
-- Emissive elements: `entryLight` (thin quad behind the temple doors, emission `Color(2,2,2)`), the vessels' highlight (green/red emission on the shared marble material) and the additive particle fires. [Code]
+- **No lights and no `WorldEnvironment`.** Every material in the game is unshaded (`shading_mode = 0`) and shows a texture in which the owner baked the lighting in Blender (redesign, 2026-12-17). This follows the art budget (document 06): on the reference phone, lights and real-time shadows were the largest per-pixel cost. [Code] [Test]
+- The darkness of the temple entrance is a black unshaded quad (`mountainEntry`). The "source of eternal life" seen through the opening doors is a thin white unshaded quad (`entryLight`) in front of it. [Code]
+- Highlights are outlines (section 4.2), not emission. [Code]
 
 ## 3. Camera
 
-`Camera3D` at (71, 14, 0), looking along −X and about 10° downwards, **FOV 12°** (telephoto look, low perspective distortion). Positions used by tweens: [Code]
+`Camera3D` at (71, 14, 0), looking along −X and about 10° downwards, **FOV 12°** (telephoto look, low perspective distortion). Positions used by tweens in `main.gd`: [Code]
 
 | Name | Position | Use |
 |---|---|---|
@@ -44,111 +38,164 @@ Display: 1280 × 720 base viewport, `stretch/mode = "viewport"` (the scene is re
 | `cameraEntry` | (43.4, 9.2, 0) | View of the temple entrance (2 s). |
 | `cameraEntryGo` | (31, 7.5, 0) | Final approach while the screen fades to black (3 s). |
 
-## 4. Materials and shader
+## 4. Materials and shaders
 
-### 4.1 `texture_UV_transform.gdshader`
+### 4.1 Unshaded baked materials
 
-A `spatial` shader, converted from a StandardMaterial3D (header comment: Godot 4.5.1), that adds a UV transform: [Code]
-
-$$uv' = R_\theta\big((UV \cdot escala + desplazamiento) - 0.5\big) + 0.5$$
-
-| Uniform | Type / hint | Role |
-|---|---|---|
-| `albedo_tex` | `sampler2D`, `source_color`, default white | Albedo |
-| `normal_tex` | `hint_normal` | Normal map (`NORMAL_MAP`) |
-| `roughness_tex` | `hint_roughness_r` | Roughness from the red channel |
-| `ao_tex` | default white | Ambient occlusion (never assigned by any material) |
-| `intensidad_normal` | 0–5 | `NORMAL_MAP_DEPTH` |
-| `intensidad_roughness` | 0–2 | Multiplier, clamped to [0, 1] |
-| `intensidad_ao` | 0–1 | `AO_LIGHT_AFFECT` |
-| `es_mapa_specular` | bool | Inverts the roughness map (for specular/gloss maps) |
-| `rotacion_grados` | 0–360 | UV rotation around (0.5, 0.5) |
-| `desplazamiento` | vec2 | UV offset |
-| `escala` | vec2 | UV scale |
-
-Used by: `floor.tscn` (scale 10 × 10), the 7 parts of `pilono.tscn` (each with its own offset/scale/rotation) and `stairs.tscn` (albedo only). [Code]
-
-### 4.2 StandardMaterial3D materials
-
-| Owner | Textures | Notes | Label |
+| Owner | Material | Texture | Label |
 |---|---|---|---|
-| Vessel (`vase.tscn`) | `marble_110` basecolor, normal (scale 7.1), roughness | Sub-resource **shared by all vessel instances** (no `resource_local_to_scene`); the code modifies it for highlighting. | [Code] / [Inferred] |
-| Mountain | `marble_cliff_05` diff, normal, rough | | [Code] |
-| Guardian parts | mostly untextured materials (`normal_enabled` without texture on some) | Matches `appStatus.md`: final textures are not applied yet. | [Code] |
-| `mountainEntry` | default material | | [Code] |
+| Vessel (`vase.tscn`) | `StandardMaterial3D`, unshaded, **local to scene** | `vaseMaterial.png` 1024² | [Code] |
+| Temple (`temple.tscn`) | unshaded | `templeMaterial.png` 1024² | [Code] |
+| Temple doors (`templeDoor.tscn`) | unshaded, colour only (light grey) | — | [Code] |
+| Stairs | unshaded | `stairsMaterial.png` 1024² | [Code] |
+| Mountain (in `main.tscn`) | unshaded | `mountainMaterial.png` 768² | [Code] |
+| Guardian head, helmet, neck dress | unshaded | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 512² each | [Code] |
+| `mountainEntry` / `entryLight` | unshaded black / unshaded white | — | [Code] |
 
-## 5. Particles (`fatuo`)
+### 4.2 Outline shaders (`selectObjectShader.gdshader`, `outline_solver.gdshader`)
 
-`GPUParticles3D`, 400 particles per vessel, additive unshaded billboards. Lifetime is set by code: 4.5 s when a vessel becomes active, 1.0 s when it is extinguished (so the fire fades out quickly), 0.1 s during reset. With 35 instances (34 + the extra vessel), up to 13,600 particles can be alive when all 34 playable vessels are active (the extra one never emits). [Code] `appStatus.md` already identifies this as a mobile risk and mentions an alternative shader-based fire kept outside the project. [Code]
+Both are the same "inverted hull" shader: `unshaded, cull_front`; the vertex is pushed out along its normal by `outline_width`, and the fragment paints `outline_color`. It is attached as the `next_pass` of the vessel's material by `vase.gd::set_outline_enabled()`, so it draws a coloured rim around the vessel. [Code]
+
+| Shader | Instance | Colour | Width | Use |
+|---|---|---|---|---|
+| `selectObjectShader` | `vase.tscn` → `selection_outline_material` | green (0, 0.77, 0) | 0.05 | Player's selection |
+| `outline_solver` | `main.tscn` → `solver_outline_material` | red (1, 0.15, 0.16) | 0.05 | Solver's choice (same red for a winning and a random move, Task 6 / B17) |
+
+The alpha of `outline_color` (0.49) is not used: the shader writes `ALBEDO` only, so the outline is opaque. [Code]
+
+### 4.3 Fire shader (`quadMeshShader.gdshader`)
+
+A `spatial`, `unshaded` shader on one quad per vessel (`fatuo`), with a **local** `ShaderMaterial` per vessel (Task 6). [Code]
+
+- **Billboard around the vertical axis** (Task 6, B24): `MODELVIEW_MATRIX` is rebuilt from the model position and scale only, like Godot's "Y-Billboard". The vessel's random rotation therefore does not turn the flame, and the flame stays upright. [Code] [Test]
+- **Flame:** a noise texture scrolled by `fire_time` (driven by `vase.gd`), shaped by a mask curve and `fire_filter`/`fire_power`, coloured between `edge_color` and `base_color`. [Code]
+- **Dissolve:** `dissolve_amount` 0 = full fire, 1 = no fire, with a noisy edge (`dissolve_softness`); `dissolve_invert` chooses the direction (lighting vs going out). `vase.gd` moves it over 1.5 s and slows the flame down as it fades. [Code]
+- A large commented-out older version remains at the end of the file. [Code]
+- Owner's note (2026-12-08): the fade-out is too "vertical" and a bit slow; idea for later: faster fade plus a second, random mask. [Test]
+
+## 5. Fire (history)
+
+The particle fire (`GPUParticles3D`, 400 particles per vessel) was dropped in Task 6. On the A11 it cost ≈ 95 ms per frame and looked bad. The shader fire replaced it. Its quad is hidden once the fire is fully out, because an invisible quad still costs pixels. [Code] [Test]
 
 ## 6. Meshes and scene file sizes
 
-Meshes are embedded in the `.tscn` files as base64 text (scene format 4). Vertex counts below are read from the scene files and include the separate shadow meshes where present. [Code]
+Meshes are embedded in the `.tscn` files. Triangle counts are read from the scene files (`index_count / 3`, render mesh only). [Code]
 
-| Scene | File size | Vertices (all surfaces) | Instances in `main` |
-|---|---|---|---|
-| `guardian.tscn` | 227 MB | 1,737,078 (9 surfaces) | 1 |
-| `pilono.tscn` | 66 MB | 1,188,159 (14 surfaces) | 1 |
-| `buttonBox.tscn` | 40 MB | 527,258 | 0 (unused) |
-| `mountain.tscn` | 8.5 MB | 137,291 | 1 |
-| `vase.tscn` | 6.8 MB | 102,689 (render mesh 51,489; 102,396 triangles) | 35 |
-| `stairs.tscn` | 71 KB | 1,864 | 1 |
-| `floor.tscn` | 3 KB | 32 | 1 |
+| Element | File (size) | Triangles | Instances | Total |
+|---|---|---|---|---|
+| Vessel | `vase.tscn` (129 KB) | 2,176 + fire quad 2 | 34 | 74,052 |
+| Guardian head | `guardian.tscn` (8.3 MB) | 20,000 (12,352 vertices, 20 blend shapes) | 1 | 20,000 |
+| Guardian helmet / neck dress | `guardian.tscn` | 6,320 / 6,100 | 1 | 12,420 |
+| Temple | `temple.tscn` (85 KB) | 776 | 1 | 776 |
+| Temple doors | `templeDoor.tscn` (2 KB) | 12 | 2 | 24 |
+| Stairs | `stairs.tscn` (23 KB) | 390 | 1 | 390 |
+| Mountain, entry, light | `main.tscn` | 2 + 32 + 2 | 1 | 36 |
+| **Scene** | | | | **≈ 108 k** |
 
-The 35 vessels alone account for ≈ 3.6 million triangles per frame (before culling). Together with the Guardian and the temple, the scene is in the multi-million-triangle range. [Code] (render cost not measured: [Unverified])
+On 2026-12-05 the scene had ≈ 3.5 M triangles and ≈ 309 MB of text scenes. [Code]
 
-## 7. Video
+Most of the Guardian file is the blend-shape data. The head is at the upper limit of the art budget, and with the helmet and neck dress the Guardian is above it (document 06). It still runs at the frame cap. [Code] [Test]
+
+Known limit of the low-poly head (Task 9): the inside of the open mouth shows a few jagged triangles at close range. [Test]
+
+## 7. Blender sources and tools
+
+| File | Content |
+|---|---|
+| `Blender/Nimortal.blend` | The whole scene, with the low-poly models and baked textures (owner). |
+| `Blender/guardian.blend` | The Guardian only, original dense head: 143,820 triangles, 51 ARKit shape keys, NLA actions `win`/`lose` (84 frames at 24 fps = 3.5 s), no textures (owner). |
+| `Blender/guardian_lowpoly.blend` | Output of `decimate_guardian.py`: 20,000 triangles, 10,047 vertices, 20 shape keys, NLA `win`/`lose`. |
+| `Blender/textures/` | Baked textures. |
+
+Tools (Blender 5.3, headless; Task 9): [Code] [Test]
+
+```text
+blender -b Blender/guardian.blend --python Blender/tools/decimate_guardian.py -- 20000 Blender/guardian_lowpoly.blend
+blender -b Blender/guardian_lowpoly.blend --python Blender/tools/export_guardian_glb.py -- app/glb/guardian/nimGuardian.glb
+```
+
+- `decimate_guardian.py` keeps only the shape keys that an action animates (20 of 51). It stores each key's offsets as point attributes, decimates the mesh (Decimate → Collapse) to the target, and rebuilds the keys from the carried offsets. It copies the keys' static values and the NLA strips' timing. The source file is not modified.
+- `export_guardian_glb.py` mutes the NLA in memory and exports a `.glb` with the shape keys and one animation per action (`export_animation_mode='ACTIONS'`, forced sampling, placeholder materials: Godot uses its own unshaded material).
+- Lessons (Task 9): in glTF "NLA tracks" mode, the exporter reduced most shape-key tracks to one constant key. Decimating without copying the static shape-key values left a smile always on. ACTIONS mode with the NLA muted gives animations identical to the originals (maximum difference 0.0 over 21 tracks).
+- **Manual step:** `guardian.tscn` is a hand-assembled scene, not an inherited `.glb` scene. In Task 9 its head mesh and animations were copied from the `.glb` with throwaway headless scripts (not kept in the project). Two fixes were needed after saving: the UIDs were restored by hand, and the animations were renamed (`playerWin` ← `lose`, `playerLose` ← `win`). A new Guardian needs the same step (document 05, recommendation).
+
+## 8. Video
 
 | File | Codec | Resolution | Frame rate | Duration | Used |
 |---|---|---|---|---|---|
 | `videos/0001-0240.ogv` | Theora | 1280 × 720 | 24 fps | 10.0 s (240 frames) | yes, `finalScene` |
-| `videos/finalScene.ogv` | Theora | 2550 × 1440 | 24 fps | 10.0 s | no |
 
-Metadata read with `ffprobe` (read-only). The `finalScene` timer pauses playback at 8 s, so the last 2 s (48 frames) are never shown and the frame at 8 s stays on screen. Whether this is intentional is not documented. [Code] The visual content of the videos was not viewed. [Unverified]
+The `finalScene` timer pauses playback at 8 s, on purpose (owner, 2026-12-08). The owner considers the video a temporary solution for the final scene. [Code]
 
-## 8. Audio
+## 9. Performance (measured)
+
+Reference phone: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 506, 2.9 GB RAM, Android 12, **32-bit** userland, 720 × 1560). Debug APK, Compatibility renderer. [Test]
+
+### 9.1 Evolution
+
+| Date (task) | State | Frame rate | Cold start | Debug APK |
+|---|---|---|---|---|
+| 2026-12-08 (Task 4) | Dense scene, 3 lights, particles; Compatibility | 2–3 fps | 9.2 s | 481 MB |
+| 2026-12-08 (Task 6) | Shader fire | 3–4 fps | — | — |
+| 2026-12-17 (Task 7) | Owner's low-poly redesign, no lights, dense Guardian | 60 fps (cap) | 8.3 s | 244 MB |
+| 2026-12-17 (Task 9) | Low-poly Guardian | 60 fps (cap) | 5.5 / 5.6 / 5.4 s | 93 MB |
+| 2026-12-17 (Task 10) | Unused files removed | 60 fps (cap) | 5.5 / 5.5 / 5.3 s | 78 MB |
+
+Cold start = from the "Start proc" line to Godot's first "reset" line in `logcat`. The Mobile renderer was about half as fast and started in 16.8 s (Task 4). [Test]
+
+### 9.2 Perf probe
+
+`app/tests/perf_probe/` runs the real `main.tscn` and measures each configuration for 5 s after 2 s of settling. It writes one line per configuration and a summary to the log (`adb logcat -s godot`). It is built with the preset "Android perf probe" (feature tag `perfprobe`). Configurations since Task 10: full scene; no Guardian; no temple; no mountain; no stairs; no vessels; vessels without fire; no MSAA; 3D at 50 % resolution; vessels + fire only; vessels only, no fire; nothing (camera only); Guardian close-up with its animation playing. [Code]
+
+Result on the A11, 2026-12-17: every configuration at the 60 fps cap (full scene 58.6 fps, worst frame 19 ms; Guardian close-up with animation 59.8 fps, one frame of 40 ms). The Task 5 measurement of the dense scene (417 ms per frame) is in `TASKS.md` and document 06. [Test]
+
+### 9.3 Remaining size items
+
+- UI images: 12 PNG of 2048 × 2048 (30 MB) for buttons drawn at ≈ 75 px (B26). [Code]
+- `glb/guardian/nimGuardian.glb` (6 MB) is not used by any scene but is very probably exported. [Code] / [Inferred]
+
+## 10. Android export
+
+| Item | Value | Label |
+|---|---|---|
+| Presets | "Android debug" (game; `exclude_filter="tests/*"`), "Android perf probe" (`custom_features="perfprobe"`) | [Code] |
+| Package | `com.msalvide.nimortal.debug` for both (owner's decision 2026-12-08: store package `com.msalvide.nimortal`) | [Code] |
+| Version | `version/name="0.1.1"` | [Code] |
+| Architectures | `armeabi-v7a` only, because the A11 runs 32-bit Android. A store build needs `arm64-v8a` too. | [Code] [Test] |
+| Gradle build | not used yet (plain debug APK) | [Code] |
+| Export filter | `all_resources` | [Code] |
+| Headless export | `Godot_v4.5.1-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<name>.apk`, with the editor closed | [Test] |
+| Frame rate without code | `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotApp --esa command_line_params --print-fps` | [Test] |
+
+## 11. Audio
 
 There is no audio: no audio files, no `AudioStreamPlayer` nodes, no audio bus layout. `appStatus.md` lists music and sound effects as pending. [Code]
 
-## 9. Performance considerations
-
-| Observation | Likely impact | Label |
-|---|---|---|
-| ≈ 309 MB of **text** scene data parsed when `main.tscn` loads (base64 meshes decoded on the main thread, no threaded loading) | Most probable main cause of the slow start reported in `appStatus.md` | [Code] / [Inferred] |
-| Multi-million-triangle scene; 35 × 102k-triangle vessels | GPU vertex load, especially on mobile | [Code] / [Inferred] |
-| 13,600 GPU particles, additive overdraw | Fill-rate cost on mobile | [Inferred] |
-| Two shadow-casting directional lights | Extra shadow passes | [Inferred] |
-| 4× MSAA + FXAA + 8× anisotropic | Higher than needed on low-end phones | [Inferred] |
-| Mobile (Vulkan) renderer | Not available or slower on some low-end Android devices; the playbook recommends `gl_compatibility` | [Inferred] |
-| All 25 `.glb` files are imported although unused (≈ 173 MB of sources, more in `.godot/imported/`) | Longer imports; would be exported unless excluded | [Code] / [Inferred] |
-
-No measurement was taken; these are risks to be confirmed by profiling. [Unverified]
-
-## 10. Requirements to open and run the project
+## 12. Requirements to open and run the project
 
 | Requirement | Detail | Label |
 |---|---|---|
-| Godot | 4.5.1 stable (the version recorded by the editor). Newer 4.x versions may convert the project on open. | [Code] |
-| Project path | Open `app/project.godot` (the Godot project is in `app/`, not in the repository root). | [Code] |
-| Disk | ≈ 1.7 GB with the cache; ≈ 770 MB without `.godot/`. | [Code] |
-| First open without `.godot/` | Godot re-imports all assets (long). The texture `images/exitActive.png` cannot be re-imported because its source file is missing: the quit button's pressed texture would be lost on a clean checkout. | [Code] / [Inferred] |
-| Blender | Not needed to run; the `.blend` sources are not in the repository. | [Code] |
-| External plugins/addons | None (`addons/` does not exist). | [Code] |
-| Export | No export presets; Android export (Gradle template, keystore, AAB) is not configured. | [Code] |
-| Platform-specific settings | None in `project.godot` (no Android/iOS overrides). | [Code] |
+| Godot | 4.5.1 stable. Newer 4.x versions may convert the project on open. | [Code] |
+| Project path | Open `app/project.godot` (the Godot project is in `app/`). | [Code] |
+| Source | `git clone` of the private repository plus `git lfs pull` (images, video, `.glb`, `.blend`, `guardian.tscn` are in LFS). | [Code] |
+| Disk | ≈ 55 MB for `app/` without the cache; the first open imports everything and creates `.godot/` (≈ 940 MB). | [Code] |
+| Blender | 5.3, only to change the art or to run the Guardian tools. | [Code] |
+| External plugins/addons | None. | [Code] |
+| Android | JDK 17, Android SDK and debug keystore in the Godot editor settings; Godot 4.5.1 export templates. | [Test] |
+| Editor closed | Headless import/export and edits to `project.godot` or scenes by tools need the editor closed (it can overwrite them). | [Test] |
 
-## 11. Relation to `GODOT_ANDROID_PLAYBOOK.md`
+## 13. Relation to `GODOT_ANDROID_PLAYBOOK.md`
 
-The playbook was written for "Join the Points!" (Godot 4.7.2). Points relevant to the current state of this project: [Code] / [Inferred]
+The playbook was written for *Join the Points!* (Godot 4.7.2); §9–§10 were added from this project. [Code]
 
 | Playbook item | State in this project |
 |---|---|
-| Use `gl_compatibility` for low-end phones | Uses `mobile`. |
-| `get_tree().quit()` crashes on Android (SIGABRT); move the task to background instead | `main._quit()` and `finalScene._quit()` call `get_tree().quit()`. |
-| Startup time: TLS certificate bundle override | Not set; minor compared with the scene loading cost. |
-| Gradle build template, export presets, package name, debug preset | None configured yet. |
-| Portrait lock manifest trap | This app is landscape; the equivalent landscape feature declaration should be checked when exporting. [Unverified] |
-| EN + ES texts with a translation test | Texts are hard-coded in English (`YOU WIN`, `YOU LOSE`); no localisation. |
-| Headless tests in `app/tests/` | No tests exist. |
-| AdMob order of initialisation, interstitial every 4 boards | `appStatus.md` plans ads every four resets; no ad code exists. |
-| Engine version | 4.5.1 here vs 4.7.2 in the playbook; playbook steps may differ slightly. |
+| Use `gl_compatibility` for low-end phones | Done (Task 7). |
+| `get_tree().quit()` crashes on Android; move the task to background | Done in `SceneManager.quit_app()`; quit and Back checked on the A11 (Task 3/4). |
+| Gradle build template, store package, release keystore, AAB | Not yet (debug APK only). |
+| Both ABIs for the store | Not yet (`armeabi-v7a` only, for the A11). |
+| Landscape manifest declaration | To check when the store build is prepared. [Unverified] |
+| EN + ES texts with a translation test | Not yet: the only texts (`YOU WIN`/`YOU LOSE`) are hidden. |
+| Headless tests in `app/tests/` | Only the perf probe; the logic tests of Tasks 8–10 were throwaway scripts. |
+| AdMob, ads every 4 boards | Planned in `appStatus.md`; no code. |
+| Engine version | 4.5.1 here vs 4.7.2 in the playbook. |

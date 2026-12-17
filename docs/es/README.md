@@ -2,9 +2,9 @@
 
 Idioma: [English](../en/README.md) · **Español**
 
-Fecha del análisis: 2026-12-05 · Estado del proyecto analizado: entrada "Version 0.1.1" de `appStatus.md` (05/12/2026) · Motor: Godot 4.5.1 (renderizador Mobile).
+Fecha de revisión: 2026-12-17 (Tarea 11) · Estado del proyecto: versión 0.1.1 en desarrollo, tras las Tareas 2–10 · Motor: Godot 4.5.1 (renderizador Compatibility).
 
-Esta documentación describe la aplicación **tal como está implementada**, no como se pretende que sea. Cuando las descripciones preliminares (`CLAUDE.md`, `appStatus.md`) difieren del código, la diferencia se informa de forma explícita (ver [05 — Problemas, discrepancias y recomendaciones](05_issues_and_recommendations.md)).
+Esta documentación describe la aplicación **tal como está implementada**. Se escribió por primera vez el 2026-12-05 (Tarea 1) a partir de un análisis de solo lectura. El 2026-12-17 se revisó tras los cambios de las Tareas 2–10: Git, gestión de escenas, primeras compilaciones para teléfono, fuego por shader, rediseño low-poly sin luces, Guardián low-poly y limpieza. La versión del 2026-12-05 está en el historial de Git (commit `ab9933b`). Donde las descripciones preliminares (`CLAUDE.md`, `appStatus.md`) diferían del código, la diferencia y la decisión del propietario se registran en [05 — Problemas, discrepancias y recomendaciones](05_issues_and_recommendations.md).
 
 ## Contenido
 
@@ -13,8 +13,9 @@ Esta documentación describe la aplicación **tal como está implementada**, no 
 | 01 | [Visión general y estructura del proyecto](01_overview_and_structure.md) | Qué hace la app, jerarquía de directorios, puntos de entrada, convenciones de nombres, inventario de recursos |
 | 02 | [Arquitectura Godot](02_godot_architecture.md) | `project.godot`, autoloads, escenas y jerarquías de nodos, scripts, señales, UI, animación, flujo entre escenas |
 | 03 | [Lógica del juego y algoritmo de Nim](03_game_logic_and_algorithm.md) | Modelo del tablero, selección, turnos, fin de partida, tableros por defecto y aleatorio, teoría de Bouton y su implementación |
-| 04 | [Renderizado, recursos y configuración](04_rendering_assets_and_configuration.md) | Ajustes del renderizador, luces, materiales, shader, partículas, mallas, vídeo, rendimiento, requisitos para abrir/ejecutar |
-| 05 | [Problemas, discrepancias y recomendaciones](05_issues_and_recommendations.md) | Discrepancias con las especificaciones, defectos, riesgos, preguntas abiertas, recomendaciones orientativas |
+| 04 | [Renderizado, recursos y configuración](04_rendering_assets_and_configuration.md) | Ajustes del renderizador, materiales, shaders, fuego, mallas, herramientas de Blender, vídeo, rendimiento, exportación Android, requisitos |
+| 05 | [Problemas, discrepancias y recomendaciones](05_issues_and_recommendations.md) | Discrepancias y su resolución, defectos con su estado, preguntas abiertas, recomendaciones |
+| 06 | [Presupuesto artístico del rediseño low-poly](06_art_budget.md) | Límites de luces, materiales, triángulos y texturas en el teléfono de referencia, y el resultado medido |
 
 ## Etiquetas de evidencia
 
@@ -22,30 +23,33 @@ Cada afirmación importante lleva una de estas etiquetas:
 
 | Etiqueta | Significado |
 |---|---|
-| **[Código]** | Verificado leyendo los archivos fuente (`.gd`, `.tscn`, `.godot`, `.import`). |
-| **[Sim]** | Verificado mediante una simulación independiente del algoritmo, transcrita línea a línea de `main.gd` (Node.js, ejecutada fuera del proyecto, sin escribir archivos). |
-| **[Inferido]** | Deducido del código y del comportamiento documentado del motor Godot, pero no observado en la app en ejecución. |
-| **[No verificado]** | No se pudo comprobar (por ejemplo: requiere ejecutar la app, ver un vídeo o probar en un dispositivo). |
+| **[Código]** | Verificado leyendo los archivos fuente (`.gd`, `.gdshader`, `.tscn`, `.godot`, `.cfg`). |
+| **[Prueba]** | Observado en la app en ejecución: una ejecución headless de Godot con las escenas reales (scripts desechables, fuera del proyecto), una comprobación del propietario en el editor o una medición en el teléfono de referencia. Se indica la fecha cuando importa. |
+| **[Sim]** | Verificado mediante una simulación independiente del algoritmo, transcrita línea a línea de `main.gd` (Node.js, ejecutada fuera del proyecto, 2026-12-05). |
+| **[Inferido]** | Deducido del código y del comportamiento documentado de Godot, pero no observado. |
+| **[No verificado]** | No se pudo comprobar. |
 
-## Cómo se hizo este análisis (y sus límites)
+## Cómo se produjo esta documentación (y sus límites)
 
-- Todos los archivos del proyecto se trataron como **de solo lectura**. Godot y Blender **no se abrieron ni ejecutaron**, porque abrir el editor puede reimportar recursos y reescribir los metadatos de `.godot/` y los archivos `.import`.
-- En consecuencia, **ninguna afirmación sobre el comportamiento en ejecución se ha observado en la aplicación funcionando**. Esas afirmaciones llevan la etiqueta [Inferido] o [No verificado]. En el documento 05 hay una lista de comprobaciones en ejecución.
-- Los archivos de escena se leyeron como texto. Las escenas muy grandes (hasta 227 MB) se inspeccionaron a través de sus líneas estructurales (recursos, nodos, conexiones), no de los datos de malla incrustados.
-- El algoritmo matemático se comprobó de forma exhaustiva sobre todos los tableros posibles (8.100 estados) con una reimplementación fiel [Sim].
-- De los dos vídeos `.ogv` solo se inspeccionaron los metadatos (`ffprobe`); su contenido visual no se vio.
-- El directorio `Blender/` está vacío: no había archivos fuente `.blend` que analizar.
+- 2026-12-05 (Tarea 1): solo se leyeron los archivos del proyecto; no se ejecutaron Godot ni Blender.
+- Las Tareas 2–10 (2026-12-08 a 2026-12-17) ejecutaron el proyecto. Godot 4.5.1 se usó en modo headless (importación, exportación, scripts de prueba) con el editor cerrado. El propietario probó en el editor. Las compilaciones de depuración se midieron en el teléfono de referencia, un Samsung Galaxy A11 (Adreno 506, Android 12 de 32 bits). Esos resultados llevan la etiqueta [Prueba]. Las ejecuciones headless no dibujan nada, así que comprueban el comportamiento y los tiempos, no el aspecto. El aspecto lo comprobó el propietario.
+- Las comprobaciones del algoritmo [Sim] se hicieron sobre el código del 2026-12-05. La lógica del solver no ha cambiado desde entonces: solo cambió la forma de resaltar y apagar las vasijas (comparado por lectura, 2026-12-17).
+- Las escenas se leyeron como texto; las mallas se contaron con sus entradas `index_count`/`vertex_count`.
 
 ## Datos rápidos
 
 | Elemento | Valor | Etiqueta |
 |---|---|---|
-| Motor | Godot 4.5.1 stable (`config/features = "4.5", "Mobile"`) | [Código] |
-| Renderizador | `mobile` (Forward Mobile) | [Código] |
-| Escena principal | `res://scenes/main.tscn` | [Código] |
+| Motor | Godot 4.5.1 estable (`config/features = "4.5", "GL Compatibility"`) | [Código] |
+| Renderizador | `gl_compatibility` (OpenGL ES 3 / OpenGL 3.3), también en teléfonos | [Código] |
+| Nombre | `config/name = "Nimortal"`; la versión 0.1.1 solo está en los presets de exportación | [Código] |
+| Escena principal | `res://scenes/main.tscn` (`res://tests/perf_probe/perf_probe.tscn` con la etiqueta de característica `perfprobe`) | [Código] |
 | Autoloads | `EventBus`, `SceneManager` | [Código] |
-| Scripts | 7 archivos GDScript, ≈ 460 líneas en total (solo `main.gd`: 345) | [Código] |
-| Tablero | 4 filas, 34 vasijas jugables ("vases"); capacidades 8, 9, 8, 9 en el orden del código (9, 8, 9, 8 vistas desde la cámara) | [Código] |
-| Tablero por defecto | 2, 3, 6, 7 activas en el orden del código (7, 6, 3, 2 desde la cámara); suma nim 0 (segura) | [Código] [Sim] |
-| Solver | Estrategia de la suma nim de Bouton; jugada aleatoria cuando el tablero es seguro | [Código] [Sim] |
-| Tamaño del proyecto | `app/` ≈ 1,7 GB (930 MB son la caché `.godot/`; 333 MB son escenas de texto) | [Código] |
+| Scripts | 6 archivos GDScript, 550 líneas (`main.gd`: 358); 3 shaders; 1 script de prueba | [Código] |
+| Tablero | 4 filas, 34 vasijas; capacidades 9, 8, 9, 8 contando desde la cámara (orden del código 8, 9, 8, 9) | [Código] |
+| Tablero por defecto | 7, 6, 3, 2 activas contando desde la cámara; nim-suma 0 (segura) | [Código] [Sim] |
+| Solver | Estrategia de nim-suma de Bouton; jugada aleatoria si el tablero es seguro | [Código] [Sim] |
+| Escena | Sin luces; todas las superficies sin sombreado (unshaded) con texturas horneadas; ≈ 108 k triángulos | [Código] |
+| Teléfono de referencia (2026-12-17) | 60 fps (límite de V-Sync), arranque en frío ≈ 5,4 s, APK de depuración 78 MB | [Prueba] |
+| Repositorio | GitHub privado `msalvide/nimortal`, rama `main`, Git LFS para binarios | [Código] |
+| Tamaño del proyecto | `app/` 55 MB sin la caché `.godot/` (938 MB) | [Código] |

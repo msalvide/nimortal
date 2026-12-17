@@ -6,149 +6,196 @@ Idioma: [English](../en/04_rendering_assets_and_configuration.md) · **Español*
 
 | Clave | Valor | Significado | Etiqueta |
 |---|---|---|---|
-| `renderer/rendering_method` | `mobile` | Renderizador Forward Mobile (Vulkan en escritorio/Android; D3D12/Metal donde corresponda). **No** es el renderizador Compatibility (OpenGL) que `GODOT_ANDROID_PLAYBOOK.md` recomienda para móviles de gama baja. | [Código] |
-| `lights_and_shadows/use_physical_light_units` | `true` | Luces en lux, emisión en nits, exposición de cámara a partir de parámetros físicos. | [Código] |
-| `anti_aliasing/quality/msaa_3d` | `2` | MSAA 4× para 3D. | [Código] |
-| `anti_aliasing/quality/screen_space_aa` | `1` | FXAA, además del MSAA. | [Código] |
-| `anti_aliasing/screen_space_roughness_limiter/amount` | `4.0` | Intensidad del limitador de rugosidad (por defecto 0,25). | [Código] |
-| `anti_aliasing/screen_space_roughness_limiter/limit` | `1.0` | Valor máximo del limitador (por defecto 0,18). | [Código] |
-| `textures/default_filters/anisotropic_filtering_level` | `3` | Filtrado anisótropo 8× (por defecto 4×). | [Código] |
-| `textures/canvas_textures/default_texture_filter` | `0` | Filtrado Nearest para texturas 2D/UI (escalado pixelado de las imágenes de los botones). | [Código] |
+| `renderer/rendering_method` | `gl_compatibility` | Renderizador Compatibility (OpenGL 3.3 en escritorio, OpenGL ES 3 en Android), como recomienda el playbook para teléfonos de gama baja (Tarea 7). | [Código] |
+| `renderer/rendering_method.mobile` | `gl_compatibility` | Necesario: sin él, los teléfonos usarían el renderizador `mobile` por defecto. | [Código] |
+| `textures/vram_compression/import_etc2_astc` | `true` | Compresión de texturas ETC2/ASTC, necesaria para exportar a Android (Tarea 4). | [Código] |
+| `anti_aliasing/quality/msaa_3d` | `2` | MSAA 4× para 3D (el valor 2 = 4×; las notas de la Tarea 7 dicen "2×" por error). Sin coste medible en el A11. | [Código] [Prueba] |
+| `lights_and_shadows/use_physical_light_units` | `true` | Ya no tiene efecto visible: no hay luces y todos los materiales son sin sombreado. | [Código] / [Inferido] |
+| `anti_aliasing/screen_space_roughness_limiter/*` | amount 4.0, limit 1.0 | No tiene efecto en materiales sin sombreado. | [Código] / [Inferido] |
+| `textures/default_filters/anisotropic_filtering_level` | `3` | Filtrado anisótropo 8× (ayuda a la textura de la escalinata vista en ángulo bajo). | [Código] |
+| `textures/canvas_textures/default_texture_filter` | `0` | Filtrado nearest para texturas 2D/UI (las imágenes de botón de 2048² se reducen a ≈ 75 px con filtrado nearest). | [Código] |
 | `textures/decals/filter`, `textures/light_projectors/filter` | `0` | Nearest (no se usan decals ni proyectores). | [Código] |
 | `textures/lossless_compression/force_png` | `true` | Texturas sin pérdida guardadas como PNG en lugar de WebP. | [Código] |
 
-Pantalla: viewport base 1280 × 720, `stretch/mode = "viewport"` (la escena se renderiza a 1280×720 y se escala), relación de aspecto por defecto (`keep`), sin ajuste de orientación (horizontal por defecto). [Código]
+El FXAA (`screen_space_aa`) se eliminó en la Tarea 7: el renderizador Compatibility no lo admite y solo registraba un aviso. [Código]
+
+Pantalla: viewport base de 1280 × 720, `stretch/mode = "viewport"`, aspecto por defecto `keep`, horizontal. En el A11 (pantalla 19,5:9) esto deja barras negras a los lados (B25, tarea de UI). [Código] [Prueba]
 
 ## 2. Entorno e iluminación
 
-- **No existe ningún recurso `WorldEnvironment` / `Environment`** en ninguna escena. El fondo, la luz ambiental y el tone mapping son los valores por defecto del motor; los cuatro cielos HDRI de `textures/environment/` no se usan. [Código]
-- La cámara no tiene ningún recurso `CameraAttributes`, así que, con unidades de luz físicas, la exposición es la que trae el motor por defecto. No se observó el efecto visual de los valores bajos de luz (0,5–1,0 lux) ni de la emisión de selección de 0,20 nits. [Código] / [No verificado]
-- Luces en `main.tscn`: [Código]
-
-| Luz | Intensidad | Sombras | Notas |
-|---|---|---|---|
-| `DirectionalLight3D` | 0,5 lux | sí, ortogonal, distancia máx. 5, normal bias 0,929 | |
-| `DirectionalLight3D2` | 1,0 lux, ligeramente cian | sí, ortogonal, distancia máx. 70 | |
-| `DirectionalLight3D3` | 0,7 lux | no (distancia máx. 0) | apunta hacia abajo en vertical |
-
-- Elementos emisivos: `entryLight` (quad fino detrás de las puertas del templo, emisión `Color(2,2,2)`), el resaltado de las vasijas (emisión verde/roja en el material de mármol compartido) y los fuegos de partículas aditivos. [Código]
+- **Sin luces y sin `WorldEnvironment`.** Todos los materiales del juego son sin sombreado (`shading_mode = 0`) y muestran una textura en la que el propietario horneó la iluminación en Blender (rediseño, 2026-12-17). Esto sigue el presupuesto artístico (documento 06): en el teléfono de referencia, las luces y las sombras en tiempo real eran el mayor coste por píxel. [Código] [Prueba]
+- La oscuridad de la entrada del templo es un quad negro sin sombreado (`mountainEntry`). La "fuente de la vida eterna" que se ve al abrirse las puertas es un quad blanco fino sin sombreado (`entryLight`) delante de él. [Código]
+- Los resaltados son contornos (sección 4.2), no emisión. [Código]
 
 ## 3. Cámara
 
-`Camera3D` en (71, 14, 0), mirando a lo largo de −X y unos 10° hacia abajo, **FOV 12°** (aspecto de teleobjetivo, poca distorsión de perspectiva). Posiciones usadas por los tweens: [Código]
+`Camera3D` en (71, 14, 0), mirando a lo largo de −X y unos 10° hacia abajo, **FOV 12°** (aspecto de teleobjetivo, poca distorsión de perspectiva). Posiciones que usan los tweens de `main.gd`: [Código]
 
 | Nombre | Posición | Uso |
 |---|---|---|
-| `cameraOrigin` | (71, 14, 0) | Vista de juego; se restaura en reset (0,5 s, `TRANS_BACK`). |
+| `cameraOrigin` | (71, 14, 0) | Vista de juego; se restaura en el reset (0,5 s, `TRANS_BACK`). |
 | `cameraGuardian` | (32, 12, 0), rotación y + 0,55° | Primer plano del Guardián al final de una partida (1 s, `TRANS_CIRC`). |
 | `cameraEntry` | (43.4, 9.2, 0) | Vista de la entrada del templo (2 s). |
 | `cameraEntryGo` | (31, 7.5, 0) | Aproximación final mientras la pantalla funde a negro (3 s). |
 
-## 4. Materiales y shader
+## 4. Materiales y shaders
 
-### 4.1 `texture_UV_transform.gdshader`
+### 4.1 Materiales horneados sin sombreado
 
-Un shader `spatial`, convertido desde un StandardMaterial3D (comentario de cabecera: Godot 4.5.1), que añade una transformación de UV: [Código]
-
-$$uv' = R_\theta\big((UV \cdot escala + desplazamiento) - 0.5\big) + 0.5$$
-
-| Uniform | Tipo / hint | Función |
-|---|---|---|
-| `albedo_tex` | `sampler2D`, `source_color`, blanco por defecto | Albedo |
-| `normal_tex` | `hint_normal` | Mapa de normales (`NORMAL_MAP`) |
-| `roughness_tex` | `hint_roughness_r` | Rugosidad desde el canal rojo |
-| `ao_tex` | blanco por defecto | Oclusión ambiental (ningún material la asigna) |
-| `intensidad_normal` | 0–5 | `NORMAL_MAP_DEPTH` |
-| `intensidad_roughness` | 0–2 | Multiplicador, limitado a [0, 1] |
-| `intensidad_ao` | 0–1 | `AO_LIGHT_AFFECT` |
-| `es_mapa_specular` | bool | Invierte el mapa de rugosidad (para mapas specular/gloss) |
-| `rotacion_grados` | 0–360 | Rotación de UV alrededor de (0.5, 0.5) |
-| `desplazamiento` | vec2 | Desplazamiento de UV |
-| `escala` | vec2 | Escala de UV |
-
-Lo usan: `floor.tscn` (escala 10 × 10), las 7 partes de `pilono.tscn` (cada una con su propio desplazamiento/escala/rotación) y `stairs.tscn` (solo albedo). [Código]
-
-### 4.2 Materiales StandardMaterial3D
-
-| Propietario | Texturas | Notas | Etiqueta |
+| Propietario | Material | Textura | Etiqueta |
 |---|---|---|---|
-| Vasija (`vase.tscn`) | `marble_110` basecolor, normal (escala 7,1), roughness | Sub-recurso **compartido por todas las instancias de vasija** (sin `resource_local_to_scene`); el código lo modifica para resaltar. | [Código] / [Inferido] |
-| Montaña | `marble_cliff_05` diff, normal, rough | | [Código] |
-| Partes del Guardián | materiales casi todos sin textura (`normal_enabled` sin textura en algunos) | Coincide con `appStatus.md`: las texturas finales aún no están aplicadas. | [Código] |
-| `mountainEntry` | material por defecto | | [Código] |
+| Vasija (`vase.tscn`) | `StandardMaterial3D`, sin sombreado, **local a la escena** | `vaseMaterial.png` 1024² | [Código] |
+| Templo (`temple.tscn`) | sin sombreado | `templeMaterial.png` 1024² | [Código] |
+| Puertas del templo (`templeDoor.tscn`) | sin sombreado, solo color (gris claro) | — | [Código] |
+| Escalinata | sin sombreado | `stairsMaterial.png` 1024² | [Código] |
+| Montaña (en `main.tscn`) | sin sombreado | `mountainMaterial.png` 768² | [Código] |
+| Cabeza, casco y collar del Guardián | sin sombreado | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 512² cada una | [Código] |
+| `mountainEntry` / `entryLight` | negro sin sombreado / blanco sin sombreado | — | [Código] |
 
-## 5. Partículas (`fatuo`)
+### 4.2 Shaders de contorno (`selectObjectShader.gdshader`, `outline_solver.gdshader`)
 
-`GPUParticles3D`, 400 partículas por vasija, billboards aditivos sin sombreado. El lifetime lo fija el código: 4,5 s cuando una vasija se activa, 1,0 s cuando se apaga (para que el fuego se desvanezca rápido) y 0,1 s durante el reset. Con 35 instancias (34 + la vasija extra), puede haber hasta 13.600 partículas vivas cuando las 34 vasijas jugables están activas (la extra nunca emite). [Código] `appStatus.md` ya identifica esto como un riesgo en móviles y menciona un fuego alternativo basado en shader guardado fuera del proyecto. [Código]
+Ambos son el mismo shader de "casco invertido" (inverted hull): `unshaded, cull_front`; el vértice se desplaza hacia fuera según su normal en `outline_width`, y el fragmento pinta `outline_color`. `vase.gd::set_outline_enabled()` lo asigna como `next_pass` del material de la vasija, de modo que dibuja un borde de color alrededor de la vasija. [Código]
 
-## 6. Mallas y tamaño de los archivos de escena
+| Shader | Instancia | Color | Grosor | Uso |
+|---|---|---|---|---|
+| `selectObjectShader` | `vase.tscn` → `selection_outline_material` | verde (0, 0.77, 0) | 0.05 | Selección del jugador |
+| `outline_solver` | `main.tscn` → `solver_outline_material` | rojo (1, 0.15, 0.16) | 0.05 | Elección del solver (mismo rojo para una jugada ganadora y una aleatoria, Tarea 6 / B17) |
 
-Las mallas están incrustadas en los `.tscn` como texto base64 (formato de escena 4). Los recuentos de vértices siguientes se leen de los archivos de escena e incluyen las mallas de sombra separadas cuando existen. [Código]
+El alfa de `outline_color` (0,49) no se usa: el shader solo escribe `ALBEDO`, así que el contorno es opaco. [Código]
 
-| Escena | Tamaño del archivo | Vértices (todas las superficies) | Instancias en `main` |
-|---|---|---|---|
-| `guardian.tscn` | 227 MB | 1.737.078 (9 superficies) | 1 |
-| `pilono.tscn` | 66 MB | 1.188.159 (14 superficies) | 1 |
-| `buttonBox.tscn` | 40 MB | 527.258 | 0 (no se usa) |
-| `mountain.tscn` | 8,5 MB | 137.291 | 1 |
-| `vase.tscn` | 6,8 MB | 102.689 (malla de render 51.489; 102.396 triángulos) | 35 |
-| `stairs.tscn` | 71 KB | 1.864 | 1 |
-| `floor.tscn` | 3 KB | 32 | 1 |
+### 4.3 Shader del fuego (`quadMeshShader.gdshader`)
 
-Solo las 35 vasijas suponen ≈ 3,6 millones de triángulos por fotograma (antes del culling). Junto con el Guardián y el templo, la escena está en el rango de varios millones de triángulos. [Código] (coste de render no medido: [No verificado])
+Un shader `spatial`, `unshaded`, en un quad por vasija (`fatuo`), con un `ShaderMaterial` **local** por vasija (Tarea 6). [Código]
 
-## 7. Vídeo
+- **Billboard alrededor del eje vertical** (Tarea 6, B24): `MODELVIEW_MATRIX` se reconstruye solo a partir de la posición y la escala del modelo, como el "Y-Billboard" de Godot. Por eso la rotación aleatoria de la vasija no gira la llama, y la llama se mantiene vertical. [Código] [Prueba]
+- **Llama:** una textura de ruido desplazada con `fire_time` (que controla `vase.gd`), con forma dada por una curva de máscara y `fire_filter`/`fire_power`, coloreada entre `edge_color` y `base_color`. [Código]
+- **Disolución:** `dissolve_amount` 0 = fuego completo, 1 = sin fuego, con un borde ruidoso (`dissolve_softness`); `dissolve_invert` elige el sentido (encender o apagar). `vase.gd` lo mueve durante 1,5 s y frena la llama a medida que se desvanece. [Código]
+- Al final del archivo queda una versión anterior grande comentada. [Código]
+- Nota del propietario (2026-12-08): el apagado es demasiado "vertical" y algo lento; idea para más adelante: apagado más rápido más una segunda máscara aleatoria. [Prueba]
 
-| Archivo | Códec | Resolución | Fotogramas por segundo | Duración | Se usa |
+## 5. Fuego (historia)
+
+El fuego de partículas (`GPUParticles3D`, 400 partículas por vasija) se abandonó en la Tarea 6. En el A11 costaba ≈ 95 ms por fotograma y se veía mal. Lo sustituyó el fuego por shader. Su quad se oculta cuando el fuego se ha apagado del todo, porque un quad invisible sigue costando píxeles. [Código] [Prueba]
+
+## 6. Mallas y tamaños de los archivos de escena
+
+Las mallas están incrustadas en los `.tscn`. Los triángulos se leen de los archivos de escena (`index_count / 3`, solo la malla de render). [Código]
+
+| Elemento | Archivo (tamaño) | Triángulos | Instancias | Total |
+|---|---|---|---|---|
+| Vasija | `vase.tscn` (129 KB) | 2.176 + quad del fuego 2 | 34 | 74.052 |
+| Cabeza del Guardián | `guardian.tscn` (8,3 MB) | 20.000 (12.352 vértices, 20 blend shapes) | 1 | 20.000 |
+| Casco / collar del Guardián | `guardian.tscn` | 6.320 / 6.100 | 1 | 12.420 |
+| Templo | `temple.tscn` (85 KB) | 776 | 1 | 776 |
+| Puertas del templo | `templeDoor.tscn` (2 KB) | 12 | 2 | 24 |
+| Escalinata | `stairs.tscn` (23 KB) | 390 | 1 | 390 |
+| Montaña, entrada, luz | `main.tscn` | 2 + 32 + 2 | 1 | 36 |
+| **Escena** | | | | **≈ 108 k** |
+
+El 2026-12-05 la escena tenía ≈ 3,5 M de triángulos y ≈ 309 MB de escenas de texto. [Código]
+
+La mayor parte del archivo del Guardián son los datos de las blend shapes. La cabeza está en el límite superior del presupuesto artístico, y con el casco y el collar el Guardián lo supera (documento 06). Aun así funciona al límite de fotogramas. [Código] [Prueba]
+
+Límite conocido de la cabeza low-poly (Tarea 9): el interior de la boca abierta muestra algunos triángulos dentados de cerca. [Prueba]
+
+## 7. Fuentes de Blender y herramientas
+
+| Archivo | Contenido |
+|---|---|
+| `Blender/Nimortal.blend` | La escena completa, con los modelos low-poly y las texturas horneadas (propietario). |
+| `Blender/guardian.blend` | Solo el Guardián, cabeza densa original: 143.820 triángulos, 51 shape keys ARKit, acciones NLA `win`/`lose` (84 fotogramas a 24 fps = 3,5 s), sin texturas (propietario). |
+| `Blender/guardian_lowpoly.blend` | Salida de `decimate_guardian.py`: 20.000 triángulos, 10.047 vértices, 20 shape keys, NLA `win`/`lose`. |
+| `Blender/textures/` | Texturas horneadas. |
+
+Herramientas (Blender 5.3, headless; Tarea 9): [Código] [Prueba]
+
+```text
+blender -b Blender/guardian.blend --python Blender/tools/decimate_guardian.py -- 20000 Blender/guardian_lowpoly.blend
+blender -b Blender/guardian_lowpoly.blend --python Blender/tools/export_guardian_glb.py -- app/glb/guardian/nimGuardian.glb
+```
+
+- `decimate_guardian.py` conserva solo las shape keys que anima alguna acción (20 de 51). Guarda los desplazamientos de cada key como atributos de punto, diezma la malla (Decimate → Collapse) hasta el objetivo y reconstruye las keys a partir de los desplazamientos transportados. Copia los valores estáticos de las keys y los tiempos de los strips del NLA. El archivo de origen no se modifica.
+- `export_guardian_glb.py` silencia el NLA en memoria y exporta un `.glb` con las shape keys y una animación por acción (`export_animation_mode='ACTIONS'`, muestreo forzado, materiales provisionales: Godot usa su propio material sin sombreado).
+- Lecciones (Tarea 9): en modo glTF "NLA tracks", el exportador redujo la mayoría de las pistas de shape keys a una sola clave constante. Diezmar sin copiar los valores estáticos de las shape keys dejó una sonrisa siempre puesta. El modo ACTIONS con el NLA silenciado da animaciones idénticas a las originales (diferencia máxima 0,0 en 21 pistas).
+- **Paso manual:** `guardian.tscn` es una escena montada a mano, no una escena heredada del `.glb`. En la Tarea 9, su malla de la cabeza y sus animaciones se copiaron del `.glb` con scripts headless desechables (no se conservan en el proyecto). Tras guardar hicieron falta dos arreglos: los UID se restauraron a mano y las animaciones se renombraron (`playerWin` ← `lose`, `playerLose` ← `win`). Un Guardián nuevo necesita el mismo paso (documento 05, recomendación).
+
+## 8. Vídeo
+
+| Archivo | Códec | Resolución | Fotogramas/s | Duración | Usado |
 |---|---|---|---|---|---|
 | `videos/0001-0240.ogv` | Theora | 1280 × 720 | 24 fps | 10,0 s (240 fotogramas) | sí, `finalScene` |
-| `videos/finalScene.ogv` | Theora | 2550 × 1440 | 24 fps | 10,0 s | no |
 
-Metadatos leídos con `ffprobe` (solo lectura). El temporizador de `finalScene` pausa la reproducción a los 8 s, así que los últimos 2 s (48 fotogramas) nunca se muestran y el fotograma del segundo 8 queda en pantalla. No está documentado si es intencionado. [Código] El contenido visual de los vídeos no se vio. [No verificado]
+El temporizador de `finalScene` pausa la reproducción a los 8 s, a propósito (propietario, 2026-12-08). El propietario considera el vídeo una solución provisional para la escena final. [Código]
 
-## 8. Audio
+## 9. Rendimiento (medido)
 
-No hay audio: ni archivos de audio, ni nodos `AudioStreamPlayer`, ni configuración de buses de audio. `appStatus.md` indica la música y los efectos de sonido como pendientes. [Código]
+Teléfono de referencia: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 506, 2,9 GB de RAM, Android 12, espacio de usuario de **32 bits**, 720 × 1560). APK de depuración, renderizador Compatibility. [Prueba]
 
-## 9. Consideraciones de rendimiento
+### 9.1 Evolución
 
-| Observación | Impacto probable | Etiqueta |
+| Fecha (tarea) | Estado | Fotogramas/s | Arranque en frío | APK de depuración |
+|---|---|---|---|---|
+| 2026-12-08 (Tarea 4) | Escena densa, 3 luces, partículas; Compatibility | 2–3 fps | 9,2 s | 481 MB |
+| 2026-12-08 (Tarea 6) | Fuego por shader | 3–4 fps | — | — |
+| 2026-12-17 (Tarea 7) | Rediseño low-poly del propietario, sin luces, Guardián denso | 60 fps (límite) | 8,3 s | 244 MB |
+| 2026-12-17 (Tarea 9) | Guardián low-poly | 60 fps (límite) | 5,5 / 5,6 / 5,4 s | 93 MB |
+| 2026-12-17 (Tarea 10) | Archivos sin uso eliminados | 60 fps (límite) | 5,5 / 5,5 / 5,3 s | 78 MB |
+
+Arranque en frío = desde la línea "Start proc" hasta la primera línea "reset" de Godot en `logcat`. El renderizador Mobile era aproximadamente la mitad de rápido y arrancaba en 16,8 s (Tarea 4). [Prueba]
+
+### 9.2 Perf probe
+
+`app/tests/perf_probe/` ejecuta el `main.tscn` real y mide cada configuración durante 5 s tras 2 s de estabilización. Escribe una línea por configuración y un resumen en el registro (`adb logcat -s godot`). Se compila con el preset "Android perf probe" (etiqueta `perfprobe`). Configuraciones desde la Tarea 10: escena completa; sin Guardián; sin templo; sin montaña; sin escalinata; sin vasijas; vasijas sin fuego; sin MSAA; 3D al 50 % de resolución; solo vasijas + fuego; solo vasijas, sin fuego; nada (solo cámara); primer plano del Guardián con su animación en marcha. [Código]
+
+Resultado en el A11, 2026-12-17: todas las configuraciones al límite de 60 fps (escena completa 58,6 fps, peor fotograma 19 ms; primer plano del Guardián con animación 59,8 fps, un fotograma de 40 ms). La medición de la escena densa de la Tarea 5 (417 ms por fotograma) está en `TASKS.md` y en el documento 06. [Prueba]
+
+### 9.3 Puntos de tamaño pendientes
+
+- Imágenes de UI: 12 PNG de 2048 × 2048 (30 MB) para botones dibujados a ≈ 75 px (B26). [Código]
+- `glb/guardian/nimGuardian.glb` (6 MB) no lo usa ninguna escena pero muy probablemente se exporta. [Código] / [Inferido]
+
+## 10. Exportación a Android
+
+| Elemento | Valor | Etiqueta |
 |---|---|---|
-| ≈ 309 MB de datos de escena en **texto** analizados al cargar `main.tscn` (mallas base64 decodificadas en el hilo principal, sin carga en hilos) | Causa principal más probable del arranque lento indicado en `appStatus.md` | [Código] / [Inferido] |
-| Escena de varios millones de triángulos; 35 vasijas de 102k triángulos | Carga de vértices en la GPU, sobre todo en móviles | [Código] / [Inferido] |
-| 13.600 partículas GPU, overdraw aditivo | Coste de fill-rate en móviles | [Inferido] |
-| Dos luces direccionales con sombras | Pasadas de sombra adicionales | [Inferido] |
-| MSAA 4× + FXAA + anisótropo 8× | Más de lo necesario en móviles de gama baja | [Inferido] |
-| Renderizador Mobile (Vulkan) | No disponible o más lento en algunos Android de gama baja; el playbook recomienda `gl_compatibility` | [Inferido] |
-| Los 25 `.glb` se importan aunque no se usen (≈ 173 MB de fuentes, más en `.godot/imported/`) | Importaciones más largas; se exportarían si no se excluyen | [Código] / [Inferido] |
+| Presets | "Android debug" (juego; `exclude_filter="tests/*"`), "Android perf probe" (`custom_features="perfprobe"`) | [Código] |
+| Paquete | `com.msalvide.nimortal.debug` para ambos (decisión del propietario 2026-12-08: paquete de la tienda `com.msalvide.nimortal`) | [Código] |
+| Versión | `version/name="0.1.1"` | [Código] |
+| Arquitecturas | Solo `armeabi-v7a`, porque el A11 usa Android de 32 bits. Una compilación para la tienda necesita también `arm64-v8a`. | [Código] [Prueba] |
+| Compilación Gradle | aún no se usa (APK de depuración simple) | [Código] |
+| Filtro de exportación | `all_resources` | [Código] |
+| Exportación headless | `Godot_v4.5.1-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<nombre>.apk`, con el editor cerrado | [Prueba] |
+| Fotogramas/s sin código | `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotApp --esa command_line_params --print-fps` | [Prueba] |
 
-No se tomó ninguna medida; son riesgos que hay que confirmar con un perfilado. [No verificado]
+## 11. Audio
 
-## 10. Requisitos para abrir y ejecutar el proyecto
+No hay audio: ni archivos de audio, ni nodos `AudioStreamPlayer`, ni disposición de buses de audio. `appStatus.md` indica la música y los efectos de sonido como pendientes. [Código]
+
+## 12. Requisitos para abrir y ejecutar el proyecto
 
 | Requisito | Detalle | Etiqueta |
 |---|---|---|
-| Godot | 4.5.1 stable (la versión registrada por el editor). Versiones 4.x más nuevas pueden convertir el proyecto al abrirlo. | [Código] |
-| Ruta del proyecto | Abrir `app/project.godot` (el proyecto Godot está en `app/`, no en la raíz del repositorio). | [Código] |
-| Disco | ≈ 1,7 GB con la caché; ≈ 770 MB sin `.godot/`. | [Código] |
-| Primera apertura sin `.godot/` | Godot reimporta todos los recursos (largo). La textura `images/exitActive.png` no se puede reimportar porque falta su archivo fuente: en una copia limpia se perdería la textura de botón pulsado de quit. | [Código] / [Inferido] |
-| Blender | No hace falta para ejecutar; las fuentes `.blend` no están en el repositorio. | [Código] |
-| Plugins/addons externos | Ninguno (no existe `addons/`). | [Código] |
-| Exportación | Sin presets de exportación; la exportación a Android (plantilla Gradle, keystore, AAB) no está configurada. | [Código] |
-| Ajustes específicos de plataforma | Ninguno en `project.godot` (sin overrides de Android/iOS). | [Código] |
+| Godot | 4.5.1 estable. Versiones 4.x más nuevas pueden convertir el proyecto al abrirlo. | [Código] |
+| Ruta del proyecto | Abrir `app/project.godot` (el proyecto Godot está en `app/`). | [Código] |
+| Código fuente | `git clone` del repositorio privado más `git lfs pull` (imágenes, vídeo, `.glb`, `.blend`, `guardian.tscn` están en LFS). | [Código] |
+| Disco | ≈ 55 MB para `app/` sin la caché; la primera apertura lo importa todo y crea `.godot/` (≈ 940 MB). | [Código] |
+| Blender | 5.3, solo para cambiar el arte o ejecutar las herramientas del Guardián. | [Código] |
+| Plugins/addons externos | Ninguno. | [Código] |
+| Android | JDK 17, SDK de Android y keystore de depuración en los ajustes del editor de Godot; plantillas de exportación de Godot 4.5.1. | [Prueba] |
+| Editor cerrado | La importación/exportación headless y los cambios hechos por herramientas en `project.godot` o en escenas requieren el editor cerrado (puede sobrescribirlos). | [Prueba] |
 
-## 11. Relación con `GODOT_ANDROID_PLAYBOOK.md`
+## 13. Relación con `GODOT_ANDROID_PLAYBOOK.md`
 
-El playbook se escribió para "Join the Points!" (Godot 4.7.2). Puntos relevantes para el estado actual de este proyecto: [Código] / [Inferido]
+El playbook se escribió para *Join the Points!* (Godot 4.7.2); los §9–§10 se añadieron a partir de este proyecto. [Código]
 
 | Punto del playbook | Estado en este proyecto |
 |---|---|
-| Usar `gl_compatibility` para móviles de gama baja | Usa `mobile`. |
-| `get_tree().quit()` provoca un cierre (SIGABRT) en Android; mejor enviar la tarea a segundo plano | `main._quit()` y `finalScene._quit()` llaman a `get_tree().quit()`. |
-| Tiempo de arranque: override del paquete de certificados TLS | No está configurado; es menor comparado con el coste de cargar las escenas. |
-| Plantilla de build Gradle, presets de exportación, nombre de paquete, preset de depuración | Nada configurado todavía. |
-| Trampa del manifiesto con el bloqueo en vertical | Esta app es horizontal; al exportar habrá que comprobar la declaración equivalente de la característica de pantalla horizontal. [No verificado] |
-| Textos EN + ES con test de traducción | Los textos están fijados en inglés en el código (`YOU WIN`, `YOU LOSE`); no hay localización. |
-| Tests headless en `app/tests/` | No existen tests. |
-| Orden de inicialización de AdMob, intersticial cada 4 tableros | `appStatus.md` prevé anuncios cada cuatro resets; no existe código de anuncios. |
-| Versión del motor | 4.5.1 aquí frente a 4.7.2 en el playbook; algunos pasos del playbook pueden variar ligeramente. |
+| Usar `gl_compatibility` en teléfonos de gama baja | Hecho (Tarea 7). |
+| `get_tree().quit()` falla en Android; pasar la tarea a segundo plano | Hecho en `SceneManager.quit_app()`; salida y Atrás comprobados en el A11 (Tareas 3/4). |
+| Plantilla de compilación Gradle, paquete de la tienda, keystore de publicación, AAB | Aún no (solo APK de depuración). |
+| Ambas ABI para la tienda | Aún no (solo `armeabi-v7a`, para el A11). |
+| Declaración de orientación horizontal en el manifiesto | A comprobar al preparar la compilación para la tienda. [No verificado] |
+| Textos EN + ES con prueba de traducción | Aún no: los únicos textos (`YOU WIN`/`YOU LOSE`) están ocultos. |
+| Pruebas headless en `app/tests/` | Solo el perf probe; las pruebas de lógica de las Tareas 8–10 fueron scripts desechables. |
+| AdMob, anuncios cada 4 tableros | Previsto en `appStatus.md`; sin código. |
+| Versión del motor | 4.5.1 aquí frente a 4.7.2 en el playbook. |

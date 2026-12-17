@@ -148,3 +148,16 @@ Set up for Nimortal on 2026-12-08 (Task 2). Repeat for every new app on day 1, b
 - Frame rate without code: `adb shell am start -n <pkg>/com.godot.game.GodotApp --esa command_line_params --print-fps`, then `adb logcat -s godot`.
 - One project, several test builds: custom feature tags in the export preset override project settings (`application/run/main_scene.<tag>`, `rendering/renderer/rendering_method.<tag>`).
 - A locked phone pauses the app right after launch: turn on Developer options → Stay awake while testing over USB.
+
+## 11. Lessons from Nimortal (2026-12-17)
+
+- **Bake the lighting, draw unshaded.** Low-poly models with the lighting painted into one texture per object, unshaded materials and no lights took the Galaxy A11 from 2–3 fps to the 60 fps cap. The debug APK went from 481 MB to 78 MB. Check every new asset with a perf-probe build (a test scene that runs the real game scene and switches parts off).
+- **Do not put scripts or signal connections inside a scene that is re-exported from Blender.** A new export replaces the scene and silently drops them. Connect from the parent scene's code instead, e.g. `$guardian.get_node("nimGuardian/AnimationPlayer").animation_finished.connect(...)`.
+- **Wait for a visual effect with a signal, not a guessed timer.** For example, the vessel emits `fire_out` when its fade ends, and the game `await`s it.
+- **`AnimationPlayer.stop()` rewinds to frame 0.** Make frame 0 of every animation the neutral pose, and a reset needs no extra "back" animation.
+- **Blender → glTF with shape-key animation:** export in `ACTIONS` mode with the NLA muted during the export. In "NLA tracks" mode, most shape-key tracks became a single constant key. After every export, compare the animations in Godot numerically (sample each track), not only by eye.
+- **Decimating a mesh with shape keys:** store each key's offsets as point attributes before Decimate (Collapse) and rebuild the keys afterwards. Copy the keys' static values and the NLA strip timing too. Rebinding by nearest surface attached lip vertices to the wrong lip.
+- **Godot headless scripts (`-s`) that save scenes with `ResourceSaver`** may drop the UIDs in the header and `ext_resource` lines. Compare with the previous file and restore them before committing.
+- **Headless export logs contain ANSI colour codes** and an early "DONE" line from the file scan. To wait for the end, match `DONE.*export`.
+- **Cold start on the phone:** `adb logcat -c`, launch with `am start`, then take the time from the "Start proc" line to the first line the game prints. Discard the first run after installing.
+- **Git:** stage and commit with explicit paths and check `git diff --cached --stat` first. A stray staged deletion once slipped into an unrelated commit; it was fixed forward, without rewriting history.

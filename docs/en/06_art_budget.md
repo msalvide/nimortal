@@ -1,12 +1,12 @@
 # 06 — Art budget for the low-poly redesign
 
-Language: **English** · [Index](README.md)
+Language: **English** · [Español](../es/06_art_budget.md) · [Index](README.md)
 
 Decision of 2026-12-08 (Task 5): the visual elements are redesigned as low-poly, keeping the story. Reference phone: Samsung Galaxy A11 (Adreno 506, 32-bit Android), Compatibility renderer. Target: steady 30 fps (≤ 33 ms per frame).
 
 ## Why these limits (measured on the A11, 2026-12-08)
 
-The current scene takes 417 ms per frame. The cost is mostly **per pixel**: drawing the 3D at half resolution saves 240 ms; the mountain (0.26 M triangles, large on screen) costs ≈ 145 ms, the Guardian (1.8 M triangles, small on screen) ≈ 30 ms. Two of the three lights plus the shadows cost ≈ 225 ms. The 34 vessels (4,352 triangles each), without fire and shadows, run at the 60 fps cap. Full table: `TASKS.md`, Task 5.
+The dense scene took 417 ms per frame. The cost was mostly **per pixel**: drawing the 3D at half resolution saved 240 ms; the mountain (0.26 M triangles, large on screen) cost ≈ 145 ms, the Guardian (1.8 M triangles, small on screen) ≈ 30 ms. Two of the three lights plus the shadows cost ≈ 225 ms. The 34 vessels (4,352 triangles each), without fire and shadows, ran at the 60 fps cap. Full table: `TASKS.md`, Task 5.
 
 ## Rules
 
@@ -21,12 +21,31 @@ The current scene takes 417 ms per frame. The cost is mostly **per pixel**: draw
 | Whole scene | ≈ 150 k triangles in view as a ceiling (≈ 50 k without the vessels) | start-up time and APK size; the vessels alone are ≈ 150 k |
 | Guardian | ≈ 10–20 k triangles; facial expression readable in the close-up (texture + shape keys or bones) | small on screen except in the close-up |
 | Temple, mountain | ≈ 5–15 k triangles each; doors and glow can be boxes | silhouettes only |
-| Vessel | current 4,352 triangles is fine; fewer is welcome | 34 copies |
+| Vessel | 4,352 triangles is fine; fewer is welcome | 34 copies |
 | Textures | 1024 × 1024 max; 512 for small objects; one texture set (atlas) per object if possible | memory, start-up, APK size |
 | 3D resolution | 100 %; 75 % available as a fallback (`scaling_3d_scale`) | hardly visible on a phone |
 
 ## How each new asset is checked
 
-1. Export it from Blender as `.glb` and reference it from the scene (do not paste meshes into `.tscn` files: text scenes are huge and slow to load).
-2. Put it in `main.tscn`, build the perf probe (`app/tests/perf_probe/`, preset "Android perf probe - Compatibility") and run it on the A11.
+1. Export it from Blender and put it in `main.tscn`. Prefer a `.glb` referenced by the scene. If the mesh is embedded in a `.tscn`, keep the object low-poly: the dense text scenes of 2026-12-05 were huge and slow to load.
+2. Build the perf probe (`app/tests/perf_probe/`, preset "Android perf probe") and run it on the A11.
 3. Acceptance: the full scene keeps **≥ 45 fps in the probe** (margin over the 30 fps target for effects, UI and animation).
+
+## Result (2026-12-17)
+
+The owner's redesign (no lights, baked unshaded textures, low-poly scenery) and the low-poly Guardian (Task 9) were checked against this budget. [Code] [Test]
+
+| Item | Budget | Actual | Within budget |
+|---|---|---|---|
+| Lights / shadows | ≤ 1 / none | 0 / none | yes |
+| Lighting | baked | painted into the textures in Blender; all materials unshaded | yes |
+| Large surfaces | simple material | unshaded, one texture each (mountain is a single quad) | yes |
+| Transparent surfaces | fire and door glow | fire quads (hidden when out); the glow is opaque | yes |
+| Whole scene | ≈ 150 k (≈ 50 k without vessels) | ≈ 108 k (≈ 34 k without vessels) | yes |
+| Guardian | ≈ 10–20 k | head 20,000 + helmet 6,320 + neck dress 6,100 = 32,420 | head yes; whole Guardian above (accepted: 60 fps in the close-up) |
+| Temple, mountain | ≈ 5–15 k each | temple 776 (+ 2 doors × 12), mountain 2 | yes |
+| Vessel | ≤ 4,352 | 2,176 | yes |
+| 3D textures | ≤ 1024²; 512² for small objects | 512²–1024²; the vessel uses 1024² | almost (vessel texture could be 512²) |
+| UI textures | (not covered by this budget) | 2048² each, 30 MB in total | see document 05, B26 |
+
+Perf probe on the A11 (2026-12-17): every configuration at the 60 fps cap. The full scene ran at 58.6 fps with a worst frame of 19 ms. The Guardian close-up with its animation ran at 59.8 fps, with one frame of 40 ms. Acceptance (≥ 45 fps) met with a wide margin. Cold start ≈ 5.4 s, debug APK 78 MB (document 04 §9). [Test]

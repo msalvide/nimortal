@@ -4,65 +4,79 @@ Language: **English** · [Español](../es/01_overview_and_structure.md) · [Inde
 
 ## 1. What the application does
 
-The application is a 3D implementation of the game of Nim set in front of a mountain temple guarded by a giant head (the "Guardian").
+The application is a 3D version of the game of Nim. It is set in front of a temple carved into a mountain, guarded by a giant head (the "Guardian").
 
-- The board is made of **vessels** ("vases") placed in four curved rows on a staircase that rises towards the temple gate. An **active** vessel emits a particle "fire" (the node is called `fatuo`, from Spanish *fuego fatuo*, will-o'-the-wisp). [Code]
-- The human player always moves first. The player clicks/taps active vessels of **one** row to select them, then presses the **delete** button to extinguish them. [Code]
-- After a short pause the **solver** (the Guardian) extinguishes vessels following Bouton's theory. [Code]
-- Whoever extinguishes the last active vessel wins (normal play). [Code]
-- **Player loses:** the camera moves to a close-up of the Guardian, which plays the `playerLose` facial animation. The app stays in the main scene; the player must press reset. [Code]
-- **Player wins:** the camera moves to the Guardian (`playerWin` animation), then to the temple entrance; the temple doors slide open, a fade to black plays, and the app switches to `finalScene.tscn`, which plays a video. [Code]
-- Two board modes: a fixed **default** board (a safe position, so the player cannot win against a correct solver) and a **random** board chosen when the random toggle is on and reset is pressed. [Code] [Sim]
+- The board is made of **vessels** ("vases") placed in four curved rows on a staircase that rises towards the temple gate. An **active** vessel shows a fire drawn by a shader on a small quad (the node is called `fatuo`, from Spanish *fuego fatuo*, will-o'-the-wisp). [Code]
+- The human player always moves first. The player taps active vessels of **one** row to select them (green outline), then presses the **delete** button to put them out. [Code]
+- After a short pause the **solver** (the Guardian) puts out vessels following Bouton's theory; its choice is shown with a red outline. [Code]
+- Whoever puts out the last active vessel wins (normal play). [Code]
+- **Player loses:** the camera moves to a close-up of the Guardian, which plays the `playerLose` facial animation (a mocking smile). The app stays in the main scene; the player presses reset. [Code] [Test]
+- **Player wins:** once the last fire has gone out, the camera moves to the Guardian (`playerWin` animation: surprise, then anger). Then it moves to the temple entrance; the doors slide open and show a thin strip of light. The screen fades to black and the app switches to `finalScene.tscn`, which plays a video. [Code] [Test]
+- Two board modes: a fixed **default** board (a safe position, so the player cannot win against the solver) and a **random** board, built at the next reset while the random toggle is on. [Code] [Sim]
 
 ## 2. Repository layout
 
 ```text
-Nim/                                     (project root; not a git repository)
+Nim/                                     Git repository root (private GitHub msalvide/nimortal)
 ├── CLAUDE.md                            project instructions and game description
-├── TASKS.md                             task list (Task 1 = this analysis)
-├── appStatus.md                         dated project history (v0.1.1, 05/12/2026)
-├── GODOT_ANDROID_PLAYBOOK.md            lessons from the app "Join the Points!"
+├── TASKS.md                             task list with decisions and results (Tasks 1–11)
+├── appStatus.md                         dated project history (never deleted, only added to)
+├── ongoing_conversation.md              daily work log
+├── 05_issues_and_recommendations_response.md   owner's answers to document 05 (2026-12-08)
+├── GODOT_ANDROID_PLAYBOOK.md            lessons for Godot apps on Google Play
 ├── Bouton-Nim_A_Game_with_a_Complete_Mathematical_Theory.pdf
-├── Blender/                             EMPTY (no .blend sources in the repository)
+├── .gitignore / .gitattributes          ignores (Blender backups, builds, keys) and Git LFS rules
+├── build/                               exported APKs and logs (ignored by Git)
+├── Blender/                             Blender sources
+│   ├── Nimortal.blend                   whole scene (123 MB)
+│   ├── guardian.blend                   Guardian only, original dense head (36 MB)
+│   ├── guardian_lowpoly.blend           Guardian, 20 k triangles (made by a tool)
+│   ├── textures/                        baked textures (29 MB)
+│   └── tools/                           decimate_guardian.py, export_guardian_glb.py
 ├── docs/                                this documentation (en/, es/)
 └── app/                                 the Godot project (res://)
     ├── project.godot                    engine configuration
+    ├── export_presets.cfg               2 Android presets (debug game, perf probe)
     ├── icon.svg                         default Godot icon
-    ├── .gitignore / .gitattributes      Git settings (no .git directory exists)
-    ├── scenes/   12 .tscn  (333 MB)     all scenes; meshes are embedded as text
-    ├── scripts/   7 .gd                 all game code
-    ├── shaders/   1 .gdshader           UV-transform PBR shader
-    ├── images/   UI button textures, particle sprite (28 MB)
-    ├── textures/ PBR texture sets and HDRI skies (215 MB)
-    ├── glb/      25 .glb models exported from Blender (173 MB) — none referenced by any scene
-    ├── videos/   2 .ogv (Theora) videos (15 MB)
-    └── .godot/   editor/import cache (930 MB) — generated, git-ignored
+    ├── scenes/    9 .tscn  (8.3 MB)     the Guardian is 8.3 MB; the others are small
+    ├── scripts/   6 .gd                 all game code
+    ├── shaders/   3 .gdshader           fire, player outline, solver outline
+    ├── images/   12 PNG (30 MB)         UI buttons (2048 × 2048 each)
+    ├── textures/  7 PNG (3.9 MB)        one baked texture per object
+    ├── glb/guardian/nimGuardian.glb     Guardian export target of the Blender tool (not used by a scene)
+    ├── videos/0001-0240.ogv             final-scene video (7.3 MB)
+    ├── tests/perf_probe/                frame-rate test scene (not exported in the game build)
+    └── .godot/                          editor/import cache (938 MB) — generated, ignored by Git
 ```
 
-All file counts and sizes above were measured on 2026-12-05. [Code]
+Sizes measured on 2026-12-17. [Code]
 
 ## 3. Entry points
 
 | Entry point | Where | Role | Label |
 |---|---|---|---|
 | Main scene | `project.godot` → `run/main_scene="res://scenes/main.tscn"` | First scene loaded | [Code] |
+| Perf-probe main scene | `run/main_scene.perfprobe` | Used instead when the export preset has the `perfprobe` feature tag | [Code] |
 | Autoload `EventBus` | `res://scripts/EventBus.gd` | Global signal hub, created before the main scene | [Code] |
-| Autoload `SceneManager` | `res://scripts/sceneManager.gd` | Swaps `main` ↔ `finalScene` | [Code] |
-| `main.gd::_ready()` | root node of `main.tscn` | Builds the UI and the 34 vessels, then calls `_reset()` | [Code] |
+| Autoload `SceneManager` | `res://scripts/sceneManager.gd` | Changes scene `main` ↔ `finalScene`, handles quit and Android Back | [Code] |
+| `main.gd::_ready()` | root node of `main.tscn` | Connects signals, builds the UI and the 34 vessels, then calls `_reset()` | [Code] |
 
 ## 4. Core modules and subsystems
 
 | Subsystem | Files | Responsibility |
 |---|---|---|
-| Game controller | `scripts/main.gd` on `main.tscn` | Board data, selection, player move, solver, end of game, camera/door tweens, transition to the final scene. It concentrates almost all the logic. |
-| Event bus | `scripts/EventBus.gd` (autoload) | Declares 6 signals that decouple UI, vessels and Guardian from the controller. |
-| Scene manager | `scripts/sceneManager.gd` (autoload) | Keeps one instance of each scene and swaps them in the tree. |
-| Vessel | `scenes/vase.tscn` + `scripts/vase.gd` + `scenes/fatuo.tscn` | 3D vessel with click area and particle fire; reports clicks. |
-| Guardian | `scenes/guardian.tscn` + `scripts/nimGuardian.gd` | Head mesh with 51 facial blend shapes and 4 animations; reports when an animation finishes. |
+| Game controller | `scripts/main.gd` on `main.tscn` | Board data, selection, player move, solver, end of game, camera and door tweens, transition to the final scene. It holds almost all the logic. |
+| Event bus | `scripts/EventBus.gd` (autoload) | Declares 5 signals that decouple UI and vessels from the controller. |
+| Scene manager | `scripts/sceneManager.gd` (autoload) | Keeps both scenes loaded as `PackedScene`s, changes scene with `change_scene_to_packed()`, single quit for the app. |
+| Vessel | `scenes/vase.tscn` + `scripts/vase.gd` | 3D vessel with click area, shader fire (`set_lit()`/`is_lit()`, `fire_out` signal) and outline highlight. |
+| Guardian | `scenes/guardian.tscn` | Head mesh with 20 facial blend shapes, helmet and neck dress, 2 animations. No script: `main.gd` listens to its `AnimationPlayer`. |
+| Temple | `scenes/temple.tscn` + `scenes/templeDoor.tscn` | Temple gate with two door instances `templeDL`/`templeDR` that the controller slides open. |
+| Scenery | `scenes/stairs.tscn`; `mountain`, `mountainEntry`, `entryLight` inside `main.tscn` | Static, unshaded, baked textures. |
 | UI | `scenes/UI.tscn`, `scenes/UI_finalScene.tscn` + `scripts/UI.gd` | Texture buttons that emit `EventBus` signals. |
 | Final scene | `scenes/finalScene.tscn` + `scripts/finalScene.gd` | Fade-in, video playback, its own UI. |
-| Environment | `mountain.tscn`, `pilono.tscn`, `stairs.tscn`, `floor.tscn` | Static scenery; `pilono` holds the two temple doors that the controller animates. |
-| Shader | `shaders/texture_UV_transform.gdshader` | PBR material with UV scale/offset/rotation, used by floor, temple and stairs. |
+| Shaders | `quadMeshShader.gdshader`, `selectObjectShader.gdshader`, `outline_solver.gdshader` | Fire with dissolve; green and red outlines. |
+| Perf probe | `tests/perf_probe/` | Measures the frame rate of the real scene with parts switched off (document 04 §9). |
+| Blender tools | `Blender/tools/*.py` | Rebuild the low-poly Guardian and its `.glb` (document 04 §7). |
 
 Module dependencies (arrows = "uses / references"):
 
@@ -72,16 +86,14 @@ graph LR
   PG --> EB[EventBus autoload]
   PG --> SM[SceneManager autoload]
   MAIN --> VASE[vase.tscn / vase.gd]
-  VASE --> FATUO[fatuo.tscn GPUParticles3D]
+  VASE --> FIRE[quadMeshShader.gdshader]
+  VASE --> SEL[selectObjectShader.gdshader]
+  MAIN --> SOL[outline_solver.gdshader]
   MAIN --> UI[UI.tscn / UI.gd]
-  MAIN --> GUARD[guardian.tscn / nimGuardian.gd]
-  MAIN --> PIL[pilono.tscn]
-  MAIN --> MOUNT[mountain.tscn]
+  MAIN --> GUARD[guardian.tscn]
+  MAIN --> TEMPLE[temple.tscn]
+  TEMPLE --> DOOR[templeDoor.tscn]
   MAIN --> STAIRS[stairs.tscn]
-  MAIN --> FLOOR[floor.tscn]
-  PIL --> SH[texture_UV_transform.gdshader]
-  STAIRS --> SH
-  FLOOR --> SH
   SM --> MAIN
   SM --> FINAL[finalScene.tscn / finalScene.gd]
   FINAL --> UIF[UI_finalScene.tscn / UI.gd]
@@ -89,9 +101,10 @@ graph LR
   VASE -. signals .-> EB
   UI -. signals .-> EB
   UIF -. signals .-> EB
-  GUARD -. signals .-> EB
   EB -. signals .-> MAIN
   EB -. signals .-> FINAL
+  EB -. Quit .-> SM
+  GUARD -. animation_finished .-> MAIN
   MAIN --> SM
   FINAL --> SM
 ```
@@ -100,35 +113,36 @@ graph LR
 
 | Aspect | Convention | Examples | Label |
 |---|---|---|---|
-| Files | camelCase; a few exceptions | `sceneManager.gd`, `finalScene.tscn`, `UI.gd`, `EventBus.gd` | [Code] |
-| Signals | PascalCase | `SymbolSelected`, `SymbolsPlayerDelete` | [Code] |
-| Functions / variables | camelCase with leading `_` for handlers | `_symbolSelected`, `symbolsForRows` | [Code] |
+| Files | camelCase; a few exceptions | `sceneManager.gd`, `finalScene.tscn`, `UI.gd`, `EventBus.gd`, `outline_solver.gdshader` | [Code] |
+| Signals | PascalCase on `EventBus`; snake_case on the vessel | `SymbolSelected`, `SymbolsPlayerDelete`; `fire_out` | [Code] |
+| Functions / variables | camelCase in `main.gd`, with a leading `_` for handlers; snake_case in the newer code (`vase.gd`, `sceneManager.gd`) | `_symbolSelected`, `symbolsForRows`; `set_lit`, `quit_app` | [Code] |
 | Domain vocabulary | "symbol" is the old name of a vessel (code), "vase" the current one (scenes) | `nimSymbol = preload("res://scenes/vase.tscn")` | [Code] |
-| Spanish words | Several names and all comments are Spanish | `pilono` (pylon/temple gate), `fatuo` (fire), shader uniforms `intensidad_normal`, `rotacion_grados`, comments `#Cerrar puertas del templo` | [Code] |
-| Temple parts | `pilono` + suffix: `DL`/`DR` = left/right **doors** (confirmed by code); `WL`/`WR`, `SL`/`SR` = other left/right parts (exact meaning not confirmed) | `pilonoDL`, `pilonoWR` | [Code] / [Unverified] |
+| Spanish words | Some names and many comments are in Spanish | `fatuo` (fire), comment `#Cerrar puertas del templo`, comments in `quadMeshShader.gdshader` | [Code] |
+| Temple doors | `templeDL` / `templeDR` = left / right door as seen from the camera (`DL` is at +Z, which is the left of the screen) | `temple/templeDL` | [Code] |
 | Vessel nodes | Named by a global integer id `"1"`…`"34"` | see document 03 | [Code] |
-| Typos in file names | kept as found | `dleteFrame.glb`, `vase3_roughtness.png` | [Code] |
+| Guardian animations | Named from the **player's** side in Godot, from the **Guardian's** side in Blender: `playerWin` ← Blender `lose`, `playerLose` ← Blender `win` (owner's decision, 2026-12-17) | `guardian.tscn` | [Code] |
+| Rows | Counted **from the camera** in all project documents (owner's decision, 2026-12-08); the code indexes them from the temple | document 03 §1 | [Code] |
 
-## 6. Asset inventory (grouped)
+## 6. Asset inventory
 
-Referenced = used by a scene, script or `project.godot` (checked by searching every `res://` path). [Code]
+Referenced = used by a scene, script or `project.godot` (checked by searching every `res://` path and UID on 2026-12-17, Task 10). [Code]
 
 | Group | Files | Referenced | Notes |
 |---|---|---|---|
-| Scenes | 12 `.tscn` | 11 | `buttonBox.tscn` (40 MB, ≈ 265k-vertex mesh) is not used. |
-| Scripts | 7 `.gd` (+ `.uid`) | 7 | |
-| Shader | 1 | 1 | |
-| GLB models | 25 | **0** | The scenes contain copies of the meshes embedded as text, so the `.glb` files are only source/backup. They are still imported by Godot. |
-| UI images | 12 PNG + 3 orphan `.import` | 11 | `sourceLight.png` unused. `exitActive.png` is **referenced** by `UI.tscn` but its source file is **missing** (only the `.import` file and the cached `.ctex` exist). |
-| Particle sprite | `images/fatuoCircle.png` | yes | |
-| Texture sets | ≈ 90 files in `textures/` | 9 | Used: `marble_cliff_05_*` (diff, nor_gl, rough) for mountain and floor; `marble_55_*` (basecolor, normal, roughness) for temple and stairs; `marble_110_*` (basecolor, normal, roughness) for vessels. Everything else (other marble sets, a `.zip`, a `.usdc`) is unused. |
-| HDRI skies | 4 `.exr` | **0** | No `WorldEnvironment` exists in any scene. |
-| Videos | 2 `.ogv` | 1 | `0001-0240.ogv` (1280×720, 24 fps, 10.0 s) is used; `finalScene.ogv` (2550×1440, 10.0 s) is not. |
-| Orphan `.import` files | e.g. `glb/helmet.glb.import`, `glb/pilono*.glb.import`, `images/vaseCoin*.png.import`, `textures/mountain/mountain*.jpg.import` | — | Their source files were moved or deleted. |
+| Scenes | 9 `.tscn` (+ `perf_probe.tscn`) | all | Meshes are embedded in the scenes; the largest is `guardian.tscn` (8.3 MB). |
+| Scripts | 6 `.gd` (+ `perf_probe.gd`) | all | |
+| Shaders | 3 | all | |
+| Baked textures | 7 PNG in `textures/` (512² to 1024²) | all | One per object: guardian, helmet, neck dress, mountain, stairs, temple, vessel. The lighting is painted in (no lights in the scene). |
+| UI images | 12 PNG in `images/` | all | 2048 × 2048, 2–3 MB each (30 MB in total) for buttons drawn at about 75 px: much larger than needed (document 05, B26). |
+| GLB | `glb/guardian/nimGuardian.glb` (6 MB) | no | Output of `Blender/tools/export_guardian_glb.py`; kept as the source of the Guardian's mesh and animations. Godot imports it, and the export filter "all resources" very probably puts it in the APK [Inferred]. |
+| Video | `videos/0001-0240.ogv` | yes | Theora, 1280 × 720, 24 fps, 10.0 s. |
+| Test | `tests/perf_probe/` | perf-probe build only | Excluded from the game build (`exclude_filter="tests/*"`). |
+
+Removed since 2026-12-05 (still in the Git history): the dense scenes `pilono.tscn`, `mountain.tscn`, `floor.tscn`, `buttonBox.tscn` and `fatuo.tscn`; the 25 unused `.glb` files; the PBR texture sets; the 4 HDRI skies; the second video `finalScene.ogv`; `texture_UV_transform.gdshader`; `sourceLight.png`; the orphan `.import` files (Tasks 6 and 10, and the owner's redesign). [Code]
 
 ## 7. Relationships between directories
 
 - `scenes/` depends on `scripts/`, `shaders/`, `images/`, `textures/` and `videos/` through `ext_resource` entries (path + UID). [Code]
-- `glb/` is not linked to the scenes: meshes were embedded into the `.tscn` files (the scene files contain `ArrayMesh` sub-resources named after the Blender objects, e.g. `guardian_FBHead_mesh_003`, `pilonoDL_Cube_039`). [Code] How the embedding was done in the editor is [Unverified].
-- `.godot/imported/` holds the imported versions of every asset, including those whose source files no longer exist (`exitActive.png`, `vaseCoin.png`, `mountainDiff.jpg`, …). [Code]
-- `Blender/` is empty; the Blender sources (CLAUDE.md lists Blender 5.3.0) are stored elsewhere. [Code] / [Unverified]
+- `Blender/` → `app/`: the owner models and bakes the textures in `Nimortal.blend`, then exports the objects; the meshes end up embedded in the `.tscn` files. The Guardian has its own path: `guardian.blend` → `tools/decimate_guardian.py` → `guardian_lowpoly.blend` → `tools/export_guardian_glb.py` → `app/glb/guardian/nimGuardian.glb` → `guardian.tscn` (document 04 §7). [Code]
+- `app/.godot/imported/` holds the imported versions of every asset; it is regenerated by Godot and not in Git. [Code]
+- `build/` holds the exported APKs and export logs; ignored by Git. [Code]

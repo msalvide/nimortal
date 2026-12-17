@@ -240,3 +240,15 @@ When the user returns with art updates: read this file and `TASKS.md`; first app
 
 **Resume point**
 Define Task 10 with the user (scope proposed in chat 2026-12-17).
+
+**Update (2026-12-17, Task 10 closed, Task 11)**
+- Task 10 closed: user played a game in the editor, no errors. Pushed (`b54c8a7`, `08e2d96` local).
+- Task 11 (user: Spanish docs = full mirror): `docs/en` and `docs/es` 01–06 + README rewritten for the current state; `appStatus.md` entry 17/12/2026; `CLAUDE.md` (rows from the camera, XState line removed); playbook §11.
+- Small correction found while documenting: `msaa_3d = 2` means 4× MSAA (Task 7 notes say 2×).
+
+**Open items**
+1. User: review the documentation (EN/ES), `appStatus.md` entry, `CLAUDE.md` changes, playbook §11.
+2. Then: push; next task to choose (Task C: B5 reset during the end sequence; UI task: B15, B25, B26, D8; fire fade look; store build).
+
+**Resume point**
+Task 11 waiting for the user's review of the documentation.
