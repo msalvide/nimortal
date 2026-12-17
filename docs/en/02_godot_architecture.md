@@ -46,7 +46,7 @@ The former signal `GuardianAnimationFinished` and the script `nimGuardian.gd` we
 
 - `MAIN_SCENE` and `FINAL_SCENE` are `preload`ed `PackedScene` constants: both scenes are loaded once and stay in memory. [Code]
 - `go_to_main()` / `go_to_finalScene()` call `get_tree().change_scene_to_packed()`: Godot frees the current scene and instantiates the other, so every visit runs its `_ready()` again. Returning to the game took 29 ms on PC (2026-12-08). [Code] [Test]
-- `quit_app()` is the only quit in the app, connected to `EventBus.Quit`. On Android it calls `AndroidRuntime.getActivity().moveTaskToBack(true)` (the app goes to the background, like Home); elsewhere `get_tree().quit()`. Reason: Godot's quit on Android crashed the previous app (playbook §3). [Code] [Test on the A11, 2026-12-08]
+- `quit_app()` is the only quit in the app, connected to `EventBus.Quit`. On Android it calls `AndroidRuntime.getActivity().moveTaskToBack(true)` (the app goes to the background, like Home); elsewhere `get_tree().quit()`. Reason: Godot's quit on Android crashed the previous app (playbook §3). After `moveTaskToBack` it loads a fresh main scene, so reopening after Exit or Back starts a new game; Home still resumes (owner, 2026-12-17, Task 15). [Code] [Test on the A11, 2026-12-08 and 2026-12-17]
 - `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)` → `quit_app()`: Android Back behaves like the quit button (owner's decision 2026-12-08). [Code] [Test]
 - `_change_to(scene)` enables input before every scene change: the input lock belongs to the root viewport, which outlives the scenes, and the game keeps it on until the final scene (B5, Task 12). [Code] [Test]
 
@@ -89,7 +89,7 @@ vase (Node3D) ─ vase.gd; export selection_outline_material = ShaderMaterial(se
 
 - Both materials are `resource_local_to_scene`: every vessel has its own copy, so the outline and the fire of one vessel do not affect the others (B1, fixed by the owner; fire material fixed in Task 6). [Code] [Test]
 - `vase.gd` API used by `main.gd`: [Code]
-  - `set_lit(lit, animate = true)`: lights or puts out the fire. With `animate`, the shader's `dissolve_amount` moves over 1.5 s; without it (reset), the change is immediate.
+  - `set_lit(lit, animate = true)`: lights or puts out the fire. With `animate`, the shader's `dissolve_amount` moves over 1.0 s; without it (reset), the change is immediate.
   - `is_lit()`: the vessel's active state (the game's record of whether a vessel is still in play).
   - `set_outline_enabled(enabled, material = null)`: sets the material's `next_pass` to an outline material (green by default, or the solver's red) or removes it.
   - Signal `fire_out`: emitted when an animated put-out ends (B22, Task 8).
@@ -223,7 +223,7 @@ sequenceDiagram
   UI->>EB: SymbolsPlayerDelete
   EB->>M: _symbolsPlayerDelete (fires fade out, input disabled)
   alt board empty
-    V-->>M: fire_out (≈ 1.5 s, last vessel)
+    V-->>M: fire_out (≈ 1.0 s, last vessel)
     M->>M: _end_game("playerWin")
   else
     M->>M: timerPlay 1.3 s → _play() (red outline, fires fade out)
@@ -237,7 +237,7 @@ sequenceDiagram
   M->>M: if playerWin → _tweendoors → fade_out → SceneManager.go_to_finalScene()
 ```
 
-Measured headless (2026-12-17): on a win, `fire_out` at +1.49 s, camera at +1.50 s, `playerWin` at +2.50 s; the final scene appears about 13.5 s after the winning move. Input is locked from +0.04 s until the final scene starts (+13.0 s). On a loss, input is locked from the player’s last move until `playerLose` ends (+7.1 s). [Test]
+Measured headless (2026-12-17): on a win, before Task 15 (1.5 s fade; since Task 15 the fire is out about 0.5 s sooner and everything after it moves earlier by the same amount): `fire_out` at +1.49 s, camera at +1.50 s, `playerWin` at +2.50 s; the final scene appears about 13.5 s after the winning move. Input is locked from +0.04 s until the final scene starts (+13.0 s). On a loss, input is locked from the player’s last move until `playerLose` ends (+7.1 s). [Test]
 
 ## 7. Game state machine (as implemented)
 
@@ -281,7 +281,7 @@ B5 fixed (Task 12, 2026-12-17): because input stays locked during the whole end-
 | `AnimationPlayer` | `guardian/nimGuardian/AnimationPlayer` | Facial animations (blend shapes) + head rotation. | [Code] |
 | `AnimationPlayer` | `finalScene/transition` | `fade_in` (2 s). | [Code] |
 | `Tween` (code) | `main.gd` | Camera moves (`TRANS_BACK`/`TRANS_CIRC`), door opening/closing. | [Code] |
-| Shader + `_process` | `vase.gd`, `quadMeshShader.gdshader` | Fire movement and the 1.5 s dissolve when a fire is lit or put out. | [Code] |
+| Shader + `_process` | `vase.gd`, `quadMeshShader.gdshader` | Fire movement and the 1.0 s dissolve when a fire is lit or put out. | [Code] |
 
 Tweens are created with `create_tween()` and are neither stored nor killed; since the input lock (B5) no reset can overlap them. [Code]
 

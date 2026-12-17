@@ -54,7 +54,7 @@ Because each vessel has its own material (local to scene), only the selected ves
 `_symbolsPlayerDelete()` (lines 111–137), called by the delete button: [Code]
 
 1. Disables the delete button and **all input** (`root.set_disable_input(true)`).
-2. For every selected vessel: deselects it, removes the outline, `set_lit(false)` (the fire fades out over 1.5 s), removes its id from `symbolsInEachRow[row]` and decrements `symbolsForRows[row]`. It remembers the last vessel handled.
+2. For every selected vessel: deselects it, removes the outline, `set_lit(false)` (the fire fades out over 1.0 s), removes its id from `symbolsInEachRow[row]` and decrements `symbolsForRows[row]`. It remembers the last vessel handled.
 3. If no vessel is still lit: waits for that vessel's `fire_out` signal, then `_end_game("playerWin")` (B22, Task 8). All the vessels of a move fade together, so waiting for one is enough. Otherwise starts `timerPlay` (1.3 s) → `_play()`.
 
 Invalid actions and how they are prevented: [Code]
@@ -69,7 +69,7 @@ Invalid actions and how they are prevented: [Code]
 ## 3. Turn management
 
 ```text
-Player selects ─► delete ─► [board empty?] ─yes─► wait for the last fire (≈ 1.5 s) ─► player wins
+Player selects ─► delete ─► [board empty?] ─yes─► wait for the last fire (≈ 1.0 s) ─► player wins
                                  │no
                                  ▼
                      timerPlay 1.3 s ─► _play(): solver chooses, red outline, fires fade out

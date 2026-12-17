@@ -109,7 +109,7 @@ Nada de esto está autorizado hasta que el propietario lo elija como tarea.
 1. **Hecho (Tarea 13):** tarea de UI — pantallas anchas, tamaño de imágenes, diseño de la escena final (B15, B25, B26); `settingButton` oculto (D8).
 2. **Compilación para la tienda:** plantilla de compilación Gradle, keystore de publicación, AAB, ambas ABI, declaración de orientación horizontal, `config/version` en `project.godot` (playbook §2).
 3. Mantener el perf probe como criterio de aceptación de cada recurso nuevo (documento 06).
-4. Aspecto del apagado del fuego: apagado más rápido más una máscara aleatoria (idea del propietario, Tarea 6).
+4. **Hecho (Tarea 15):** aspecto del apagado del fuego (más rápido, manchas aleatorias suaves) y llama cónica.
 
 ### 5.3 Mantenibilidad
 

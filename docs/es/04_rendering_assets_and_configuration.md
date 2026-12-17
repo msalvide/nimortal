@@ -68,10 +68,8 @@ El alfa de `outline_color` (0,49) no se usa: el shader solo escribe `ALBEDO`, as
 Un shader `spatial`, `unshaded`, en un quad por vasija (`fatuo`), con un `ShaderMaterial` **local** por vasija (Tarea 6). [Código]
 
 - **Billboard alrededor del eje vertical** (Tarea 6, B24): `MODELVIEW_MATRIX` se reconstruye solo a partir de la posición y la escala del modelo, como el "Y-Billboard" de Godot. Por eso la rotación aleatoria de la vasija no gira la llama, y la llama se mantiene vertical. [Código] [Prueba]
-- **Llama:** una textura de ruido desplazada con `fire_time` (que controla `vase.gd`), con forma dada por una curva de máscara y `fire_filter`/`fire_power`, coloreada entre `edge_color` y `base_color`. [Código]
-- **Disolución:** `dissolve_amount` 0 = fuego completo, 1 = sin fuego, con un borde ruidoso (`dissolve_softness`); `dissolve_invert` elige el sentido (encender o apagar). `vase.gd` lo mueve durante 1,5 s y frena la llama a medida que se desvanece. [Código]
-- Al final del archivo queda una versión anterior grande comentada. [Código]
-- Nota del propietario (2026-12-08): el apagado es demasiado "vertical" y algo lento; idea para más adelante: apagado más rápido más una segunda máscara aleatoria. [Prueba]
+- **Llama:** una textura de ruido desplazada con `fire_time` (que controla `vase.gd`), con forma dada por una curva de máscara y `fire_filter`/`fire_power`, coloreada entre `edge_color` y `base_color`. Desde la Tarea 15 el contorno es cónico: `cone_base_width` 1.3 en la base, `cone_top_width` 0.6 en la punta (propietario, 2026-12-17). [Código] [Prueba]
+- **Disolución:** `dissolve_amount` 0 = fuego completo, 1 = sin fuego; `dissolve_invert` elige el sentido (encender o apagar). Desde la Tarea 15 el corte de abajo arriba se mezcla con un patrón aleatorio fijo por vasija (`fade_random` 0.5, `fade_noise_scale` 1.5, `fade_seed` puesto por `vase.gd`) con bordes suaves (`dissolve_softness` 0.3), así que desaparecen manchas suaves mientras el apagado sube. `vase.gd` lo mueve durante 1,0 s (antes 1,5 s) y frena la llama a medida que se desvanece. Todos los valores los eligió el propietario el 2026-12-17 a partir de imágenes comparativas. [Código] [Prueba]
 
 ## 5. Fuego (historia)
 

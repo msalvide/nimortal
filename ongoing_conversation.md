@@ -284,4 +284,16 @@ Task 13 closed and pushed (2026-12-17).
 3. Temple texture (user's work, uncommitted): commit when the user says it is ready.
 
 **Resume point**
-Task 14 closed and pushed; user chooses the next task.
+Task 14 closed and pushed (2026-12-17).
+
+**Update (2026-12-17, Task 15 = fire look)**
+- User decisions: cone 1.3/0.6, fade style F (random 0.5, softness 0.3, scale 1.5), fade 1.0 s; reopening after Exit/Back always starts a fresh game (found by the user on the A11).
+- Result: checked by the user in the editor and on the A11; 12 tests pass. Docs EN/ES, `appStatus.md` updated.
+
+**Open items**
+1. Next task to choose: store build, settings screen (D8), Guardian import tool (B28), LFS rules clean-up (B29).
+2. Cold-start measurement needs a new end marker.
+3. Temple texture (user's work, uncommitted): commit when the user says it is ready.
+
+**Resume point**
+Task 15 closed and pushed; user chooses the next task.

@@ -109,7 +109,7 @@ Nothing here is authorised until the owner chooses it as a task.
 1. **Done (Task 13):** UI task — wide screens, image size, final-scene layout (B15, B25, B26); `settingButton` hidden (D8).
 2. **Store build:** Gradle build template, release keystore, AAB, both ABIs, landscape declaration, `config/version` in `project.godot` (playbook §2).
 3. Keep the perf probe as the acceptance gate for every new asset (document 06).
-4. Fire fade look: faster fade plus a random mask (owner's idea, Task 6).
+4. **Done (Task 15):** fire fade look (faster, random soft patches) and conical flame.
 
 ### 5.3 Maintainability
 

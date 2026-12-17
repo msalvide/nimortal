@@ -46,7 +46,7 @@ La antigua señal `GuardianAnimationFinished` y el script `nimGuardian.gd` se el
 
 - `MAIN_SCENE` y `FINAL_SCENE` son constantes `PackedScene` cargadas con `preload`: ambas escenas se cargan una vez y permanecen en memoria. [Código]
 - `go_to_main()` / `go_to_finalScene()` llaman a `get_tree().change_scene_to_packed()`: Godot libera la escena actual e instancia la otra, así que cada visita ejecuta de nuevo su `_ready()`. Volver al juego tardó 29 ms en PC (2026-12-08). [Código] [Prueba]
-- `quit_app()` es la única salida de la app, conectada a `EventBus.Quit`. En Android llama a `AndroidRuntime.getActivity().moveTaskToBack(true)` (la app pasa a segundo plano, como con Inicio); en otras plataformas, `get_tree().quit()`. Motivo: la salida de Godot en Android hacía fallar la app anterior (playbook §3). [Código] [Prueba en el A11, 2026-12-08]
+- `quit_app()` es la única salida de la app, conectada a `EventBus.Quit`. En Android llama a `AndroidRuntime.getActivity().moveTaskToBack(true)` (la app pasa a segundo plano, como con Inicio); en otras plataformas, `get_tree().quit()`. Motivo: la salida de Godot en Android hacía fallar la app anterior (playbook §3). Tras `moveTaskToBack` carga una escena principal nueva, así que al reabrir tras Salir o Atrás empieza una partida nueva; Inicio sigue reanudando (propietario, 2026-12-17, Tarea 15). [Código] [Prueba en el A11, 2026-12-08 y 2026-12-17]
 - `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)` → `quit_app()`: el botón Atrás de Android se comporta como el botón de salida (decisión del propietario 2026-12-08). [Código] [Prueba]
 - `_change_to(scene)` activa la entrada antes de cada cambio de escena: el bloqueo de entrada pertenece al viewport raíz, que sobrevive a las escenas, y el juego lo mantiene activo hasta la escena final (B5, Tarea 12). [Código] [Prueba]
 
@@ -89,7 +89,7 @@ vase (Node3D) ─ vase.gd; export selection_outline_material = ShaderMaterial(se
 
 - Ambos materiales son `resource_local_to_scene`: cada vasija tiene su propia copia, así que el contorno y el fuego de una vasija no afectan a las demás (B1, corregido por el propietario; material del fuego corregido en la Tarea 6). [Código] [Prueba]
 - API de `vase.gd` que usa `main.gd`: [Código]
-  - `set_lit(lit, animate = true)`: enciende o apaga el fuego. Con `animate`, el `dissolve_amount` del shader cambia durante 1,5 s; sin él (reset), el cambio es inmediato.
+  - `set_lit(lit, animate = true)`: enciende o apaga el fuego. Con `animate`, el `dissolve_amount` del shader cambia durante 1,0 s; sin él (reset), el cambio es inmediato.
   - `is_lit()`: el estado activo de la vasija (el registro del juego de si una vasija sigue en juego).
   - `set_outline_enabled(enabled, material = null)`: pone como `next_pass` del material un material de contorno (verde por defecto, o el rojo del solver) o lo quita.
   - Señal `fire_out`: se emite cuando termina un apagado animado (B22, Tarea 8).
@@ -223,7 +223,7 @@ sequenceDiagram
   UI->>EB: SymbolsPlayerDelete
   EB->>M: _symbolsPlayerDelete (los fuegos se apagan, entrada desactivada)
   alt tablero vacío
-    V-->>M: fire_out (≈ 1,5 s, última vasija)
+    V-->>M: fire_out (≈ 1,0 s, última vasija)
     M->>M: _end_game("playerWin")
   else
     M->>M: timerPlay 1,3 s → _play() (contorno rojo, los fuegos se apagan)
@@ -237,7 +237,7 @@ sequenceDiagram
   M->>M: si playerWin → _tweendoors → fade_out → SceneManager.go_to_finalScene()
 ```
 
-Medido en headless (2026-12-17): en una victoria, `fire_out` a +1,49 s, cámara a +1,50 s, `playerWin` a +2,50 s; la escena final aparece unos 13,5 s después de la jugada ganadora. La entrada queda bloqueada desde +0,04 s hasta que empieza la escena final (+13,0 s). En una derrota, la entrada queda bloqueada desde la última jugada del jugador hasta que termina `playerLose` (+7,1 s). [Prueba]
+Medido en headless (2026-12-17): en una victoria, antes de la Tarea 15 (apagado de 1,5 s; desde la Tarea 15 el fuego se apaga unos 0,5 s antes y todo lo que sigue se adelanta lo mismo): `fire_out` a +1,49 s, cámara a +1,50 s, `playerWin` a +2,50 s; la escena final aparece unos 13,5 s después de la jugada ganadora. La entrada queda bloqueada desde +0,04 s hasta que empieza la escena final (+13,0 s). En una derrota, la entrada queda bloqueada desde la última jugada del jugador hasta que termina `playerLose` (+7,1 s). [Prueba]
 
 ## 7. Máquina de estados del juego (tal como está implementada)
 
@@ -281,7 +281,7 @@ B5 corregido (Tarea 12, 2026-12-17): como la entrada queda bloqueada durante tod
 | `AnimationPlayer` | `guardian/nimGuardian/AnimationPlayer` | Animaciones faciales (blend shapes) + rotación de la cabeza. | [Código] |
 | `AnimationPlayer` | `finalScene/transition` | `fade_in` (2 s). | [Código] |
 | `Tween` (código) | `main.gd` | Movimientos de cámara (`TRANS_BACK`/`TRANS_CIRC`), apertura/cierre de puertas. | [Código] |
-| Shader + `_process` | `vase.gd`, `quadMeshShader.gdshader` | Movimiento del fuego y disolución de 1,5 s al encender o apagar un fuego. | [Código] |
+| Shader + `_process` | `vase.gd`, `quadMeshShader.gdshader` | Movimiento del fuego y disolución de 1,0 s al encender o apagar un fuego. | [Código] |
 
 Los tweens se crean con `create_tween()` y no se guardan ni se cancelan; desde el bloqueo de entrada (B5) ningún reset puede solaparse con ellos. [Código]
 

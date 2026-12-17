@@ -78,3 +78,8 @@ The entire app is subject to review and potential complete restructuring. The fo
 
 - Code clean-up: small fixes in the solver's turn (empty-board guard, one-shot timer connection, clearer comparison), unused code and debug output removed. No change in behaviour; checked by the owner in the editor.
 - Project tests added in `app/tests/` (solver, end of game, reset, UI): one command runs all 12 and reports PASS/FAIL. Run them before every release.
+
+### Update 17/12/2026 (Task 15)
+
+- The fire is now slightly conical (wider at the base) and goes out faster (1.0 s instead of 1.5 s), with soft random patches vanishing while it fades upwards. Values chosen by the owner from comparison images.
+- After Exit or the Android Back button, reopening the app starts a new game (before, it showed the last frame where the player left).

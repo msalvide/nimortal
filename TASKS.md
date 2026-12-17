@@ -756,7 +756,7 @@ Reading:
 
 ---
 
-# Task 15: Fire look — faster fade with a random mask, conical flame — In progress (2026-12-17)
+# Task 15: Fire look — faster fade with a random mask, conical flame — Completed [x] (2026-12-17, v0.1.1)
 
 ## Origin
 
@@ -783,9 +783,11 @@ Reading:
 - [x] Applied in `vase.tscn` (material) and `vase.gd` (`dissolve_duration` 1.0); 12 project tests pass; build installed on the A11.
 - [x] User check (2026-12-17): "It looks great"; no parameter changes.
 - [x] Found by the user on the A11 (2026-12-17): after Exit (or Back) the app reopened at the last frame of `playerLose`, because Exit only moves the app to the background (`moveTaskToBack`, decision 2026-12-08, to avoid the quit crash). User decision 2026-12-17: reopening after Exit/Back always starts a fresh game (rejected: fresh only after a game end; keep). `SceneManager.quit_app()` now calls `go_to_main()` after `moveTaskToBack(true)`; Home still resumes. Build installed on the A11.
-- [ ] User check on the A11: Exit and Back (after a loss, mid-game, from the final scene), then reopen.
-- [ ] Docs, commit and push.
+- [x] User check on the A11 (2026-12-17): Exit/Back after a loss, mid-game and from the final scene → reopening starts a fresh game: correct.
+- [x] Docs (EN/ES 02, 03, 04, 05), `appStatus.md` addendum; commit and push.
 
 ## Result
 
-(pending)
+- Conical flame (1.3 / 0.6); fade-out 1.0 s with soft random patches per vessel (F); values chosen from comparison renders.
+- Reopening after Exit or Back always starts a fresh game (Android); Home still resumes.
+- Tests: 12 pass. Not measured: frame rate on the A11 with the new shader (two extra texture reads per fire pixel; the user saw no problem).

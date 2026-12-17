@@ -68,10 +68,8 @@ The alpha of `outline_color` (0.49) is not used: the shader writes `ALBEDO` only
 A `spatial`, `unshaded` shader on one quad per vessel (`fatuo`), with a **local** `ShaderMaterial` per vessel (Task 6). [Code]
 
 - **Billboard around the vertical axis** (Task 6, B24): `MODELVIEW_MATRIX` is rebuilt from the model position and scale only, like Godot's "Y-Billboard". The vessel's random rotation therefore does not turn the flame, and the flame stays upright. [Code] [Test]
-- **Flame:** a noise texture scrolled by `fire_time` (driven by `vase.gd`), shaped by a mask curve and `fire_filter`/`fire_power`, coloured between `edge_color` and `base_color`. [Code]
-- **Dissolve:** `dissolve_amount` 0 = full fire, 1 = no fire, with a noisy edge (`dissolve_softness`); `dissolve_invert` chooses the direction (lighting vs going out). `vase.gd` moves it over 1.5 s and slows the flame down as it fades. [Code]
-- A large commented-out older version remains at the end of the file. [Code]
-- Owner's note (2026-12-08): the fade-out is too "vertical" and a bit slow; idea for later: faster fade plus a second, random mask. [Test]
+- **Flame:** a noise texture scrolled by `fire_time` (driven by `vase.gd`), shaped by a mask curve and `fire_filter`/`fire_power`, coloured between `edge_color` and `base_color`. Since Task 15 the outline is conical: `cone_base_width` 1.3 at the base, `cone_top_width` 0.6 at the top (owner, 2026-12-17). [Code] [Test]
+- **Dissolve:** `dissolve_amount` 0 = full fire, 1 = no fire; `dissolve_invert` chooses the direction (lighting vs going out). Since Task 15 the bottom-to-top cut is mixed with a static random pattern per vessel (`fade_random` 0.5, `fade_noise_scale` 1.5, `fade_seed` set by `vase.gd`) with soft edges (`dissolve_softness` 0.3), so soft patches vanish while the fade rises. `vase.gd` moves it over 1.0 s (was 1.5 s) and slows the flame down as it fades. All values chosen by the owner on 2026-12-17 from comparison renders. [Code] [Test]
 
 ## 5. Fire (history)
 
