@@ -17,7 +17,7 @@ Estado al 2026-12-17. Las respuestas del propietario del 2026-12-08 están en `0
 | D5 | `appStatus.md`: en `finalScene`, `quitButton` vuelve a la pantalla de inicio. | Propietario (2026-12-08): quit sale de la app, reset vuelve al juego; implementado en la Tarea 3. | Resuelto |
 | D6 | `appStatus.md`: las etiquetas de resultado son invisibles. | El propietario comentó las líneas que las mostraban; puede que se sustituyan más adelante. | Resuelto |
 | D7 | `appStatus.md`: la app cambia de escena según el resultado. | Solo una victoria cambia de escena; una derrota se queda en el Guardián hasta el reset. El propietario lo confirmó; corregido en `appStatus.md`. | Resuelto |
-| D8 | `appStatus.md`: `settingButton` sin función. | Sigue siendo así; además está en x = 2260 px, fuera del lienzo de 1280 px. | Abierto (tarea de UI) |
+| D8 | `appStatus.md`: `settingButton` sin función. | Sigue siendo así; está en x = 2260 px y ahora además `visible = false`. | Oculto hasta que se añadan los ajustes (propietario, 2026-12-17) |
 | D9 | `CLAUDE.md`: "…in XState." | Pertenecía a otro proyecto (propietario); línea eliminada de `CLAUDE.md` (Tarea 11). | Resuelto |
 | D10 | Blender 5.3.0 en la tecnología, sin archivos `.blend`. | `Blender/` contiene ahora las fuentes y las herramientas. | Resuelto |
 | D11 | Nombre "Nimortal", versión 0.1.1. | `config/name = "Nimortal"`; la versión solo está en los presets de exportación (falta `config/version`). | En parte |
@@ -35,13 +35,13 @@ Estado al 2026-12-17. Las respuestas del propietario del 2026-12-08 están en `0
 | B6 | Media | La segunda visita a la escena final reutilizaba la instancia antigua (sin fundido ni temporizador). | **Corregido** (Tarea 3). | [Prueba] |
 | B7 | Media | La expresión del Guardián no se restauraba en el reset. | **Corregido**: `_reset()` detiene el `AnimationPlayer`; el fotograma 0 es la cara neutra (verificado después y durante una animación, Tarea 9). Desde la Tarea 12 no es posible un reset antes de que termine la animación. | [Prueba] |
 | B8 | Media | Faltaba el archivo fuente `images/exitActive.png`. | **Corregido** por el propietario (`exitNormal`/`exitPressed`/`exitDisabled`). | [Código] |
-| B9 | Media | Tiempo de arranque y rendimiento en móvil. | **Corregido** (Tareas 4–10 y rediseño del propietario): A11 a 60 fps, arranque en frío ≈ 5,4 s, APK de depuración 78 MB. | [Prueba] |
+| B9 | Media | Tiempo de arranque y rendimiento en móvil. | **Corregido** (Tareas 4–10 y rediseño del propietario): A11 a 60 fps, arranque en frío ≈ 5,4 s; APK de depuración 78 MB, 57 MB desde la Tarea 13. | [Prueba] |
 | B10 | Media | Salir con `get_tree().quit()` en Android fallaba en la app anterior. | **Corregido** (Tarea 3), verificado en el A11 (Tarea 4): salir y Atrás envían la app a segundo plano. | [Prueba] |
 | B11 | Baja | Estado del tablero guardado tres veces; fin de partida leído del fuego. | **En parte**: desde la Tarea 6 el fuego queda tras la API de la vasija (`set_lit`/`is_lit`); el triple almacenamiento sigue. | [Código] |
 | B12 | Baja | `_play()` entraría en bucle infinito con el tablero vacío; guarda ineficaz (línea 300). | Abierto (hoy inalcanzable). | [Código] |
 | B13 | Baja | `!a == b` depende de la precedencia de Godot 4. | Abierto en la línea 162 (la línea 105 usa ahora `!` solo sobre un bool). | [Código] |
 | B14 | Baja | `timerSymbolsOff` se conecta y desconecta en cada turno. | Abierto. | [Código] |
-| B15 | Baja | Escena final: el rectángulo del fundido cubre parte de la pantalla; offsets de un antiguo diseño a 2560×1440; `settingButton` fuera del lienzo; botón de reset de la escena final no centrado. | Abierto (tarea de UI). | [Código] |
+| B15 | Baja | Escena final: el rectángulo del fundido cubría parte de la pantalla; offsets de un antiguo diseño a 2560×1440; `settingButton` fuera del lienzo; botón de reset de la escena final no centrado. | **Corregido** (Tarea 13): fundido y vídeo a pantalla completa, botón de reset anclado abajo al centro; `settingButton` ver D8. Comprobado por el propietario en el editor y en el A11. | [Prueba] |
 | B16 | Baja | Vídeo pausado a los 8 s de 10 s. | **No es un defecto**: intencionado (propietario). | [Código] |
 | B17 | Baja | Intensidad del resaltado en la rama segura. | **Corregido** (Tarea 6); los resaltados son ahora contornos con un solo rojo. | [Código] |
 | B18 | Baja | Código muerto y salida de depuración. | **En parte** (Tarea 10): funciones muertas y comentarios eliminados de `main.gd`; quedan variables sin uso y cuatro `print`; código antiguo de shader comentado en `quadMeshShader.gdshader`. | [Código] |
@@ -51,8 +51,8 @@ Estado al 2026-12-17. Las respuestas del propietario del 2026-12-08 están en `0
 | B22 | Media | En una victoria, la secuencia final empezaba mientras los últimos fuegos aún se apagaban. | **Corregido** (Tarea 8): `vase.gd` emite `fire_out`; `main.gd` lo espera. | [Prueba] |
 | B23 | Media | El botón de salida de la escena final había perdido sus imágenes. | **Corregido** (Tarea 3). | [Prueba] |
 | B24 | Media | La llama del shader giraba con la rotación aleatoria de la vasija. | **Corregido** (Tarea 6): billboard en el eje Y. | [Prueba] |
-| B25 | Baja | Barras negras a los lados en pantallas anchas de teléfono (juego 16:9, aspecto `keep`, el A11 es 19,5:9). | Abierto (tarea de UI). | [Prueba] |
-| B26 | Baja | Las imágenes de UI son de 2048 × 2048 (30 MB en total) para botones dibujados a ≈ 75 px: tamaño del APK y memoria. | Abierto (tarea de UI). | [Código] |
+| B25 | Baja | Barras negras a los lados en pantallas anchas de teléfono (juego 16:9, aspecto `keep`, el A11 es 19,5:9). | **Corregido** (Tarea 13): aspecto `expand`, UI anclada, fondo de montaña 1,35× más ancho, el vídeo final cubre la pantalla. Comprobado por el propietario en el A11. | [Prueba] |
+| B26 | Baja | Las imágenes de UI son de 2048 × 2048 (30 MB en total) para botones dibujados a ≈ 75 px: tamaño del APK y memoria. | **Corregido** (Tarea 13): importadas con `size_limit = 256`, originales sin cambios; APK de depuración 78 → 57 MB. | [Prueba] |
 | B27 | Alta | Tras el rediseño, la secuencia de victoria se detenía tras la animación del Guardián (conexión de script perdida; rutas de las puertas del templo antiguo). | **Corregido** (Tarea 8): `main.gd` escucha el `AnimationPlayer` del Guardián; rutas de las puertas actualizadas. | [Prueba] |
 | B28 | Baja | Actualizar `guardian.tscn` desde un `.glb` nuevo es un paso manual (copiar malla y animaciones, restaurar UID, renombrar animaciones). | Abierto; ver 5.3. | [Código] |
 | B29 | Baja | `.gitattributes` todavía envía a LFS `guardian.tscn` (ahora 8,3 MB) y el ya eliminado `pilono.tscn` "hasta B9". | Abierto; limpieza opcional. | [Código] |
@@ -106,7 +106,7 @@ Nada de esto está autorizado hasta que el propietario lo elija como tarea.
 
 ### 5.2 Móvil y publicación
 
-1. **Tarea de UI:** ocupar las pantallas anchas (`stretch/aspect = expand` con la UI anclada) o diseñar para 19,5:9 (B25); reducir las imágenes de los botones a su tamaño dibujado (B26); centrar el botón de reset de la escena final y colocar o eliminar `settingButton` (B15, D8).
+1. **Hecho (Tarea 13):** tarea de UI — pantallas anchas, tamaño de imágenes, diseño de la escena final (B15, B25, B26); `settingButton` oculto (D8).
 2. **Compilación para la tienda:** plantilla de compilación Gradle, keystore de publicación, AAB, ambas ABI, declaración de orientación horizontal, `config/version` en `project.godot` (playbook §2).
 3. Mantener el perf probe como criterio de aceptación de cada recurso nuevo (documento 06).
 4. Aspecto del apagado del fuego: apagado más rápido más una máscara aleatoria (idea del propietario, Tarea 6).

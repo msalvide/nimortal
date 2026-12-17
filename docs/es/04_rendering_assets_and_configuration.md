@@ -13,13 +13,13 @@ Idioma: [English](../en/04_rendering_assets_and_configuration.md) · **Español*
 | `lights_and_shadows/use_physical_light_units` | `true` | Ya no tiene efecto visible: no hay luces y todos los materiales son sin sombreado. | [Código] / [Inferido] |
 | `anti_aliasing/screen_space_roughness_limiter/*` | amount 4.0, limit 1.0 | No tiene efecto en materiales sin sombreado. | [Código] / [Inferido] |
 | `textures/default_filters/anisotropic_filtering_level` | `3` | Filtrado anisótropo 8× (ayuda a la textura de la escalinata vista en ángulo bajo). | [Código] |
-| `textures/canvas_textures/default_texture_filter` | `0` | Filtrado nearest para texturas 2D/UI (las imágenes de botón de 2048² se reducen a ≈ 75 px con filtrado nearest). | [Código] |
+| `textures/canvas_textures/default_texture_filter` | `0` | Filtrado nearest para texturas 2D/UI (las imágenes de botón importadas a 256² se dibujan a 75–192 px). | [Código] |
 | `textures/decals/filter`, `textures/light_projectors/filter` | `0` | Nearest (no se usan decals ni proyectores). | [Código] |
 | `textures/lossless_compression/force_png` | `true` | Texturas sin pérdida guardadas como PNG en lugar de WebP. | [Código] |
 
 El FXAA (`screen_space_aa`) se eliminó en la Tarea 7: el renderizador Compatibility no lo admite y solo registraba un aviso. [Código]
 
-Pantalla: viewport base de 1280 × 720, `stretch/mode = "viewport"`, aspecto por defecto `keep`, horizontal. En el A11 (pantalla 19,5:9) esto deja barras negras a los lados (B25, tarea de UI). [Código] [Prueba]
+Pantalla: viewport base de 1280 × 720, `stretch/mode = "viewport"`, aspecto `expand`, horizontal. Las pantallas más anchas muestran más escena a los lados en lugar de barras negras; la UI está anclada y el fondo de montaña basta para 20:9 en todas las posiciones de cámara (Tarea 13, B25). [Código] [Prueba]
 
 ## 2. Entorno e iluminación
 
@@ -140,6 +140,7 @@ Teléfono de referencia: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 5
 | 2026-12-17 (Tarea 7) | Rediseño low-poly del propietario, sin luces, Guardián denso | 60 fps (límite) | 8,3 s | 244 MB |
 | 2026-12-17 (Tarea 9) | Guardián low-poly | 60 fps (límite) | 5,5 / 5,6 / 5,4 s | 93 MB |
 | 2026-12-17 (Tarea 10) | Archivos sin uso eliminados | 60 fps (límite) | 5,5 / 5,5 / 5,3 s | 78 MB |
+| 2026-12-17 (Tarea 13) | Imágenes de UI importadas a 256 px | no medido | no medido | 57 MB |
 
 Arranque en frío = desde la línea "Start proc" hasta la primera línea "reset" de Godot en `logcat`. El renderizador Mobile era aproximadamente la mitad de rápido y arrancaba en 16,8 s (Tarea 4). [Prueba]
 
@@ -151,7 +152,7 @@ Resultado en el A11, 2026-12-17: todas las configuraciones al límite de 60 fps 
 
 ### 9.3 Puntos de tamaño pendientes
 
-- Imágenes de UI: 12 PNG de 2048 × 2048 (30 MB) para botones dibujados a ≈ 75 px (B26). [Código]
+- Imágenes de UI: corregido en la Tarea 13 (importadas a 256 × 256; APK de depuración 78 → 57 MB). [Prueba]
 - `glb/guardian/nimGuardian.glb` (6 MB) no lo usa ninguna escena pero muy probablemente se exporta. [Código] / [Inferido]
 
 ## 10. Exportación a Android

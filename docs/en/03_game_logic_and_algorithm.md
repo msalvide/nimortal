@@ -12,10 +12,10 @@ All line references point to `app/scripts/main.gd` as of 2026-12-17.
 
 | Code row index `i` | Capacity | Vessel ids | Height y | Distance from the camera | Row number in the project documents (from the camera) |
 |---|---|---|---|---|---|
-| 0 | 8 | 1–8 | 3.73 | farthest (next to the temple) | 4th |
-| 1 | 9 | 9–17 | 2.75 | | 3rd |
-| 2 | 8 | 18–25 | 1.76 | | 2nd |
-| 3 | 9 | 26–34 | 0.73 | nearest | 1st |
+| 0 | 8 | 1–8 | 3.85 | farthest (next to the temple) | 4th |
+| 1 | 9 | 9–17 | 2.87 | | 3rd |
+| 2 | 8 | 18–25 | 1.88 | | 2nd |
+| 3 | 9 | 26–34 | 0.85 | nearest | 1st |
 
 Inside a row, ids increase from +Z to −Z, which is from the left to the right of the screen. Each vessel gets a random rotation around Y when it is created (line 93); the fire stays upright (document 04 §4). [Code]
 

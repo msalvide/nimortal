@@ -66,3 +66,10 @@ The entire app is subject to review and potential complete restructuring. The fo
 ### Update 17/12/2026 (Task 12)
 
 - Reset during the end of a game is fixed: the buttons are disabled from a winning move until the final scene, and from the Guardian's last move until his animation ends (owner's decisions). Checked by the owner in the editor.
+
+### Update 17/12/2026 (Task 13)
+
+- The game now fills wide phone screens (no black bars): the buttons stay centred, the rock wall behind the temple is wider, and the final video covers the screen. The final scene's reset button is centred and its fade covers the whole screen.
+- The button images are used at 256 × 256 (the 2048-px originals stay in the project); the debug APK went from 78 MB to 57 MB.
+- Wider gap between the three bottom buttons; vessels 12.5 % larger (scale 0.9), their heights corrected by the owner.
+- `settingButton` stays hidden until settings are added.

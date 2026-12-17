@@ -41,7 +41,7 @@ Nim/                                     Git repository root (private GitHub msa
     ├── scenes/    9 .tscn  (8.3 MB)     the Guardian is 8.3 MB; the others are small
     ├── scripts/   6 .gd                 all game code
     ├── shaders/   3 .gdshader           fire, player outline, solver outline
-    ├── images/   12 PNG (30 MB)         UI buttons (2048 × 2048 each)
+    ├── images/   12 PNG (30 MB)         UI buttons (2048 × 2048 sources; imported at 256 × 256)
     ├── textures/  7 PNG (3.9 MB)        one baked texture per object
     ├── glb/guardian/nimGuardian.glb     Guardian export target of the Blender tool (not used by a scene)
     ├── videos/0001-0240.ogv             final-scene video (7.3 MB)
@@ -133,7 +133,7 @@ Referenced = used by a scene, script or `project.godot` (checked by searching ev
 | Scripts | 6 `.gd` (+ `perf_probe.gd`) | all | |
 | Shaders | 3 | all | |
 | Baked textures | 7 PNG in `textures/` (512² to 1024²) | all | One per object: guardian, helmet, neck dress, mountain, stairs, temple, vessel. The lighting is painted in (no lights in the scene). |
-| UI images | 12 PNG in `images/` | all | 2048 × 2048, 2–3 MB each (30 MB in total) for buttons drawn at about 75 px: much larger than needed (document 05, B26). |
+| UI images | 12 PNG in `images/` | all | 2048 × 2048 sources (30 MB in total); imported with `size_limit = 256`, so the game uses 256 × 256 copies for buttons drawn at 75–192 px (Task 13, B26). |
 | GLB | `glb/guardian/nimGuardian.glb` (6 MB) | no | Output of `Blender/tools/export_guardian_glb.py`; kept as the source of the Guardian's mesh and animations. Godot imports it, and the export filter "all resources" very probably puts it in the APK [Inferred]. |
 | Video | `videos/0001-0240.ogv` | yes | Theora, 1280 × 720, 24 fps, 10.0 s. |
 | Test | `tests/perf_probe/` | perf-probe build only | Excluded from the game build (`exclude_filter="tests/*"`). |

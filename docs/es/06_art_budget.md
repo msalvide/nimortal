@@ -46,6 +46,6 @@ El rediseño del propietario (sin luces, texturas horneadas sin sombreado, escen
 | Templo, montaña | ≈ 5–15 k cada uno | templo 776 (+ 2 puertas × 12), montaña 2 | sí |
 | Vasija | ≤ 4.352 | 2.176 | sí |
 | Texturas 3D | ≤ 1024²; 512² para objetos pequeños | 512²–1024²; la vasija usa 1024² | casi (la textura de la vasija podría ser de 512²) |
-| Texturas de UI | (fuera de este presupuesto) | 2048² cada una, 30 MB en total | ver documento 05, B26 |
+| Texturas de UI | (fuera de este presupuesto) | originales de 2048², importadas a 256² (Tarea 13) | ver documento 05, B26 |
 
 Perf probe en el A11 (2026-12-17): todas las configuraciones al límite de 60 fps. La escena completa funcionó a 58,6 fps, con un peor fotograma de 19 ms. El primer plano del Guardián con su animación funcionó a 59,8 fps, con un fotograma de 40 ms. Aceptación (≥ 45 fps) cumplida con amplio margen. Arranque en frío ≈ 5,4 s, APK de depuración 78 MB (documento 04 §9). [Prueba]

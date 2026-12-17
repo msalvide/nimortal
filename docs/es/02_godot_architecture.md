@@ -16,7 +16,7 @@ Idioma: [English](../en/02_godot_architecture.md) · **Español** · [Índice](R
 | autoload | `EventBus` | `*res://scripts/EventBus.gd` | Singleton (`*` = variable global activada). | [Código] |
 | autoload | `SceneManager` | `*res://scripts/sceneManager.gd` | Singleton. | [Código] |
 | display | `window/size/viewport_width/height` | 1280 × 720 | Resolución base, horizontal. | [Código] |
-| display | `window/stretch/mode` | `viewport` | El fotograma se renderiza a 1280×720 y luego se escala; aspecto por defecto `keep` (barras negras en pantallas más anchas, B25). | [Código] |
+| display | `window/stretch/mode`, `window/stretch/aspect` | `viewport`, `expand` | El fotograma se renderiza con una altura base de 720 px y se escala; en pantallas más anchas la vista se ensancha en lugar de mostrar barras (Tarea 13, B25). | [Código] [Prueba] |
 | rendering | ver documento 04 | | | |
 | input | *(sin sección `[input]`)* | | No hay acciones de entrada propias; las vasijas leen eventos de ratón (el toque se emula como ratón por defecto). | [Código] |
 | physics | *(sin sección)* | valores por defecto | Solo se usa para la detección con el ratón de `Area3D`. | [Código] |
@@ -65,7 +65,7 @@ main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outli
 ├── Camera3D (actual, FOV 12°, en (71, 14, 0), mirando hacia −X y 10° hacia abajo)
 ├── transition (AnimationPlayer: RESET, fade_in, fade_out) → main._on_transition_animation_finished
 │   └── ColorRect (negro, 2550×1440, oculto)
-├── mountain (MeshInstance3D, QuadMesh escalado 28 × 28 en (4.53, 2.61, 0), sin sombreado, mountainMaterial.png)
+├── mountain (MeshInstance3D, QuadMesh escalado 37.8 de ancho × 28 de alto en (4.53, 2.61, 0), sin sombreado, mountainMaterial.png; ensanchado 1,35× para pantallas anchas, Tarea 13)
 ├── temple (instancia de temple.tscn, escala 1.3, en (6.30, 4.86, 0))
 ├── stairs (instancia de stairs.tscn, en (8.88, 0.07, 0))
 └── guardian (instancia de guardian.tscn, en (7.09, 7.85, 0))
@@ -73,9 +73,9 @@ main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outli
 
 [Código] No hay luces ni `WorldEnvironment`: todos los materiales son sin sombreado y la iluminación está horneada en las texturas (rediseño del propietario, 2026-12-17). Se eliminaron la vasija extra del 2026-12-05 y el `floor`.
 
-Geometría de la escena: el templo está en x ≈ 6 y la cámara en x = 71 mirando a lo largo del eje −X. Las cuatro filas de vasijas suben por la escalinata hacia el templo. La fila 0 del código es la más alta y la más cercana al templo (x 10,2–12,5, y 3,73); la fila 3 es la más baja y la más cercana a la cámara (x 13,6–15,6, y 0,73). [Código]
+Geometría de la escena: el templo está en x ≈ 6 y la cámara en x = 71 mirando hacia −X. Las cuatro filas de vasijas suben por la escalera hacia el templo. La fila 0 del código es la más alta y la más cercana al templo (x 10.2–12.5, y 3.85); la fila 3 del código es la más baja y la más cercana a la cámara (x 13.6–15.6, y 0.85). El propietario subió las alturas 0,12 cuando las vasijas pasaron a escala 0.9 (Tarea 13). [Código]
 
-### 3.2 `vase.tscn` (raíz `vase`, `Node3D`, escala 0.8, script `vase.gd`)
+### 3.2 `vase.tscn` (raíz `vase`, `Node3D`, escala 0.9 desde la Tarea 13, script `vase.gd`)
 
 ```text
 vase (Node3D) ─ vase.gd; export selection_outline_material = ShaderMaterial(selectObjectShader.gdshader, verde)
@@ -126,30 +126,31 @@ guardian (Node3D)
 
 ### 3.6 `UI.tscn` (raíz `UI`, `Control`, script `UI.gd`)
 
-| Nodo | Tipo | Posición (px, en el lienzo de 1280×720) | Comportamiento | Etiqueta |
+| Nodo | Tipo | Posición (px; altura 720, el ancho sigue a la pantalla) | Comportamiento | Etiqueta |
 |---|---|---|---|---|
-| `HBoxContainer` | HBoxContainer | (523,5, 620)–(756,5, 695) | contiene los tres botones inferiores | [Código] |
+| `HBoxContainer` | HBoxContainer, separación 20 | anclado abajo al centro, 265 × 75, 25 px sobre el borde inferior | contiene los tres botones inferiores | [Código] [Prueba] |
 | `randomButton` | TextureButton, **interruptor** | en el HBox | `pressed` → `EventBus.RandomButton` | [Código] |
 | `deleteButton` | TextureButton, empieza desactivado | en el HBox | `pressed` → `EventBus.SymbolsPlayerDelete` | [Código] |
 | `resetButton` | TextureButton | en el HBox | `pressed` → `EventBus.Reset` | [Código] |
 | `light` (×3) | TextureRect `lightFrame.png`, modulate alfa 0 | hijos de los tres botones | el código nunca los cambia | [Código] |
-| `resultLabel` | Label, oculta | (500, 250) | texto puesto por `main.gd`; las líneas que la mostraban están comentadas (propietario, D6) | [Código] |
+| `resultLabel` | Label, oculta | anclada en el centro | texto puesto por `main.gd`; las líneas que la mostraban están comentadas (propietario, D6) | [Código] |
 | `quitButton` | TextureButton, 75 × 75 | (50, 50) | `pressed` → `EventBus.Quit` | [Código] |
-| `settingButton` | TextureButton, interruptor | **(2260, 50)** | sin señal; fuera del lienzo de 1280 px, así que no se ve; ajustes aún no implementados | [Código] |
+| `settingButton` | TextureButton, interruptor | (2260, 50), `visible = false` | sin señal; queda oculto hasta que existan los ajustes (propietario, 2026-12-17, D8) | [Código] |
 
 ### 3.7 `finalScene.tscn` (raíz `finalScene`, `Control`, script `finalScene.gd`)
 
 ```text
-finalScene (Control; offsets right −2550, bottom −1440)
+finalScene (Control, pantalla completa)
 ├── transition (AnimationPlayer: RESET, fade_in 2 s)
-│   └── VideoStreamPlayer (stream 0001-0240.ogv, autoplay, expand, ≈ 1314×733 px)
-├── ColorRect (negro; rectángulo (639, 361)–(1919, 1081))
+├── videoFrame (AspectRatioContainer, pantalla completa, proporción 16:9, cubrir)
+│   └── VideoStreamPlayer (stream 0001-0240.ogv, autoplay, expand; en pantallas más anchas se recorta arriba y abajo)
+├── ColorRect (negro, pantalla completa, lo usa fade_in)
 ├── Timer (8 s, one-shot) → finalScene._on_timer_timeout (pausa el vídeo)
 └── CanvasLayer           ← UI_finalScene.tscn se añade aquí en ejecución
 ```
 
-- `UI_finalScene.tscn` reutiliza `UI.gd` y solo tiene `resetButton` (vuelve al juego) y `quitButton` (sale de la app) — decisión del propietario 2026-12-08. El botón de reset no está centrado (tarea de UI). [Código]
-- El `ColorRect` negro que usa `fade_in` solo cubre la parte inferior derecha de una pantalla de 1280×720 (B15, abierto). [Código] / [Inferido]
+- `UI_finalScene.tscn` reutiliza `UI.gd` y solo tiene `resetButton` (vuelve al juego, anclado abajo al centro) y `quitButton` (sale de la app) — decisión del propietario 2026-12-08. [Código] [Prueba]
+- Las raíces de la UI ocupan toda la pantalla; la raíz `UI` del juego ignora el ratón (`mouse_filter = ignore`), así que los toques siguen llegando a las vasijas (Tarea 13, comprobado con un clic real). [Código] [Prueba]
 - El vídeo (10 s) se pausa a los 8 s a propósito (propietario, 2026-12-08). [Código]
 
 ## 4. Scripts

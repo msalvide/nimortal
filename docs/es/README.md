@@ -50,6 +50,6 @@ Cada afirmación importante lleva una de estas etiquetas:
 | Tablero por defecto | 7, 6, 3, 2 activas contando desde la cámara; nim-suma 0 (segura) | [Código] [Sim] |
 | Solver | Estrategia de nim-suma de Bouton; jugada aleatoria si el tablero es seguro | [Código] [Sim] |
 | Escena | Sin luces; todas las superficies sin sombreado (unshaded) con texturas horneadas; ≈ 108 k triángulos | [Código] |
-| Teléfono de referencia (2026-12-17) | 60 fps (límite de V-Sync), arranque en frío ≈ 5,4 s, APK de depuración 78 MB | [Prueba] |
+| Teléfono de referencia (2026-12-17) | 60 fps (límite de V-Sync), arranque en frío ≈ 5,4 s, APK de depuración 57 MB (Tarea 13), pantalla completa en 19,5:9 | [Prueba] |
 | Repositorio | GitHub privado `msalvide/nimortal`, rama `main`, Git LFS para binarios | [Código] |
 | Tamaño del proyecto | `app/` 55 MB sin la caché `.godot/` (938 MB) | [Código] |

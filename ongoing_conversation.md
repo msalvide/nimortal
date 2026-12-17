@@ -260,4 +260,16 @@ Task 11 closed and pushed (2026-12-17).
 1. Next task to choose: UI task (B15, B25 black bars, B26 2048² UI images, D8 settings), fire fade look, store build, small code clean-ups (B12–B14, B18), project tests in `app/tests/`.
 
 **Resume point**
-Task 12 closed and pushed; user chooses the next task.
+Task 12 closed and pushed (2026-12-17).
+
+**Update (2026-12-17, Task 13 = UI task)**
+- User decisions: fill wide screens (aspect `expand`); images imported at 256 px; `settingButton` kept hidden until settings exist; button gap 20 px; vessel scale 0.9. User raised the vessel heights in `main.gd`.
+- Result: no bars on the A11, final scene fixed, debug APK 78 → 57 MB. Checked by the user in the editor and on the A11. Docs EN/ES, `appStatus.md` updated.
+- Not committed (user's own work in progress): `app/textures/templeMaterial.png`, `Blender/Nimortal.blend` (temple texture).
+
+**Open items**
+1. Next task to choose: fire fade look, store build, small code clean-ups (B12–B14, B18), project tests in `app/tests/`, settings screen (D8).
+2. Temple texture: user's change; commit when the user says it is ready.
+
+**Resume point**
+Task 13 closed and pushed; user chooses the next task.

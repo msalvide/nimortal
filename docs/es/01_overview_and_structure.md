@@ -41,7 +41,7 @@ Nim/                                     raíz del repositorio Git (GitHub priva
     ├── scenes/    9 .tscn  (8,3 MB)     el Guardián ocupa 8,3 MB; las demás son pequeñas
     ├── scripts/   6 .gd                 todo el código del juego
     ├── shaders/   3 .gdshader           fuego, contorno del jugador, contorno del solver
-    ├── images/   12 PNG (30 MB)         botones de la UI (2048 × 2048 cada uno)
+    ├── images/   12 PNG (30 MB)         botones de la UI (originales de 2048 × 2048; importados a 256 × 256)
     ├── textures/  7 PNG (3,9 MB)        una textura horneada por objeto
     ├── glb/guardian/nimGuardian.glb     destino de exportación del Guardián desde la herramienta de Blender (ninguna escena lo usa)
     ├── videos/0001-0240.ogv             vídeo de la escena final (7,3 MB)
@@ -133,7 +133,7 @@ Referenciado = usado por una escena, un script o `project.godot` (comprobado bus
 | Scripts | 6 `.gd` (+ `perf_probe.gd`) | todos | |
 | Shaders | 3 | todos | |
 | Texturas horneadas | 7 PNG en `textures/` (de 512² a 1024²) | todas | Una por objeto: guardián, casco, collar, montaña, escalinata, templo, vasija. La iluminación está pintada en ellas (no hay luces en la escena). |
-| Imágenes de UI | 12 PNG en `images/` | todas | 2048 × 2048, 2–3 MB cada una (30 MB en total) para botones dibujados a unos 75 px: mucho más grandes de lo necesario (documento 05, B26). |
+| Imágenes de UI | 12 PNG en `images/` | todas | Originales de 2048 × 2048 (30 MB en total); importados con `size_limit = 256`, así que el juego usa copias de 256 × 256 para botones dibujados a 75–192 px (Tarea 13, B26). |
 | GLB | `glb/guardian/nimGuardian.glb` (6 MB) | no | Salida de `Blender/tools/export_guardian_glb.py`; se conserva como fuente de la malla y las animaciones del Guardián. Godot lo importa, y el filtro de exportación "all resources" muy probablemente lo incluye en el APK [Inferido]. |
 | Vídeo | `videos/0001-0240.ogv` | sí | Theora, 1280 × 720, 24 fps, 10,0 s. |
 | Prueba | `tests/perf_probe/` | solo compilación perf probe | Excluido de la compilación del juego (`exclude_filter="tests/*"`). |

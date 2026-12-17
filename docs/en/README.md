@@ -50,6 +50,6 @@ Every important statement carries one of these labels:
 | Default board | 7, 6, 3, 2 active counted from the camera; nim-sum 0 (safe) | [Code] [Sim] |
 | Solver | Bouton's nim-sum strategy; random move when the board is safe | [Code] [Sim] |
 | Scene | No lights; every surface unshaded with baked textures; ≈ 108 k triangles | [Code] |
-| Reference phone (2026-12-17) | 60 fps (V-Sync cap), cold start ≈ 5.4 s, debug APK 78 MB | [Test] |
+| Reference phone (2026-12-17) | 60 fps (V-Sync cap), cold start ≈ 5.4 s, debug APK 57 MB (Task 13), full screen on 19.5:9 | [Test] |
 | Repository | Private GitHub `msalvide/nimortal`, branch `main`, Git LFS for binaries | [Code] |
 | Project size | `app/` 55 MB without the `.godot/` cache (938 MB) | [Code] |

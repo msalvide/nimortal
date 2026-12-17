@@ -17,7 +17,7 @@ Status on 2026-12-17. The owner's answers of 2026-12-08 are in `05_issues_and_re
 | D5 | `appStatus.md`: in `finalScene`, `quitButton` returns to the start screen. | Owner (2026-12-08): quit leaves the app, reset returns to the game; implemented in Task 3. | Resolved |
 | D6 | `appStatus.md`: outcome labels are invisible. | The owner commented out the lines that showed them; they may be replaced later. | Resolved |
 | D7 | `appStatus.md`: the app changes scene according to the outcome. | Only a win changes scene; a loss stays on the Guardian until reset. Owner confirmed; corrected in `appStatus.md`. | Resolved |
-| D8 | `appStatus.md`: `settingButton` non-functional. | Still true; also placed at x = 2260 px, outside the 1280-px canvas. | Open (UI task) |
+| D8 | `appStatus.md`: `settingButton` non-functional. | Still true; placed at x = 2260 px and now also `visible = false`. | Kept hidden until settings are added (owner, 2026-12-17) |
 | D9 | `CLAUDE.md`: "…in XState." | Belonged to another project (owner); line removed from `CLAUDE.md` (Task 11). | Resolved |
 | D10 | Blender 5.3.0 in the stack, no `.blend` files. | `Blender/` now holds the sources and tools. | Resolved |
 | D11 | Name "Nimortal", version 0.1.1. | `config/name = "Nimortal"`; the version is set only in the export presets (`config/version` absent). | Partly |
@@ -35,13 +35,13 @@ Status on 2026-12-17. The owner's answers of 2026-12-08 are in `05_issues_and_re
 | B6 | Medium | Second visit to the final scene reused the old instance (no fade-in, no timer). | **Fixed** (Task 3). | [Test] |
 | B7 | Medium | Guardian expression not restored on reset. | **Fixed**: `_reset()` stops the `AnimationPlayer`; frame 0 is the neutral face (verified after and during an animation, Task 9). Since Task 12 no reset is possible before the animation has ended. | [Test] |
 | B8 | Medium | Missing source file `images/exitActive.png`. | **Fixed** by the owner (`exitNormal`/`exitPressed`/`exitDisabled`). | [Code] |
-| B9 | Medium | Start-up time and mobile performance. | **Fixed** (Tasks 4–10 and the owner's redesign): A11 60 fps, cold start ≈ 5.4 s, debug APK 78 MB. | [Test] |
+| B9 | Medium | Start-up time and mobile performance. | **Fixed** (Tasks 4–10 and the owner's redesign): A11 60 fps, cold start ≈ 5.4 s; debug APK 78 MB, 57 MB since Task 13. | [Test] |
 | B10 | Medium | Android quit with `get_tree().quit()` crashed in the previous app. | **Fixed** (Task 3), verified on the A11 (Task 4): quit and Back send the app to the background. | [Test] |
 | B11 | Low | Board state stored three times; end of game read from the fire. | **Partly**: since Task 6 the fire is behind the vessel API (`set_lit`/`is_lit`); the triple storage remains. | [Code] |
 | B12 | Low | `_play()` would loop forever on an empty board; ineffective guard (line 300). | Open (unreachable today). | [Code] |
 | B13 | Low | `!a == b` relies on Godot 4 precedence. | Open at line 162 (line 105 now uses `!` on a bool only). | [Code] |
 | B14 | Low | `timerSymbolsOff` connected and disconnected every turn. | Open. | [Code] |
-| B15 | Low | Final scene: fade rectangle covers part of the screen; offsets from an old 2560×1440 layout; `settingButton` off-canvas; final-scene reset button not centred. | Open (UI task). | [Code] |
+| B15 | Low | Final scene: fade rectangle covered part of the screen; offsets from an old 2560×1440 layout; `settingButton` off-canvas; final-scene reset button not centred. | **Fixed** (Task 13): full-screen fade and video, reset button anchored bottom-centre; `settingButton` see D8. Checked by the owner in the editor and on the A11. | [Test] |
 | B16 | Low | Video paused at 8 s of 10 s. | **Not a defect**: intentional (owner). | [Code] |
 | B17 | Low | Safe-branch highlight intensity. | **Fixed** (Task 6); highlights are now outlines with one red. | [Code] |
 | B18 | Low | Dead code and debug output. | **Partly** (Task 10): dead functions and comments removed from `main.gd`; unused variables and four `print`s remain; old shader code commented out in `quadMeshShader.gdshader`. | [Code] |
@@ -51,8 +51,8 @@ Status on 2026-12-17. The owner's answers of 2026-12-08 are in `05_issues_and_re
 | B22 | Medium | On a win the end sequence started while the last fires were still going out. | **Fixed** (Task 8): `vase.gd` emits `fire_out`; `main.gd` waits for it. | [Test] |
 | B23 | Medium | Final-scene quit button had lost its images. | **Fixed** (Task 3). | [Test] |
 | B24 | Medium | Shader flame turned with the vessel's random rotation. | **Fixed** (Task 6): Y-axis billboard. | [Test] |
-| B25 | Low | Black bars at the sides on wide phone screens (16:9 game, stretch aspect `keep`, A11 is 19.5:9). | Open (UI task). | [Test] |
-| B26 | Low | UI images are 2048 × 2048 (30 MB in total) for buttons drawn at ≈ 75 px: APK size and memory. | Open (UI task). | [Code] |
+| B25 | Low | Black bars at the sides on wide phone screens (16:9 game, stretch aspect `keep`, A11 is 19.5:9). | **Fixed** (Task 13): aspect `expand`, anchored UI, mountain backdrop 1.35× wider, final video covers the screen. Checked by the owner on the A11. | [Test] |
+| B26 | Low | UI images are 2048 × 2048 (30 MB in total) for buttons drawn at ≈ 75 px: APK size and memory. | **Fixed** (Task 13): imported with `size_limit = 256`, sources unchanged; debug APK 78 → 57 MB. | [Test] |
 | B27 | High | After the redesign the win sequence stopped after the Guardian's animation (lost script connection; old temple door paths). | **Fixed** (Task 8): `main.gd` listens to the Guardian's `AnimationPlayer`; door paths updated. | [Test] |
 | B28 | Low | Updating `guardian.tscn` from a new `.glb` is a manual step (copy mesh and animations, restore UIDs, rename animations). | Open; see 5.3. | [Code] |
 | B29 | Low | `.gitattributes` still sends `guardian.tscn` (now 8.3 MB) and the deleted `pilono.tscn` to LFS "until B9". | Open; optional clean-up. | [Code] |
@@ -106,7 +106,7 @@ Nothing here is authorised until the owner chooses it as a task.
 
 ### 5.2 Mobile and release
 
-1. **UI task:** fill wide screens (`stretch/aspect = expand` with anchored UI) or design for 19.5:9 (B25); resize the button images to their drawn size (B26); centre the final-scene reset button and place or remove `settingButton` (B15, D8).
+1. **Done (Task 13):** UI task — wide screens, image size, final-scene layout (B15, B25, B26); `settingButton` hidden (D8).
 2. **Store build:** Gradle build template, release keystore, AAB, both ABIs, landscape declaration, `config/version` in `project.godot` (playbook §2).
 3. Keep the perf probe as the acceptance gate for every new asset (document 06).
 4. Fire fade look: faster fade plus a random mask (owner's idea, Task 6).

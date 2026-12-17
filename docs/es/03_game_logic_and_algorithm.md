@@ -12,10 +12,10 @@ Todas las referencias de línea apuntan a `app/scripts/main.gd` en su estado del
 
 | Índice de fila en el código `i` | Capacidad | Ids de vasija | Altura y | Distancia a la cámara | Número de fila en los documentos del proyecto (desde la cámara) |
 |---|---|---|---|---|---|
-| 0 | 8 | 1–8 | 3,73 | la más lejana (junto al templo) | 4.ª |
-| 1 | 9 | 9–17 | 2,75 | | 3.ª |
-| 2 | 8 | 18–25 | 1,76 | | 2.ª |
-| 3 | 9 | 26–34 | 0,73 | la más cercana | 1.ª |
+| 0 | 8 | 1–8 | 3,85 | la más lejana (junto al templo) | 4.ª |
+| 1 | 9 | 9–17 | 2,87 | | 3.ª |
+| 2 | 8 | 18–25 | 1,88 | | 2.ª |
+| 3 | 9 | 26–34 | 0,85 | la más cercana | 1.ª |
 
 Dentro de una fila, los ids crecen de +Z a −Z, es decir, de izquierda a derecha de la pantalla. Cada vasija recibe una rotación aleatoria alrededor de Y al crearse (línea 93); el fuego se mantiene vertical (documento 04 §4). [Código]
 

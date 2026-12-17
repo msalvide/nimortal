@@ -677,7 +677,7 @@ Reading:
 
 ---
 
-# Task 13: UI task (B15, B25, B26, D8) — In progress (2026-12-17)
+# Task 13: UI task (B15, B25, B26, D8) — Completed [x] (2026-12-17, v0.1.1)
 
 ## Origin
 
@@ -706,9 +706,11 @@ Reading:
 - [x] Checks (2026-12-17): headless screenshots at 1280, 1560 and 1600 × 720 — button row centred at every width, quit at (50, 50), no grey strips at the start, Guardian and entry camera positions; real mouse click on a vase still selects it; final-scene video covers the screen (1600 × 900 at 20:9, crops 90 px top and bottom); win sequence → final scene unchanged. A11: APK 57.0 MB (Task 10 build: 78.1 MB), full screen without bars, no Godot errors in logcat.
 - [x] User check in the editor and on the A11 (2026-12-17): "Everything is working correctly"; adjustments asked: wider button spacing, slightly larger vases; temple texture later (user, no app change).
 - [x] Adjustments (user decisions 2026-12-17): button separation 4 → 20 px (row 233 → 265 px, still centred); vase scale 0.8 → 0.9 in `vase.tscn` (positions in `main.gd` unchanged; no overlaps in the headless screenshot; real click still selects). New build installed on the A11.
-- [ ] User check of the adjustments.
-- [ ] Docs, commit and push.
+- [x] User check of the adjustments (2026-12-17, editor and A11); the owner raised the vessel heights in `main.gd` by 0.12 (rows at y 3.85, 2.87, 1.88, 0.85).
+- [x] Docs (EN/ES 01, 02, 03, 04, 05, 06, README; `appStatus.md` addendum), commit and push.
 
 ## Result
 
-(pending)
+- B25 fixed: full screen on wide phones (aspect `expand`, anchored UI, wider backdrop, video cover). B15 fixed: final-scene layout. B26 fixed: images imported at 256 px, debug APK 78 → 57 MB. D8: `settingButton` hidden until settings exist.
+- Owner adjustments: button gap 20 px, vessel scale 0.9 with corrected heights.
+- Not measured in this task: frame rate and cold start on the A11 (no 3D change except the backdrop scale and vessel size).

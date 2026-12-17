@@ -16,7 +16,7 @@ Language: **English** · [Español](../es/02_godot_architecture.md) · [Index](R
 | autoload | `EventBus` | `*res://scripts/EventBus.gd` | Singleton (`*` = global variable enabled). | [Code] |
 | autoload | `SceneManager` | `*res://scripts/sceneManager.gd` | Singleton. | [Code] |
 | display | `window/size/viewport_width/height` | 1280 × 720 | Base resolution, landscape. | [Code] |
-| display | `window/stretch/mode` | `viewport` | The frame is rendered at 1280×720 and then scaled; default aspect `keep` (black bars on wider screens, B25). | [Code] |
+| display | `window/stretch/mode`, `window/stretch/aspect` | `viewport`, `expand` | The frame is rendered at a base height of 720 px and scaled; on wider screens the view widens instead of showing bars (Task 13, B25). | [Code] [Test] |
 | rendering | see document 04 | | | |
 | input | *(no `[input]` section)* | | No custom input actions; vessels read mouse events (touch is emulated as mouse by default). | [Code] |
 | physics | *(no section)* | defaults | Only used for mouse picking of `Area3D`. | [Code] |
@@ -65,7 +65,7 @@ main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outli
 ├── Camera3D (current, FOV 12°, at (71, 14, 0), looking towards −X and 10° down)
 ├── transition (AnimationPlayer: RESET, fade_in, fade_out) → main._on_transition_animation_finished
 │   └── ColorRect (black, 2550×1440, hidden)
-├── mountain (MeshInstance3D, QuadMesh scaled 28 × 28 at (4.53, 2.61, 0), unshaded, mountainMaterial.png)
+├── mountain (MeshInstance3D, QuadMesh scaled 37.8 wide × 28 high at (4.53, 2.61, 0), unshaded, mountainMaterial.png; widened 1.35× for wide screens, Task 13)
 ├── temple (instance of temple.tscn, scale 1.3, at (6.30, 4.86, 0))
 ├── stairs (instance of stairs.tscn, at (8.88, 0.07, 0))
 └── guardian (instance of guardian.tscn, at (7.09, 7.85, 0))
@@ -73,9 +73,9 @@ main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outli
 
 [Code] There are no lights and no `WorldEnvironment`: every material is unshaded, and the lighting is baked into the textures (owner's redesign, 2026-12-17). The extra vessel of 2026-12-05 and the `floor` were removed.
 
-Scene geometry: the temple is at x ≈ 6, the camera at x = 71 looking down the −X axis. The four rows of vessels climb the stairs towards the temple. Code row 0 is the highest and closest to the temple (x 10.2–12.5, y 3.73); code row 3 is the lowest and closest to the camera (x 13.6–15.6, y 0.73). [Code]
+Scene geometry: the temple is at x ≈ 6, the camera at x = 71 looking down the −X axis. The four rows of vessels climb the stairs towards the temple. Code row 0 is the highest and closest to the temple (x 10.2–12.5, y 3.85); code row 3 is the lowest and closest to the camera (x 13.6–15.6, y 0.85). The heights were raised by 0.12 by the owner after the vessels grew to scale 0.9 (Task 13). [Code]
 
-### 3.2 `vase.tscn` (root `vase`, `Node3D`, scale 0.8, script `vase.gd`)
+### 3.2 `vase.tscn` (root `vase`, `Node3D`, scale 0.9 since Task 13, script `vase.gd`)
 
 ```text
 vase (Node3D) ─ vase.gd; export selection_outline_material = ShaderMaterial(selectObjectShader.gdshader, green)
@@ -126,30 +126,31 @@ guardian (Node3D)
 
 ### 3.6 `UI.tscn` (root `UI`, `Control`, script `UI.gd`)
 
-| Node | Type | Position (px, in the 1280×720 canvas) | Behaviour | Label |
+| Node | Type | Position (px; height 720, width follows the screen) | Behaviour | Label |
 |---|---|---|---|---|
-| `HBoxContainer` | HBoxContainer | (523.5, 620)–(756.5, 695) | holds the three bottom buttons | [Code] |
+| `HBoxContainer` | HBoxContainer, separation 20 | anchored bottom-centre, 265 × 75, 25 px above the bottom | holds the three bottom buttons | [Code] [Test] |
 | `randomButton` | TextureButton, **toggle** | in HBox | `pressed` → `EventBus.RandomButton` | [Code] |
 | `deleteButton` | TextureButton, starts disabled | in HBox | `pressed` → `EventBus.SymbolsPlayerDelete` | [Code] |
 | `resetButton` | TextureButton | in HBox | `pressed` → `EventBus.Reset` | [Code] |
 | `light` (×3) | TextureRect `lightFrame.png`, modulate alpha 0 | children of the three buttons | never changed by code | [Code] |
-| `resultLabel` | Label, hidden | (500, 250) | text set by `main.gd`; the lines that showed it are commented out (owner, D6) | [Code] |
+| `resultLabel` | Label, hidden | anchored at the centre | text set by `main.gd`; the lines that showed it are commented out (owner, D6) | [Code] |
 | `quitButton` | TextureButton, 75 × 75 | (50, 50) | `pressed` → `EventBus.Quit` | [Code] |
-| `settingButton` | TextureButton, toggle | **(2260, 50)** | no signal; outside the 1280-px canvas, so not visible; settings not implemented yet | [Code] |
+| `settingButton` | TextureButton, toggle | (2260, 50), `visible = false` | no signal; kept hidden until settings exist (owner, 2026-12-17, D8) | [Code] |
 
 ### 3.7 `finalScene.tscn` (root `finalScene`, `Control`, script `finalScene.gd`)
 
 ```text
-finalScene (Control; offsets right −2550, bottom −1440)
+finalScene (Control, full screen)
 ├── transition (AnimationPlayer: RESET, fade_in 2 s)
-│   └── VideoStreamPlayer (stream 0001-0240.ogv, autoplay, expand, ≈ 1314×733 px)
-├── ColorRect (black; rectangle (639, 361)–(1919, 1081))
+├── videoFrame (AspectRatioContainer, full screen, ratio 16:9, cover)
+│   └── VideoStreamPlayer (stream 0001-0240.ogv, autoplay, expand; on wider screens it is cropped at the top and bottom)
+├── ColorRect (black, full screen, used by fade_in)
 ├── Timer (8 s, one-shot) → finalScene._on_timer_timeout (pauses the video)
 └── CanvasLayer           ← UI_finalScene.tscn is added here at runtime
 ```
 
-- `UI_finalScene.tscn` reuses `UI.gd` and has only `resetButton` (returns to the game) and `quitButton` (leaves the app) — owner's decision 2026-12-08. The reset button is not centred (UI task). [Code]
-- The black `ColorRect` used by `fade_in` covers only the lower-right part of a 1280×720 screen (B15, open). [Code] / [Inferred]
+- `UI_finalScene.tscn` reuses `UI.gd` and has only `resetButton` (returns to the game, anchored bottom-centre) and `quitButton` (leaves the app) — owner's decision 2026-12-08. [Code] [Test]
+- The UI roots are full screen; the game's `UI` root ignores the mouse (`mouse_filter = ignore`) so taps still reach the vessels (Task 13, checked with a real click). [Code] [Test]
 - The video (10 s) is paused at 8 s on purpose (owner, 2026-12-08). [Code]
 
 ## 4. Scripts

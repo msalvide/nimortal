@@ -46,6 +46,6 @@ The owner's redesign (no lights, baked unshaded textures, low-poly scenery) and 
 | Temple, mountain | ≈ 5–15 k each | temple 776 (+ 2 doors × 12), mountain 2 | yes |
 | Vessel | ≤ 4,352 | 2,176 | yes |
 | 3D textures | ≤ 1024²; 512² for small objects | 512²–1024²; the vessel uses 1024² | almost (vessel texture could be 512²) |
-| UI textures | (not covered by this budget) | 2048² each, 30 MB in total | see document 05, B26 |
+| UI textures | (not covered by this budget) | 2048² sources, imported at 256² (Task 13) | see document 05, B26 |
 
 Perf probe on the A11 (2026-12-17): every configuration at the 60 fps cap. The full scene ran at 58.6 fps with a worst frame of 19 ms. The Guardian close-up with its animation ran at 59.8 fps, with one frame of 40 ms. Acceptance (≥ 45 fps) met with a wide margin. Cold start ≈ 5.4 s, debug APK 78 MB (document 04 §9). [Test]

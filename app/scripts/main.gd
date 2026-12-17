@@ -9,16 +9,16 @@ var UI = preload("res://scenes/UI.tscn")
 
 var UI_instance
 
-var vasesRow1Pos = [Vector3(10.2, 3.73, 5.7), Vector3(11.4, 3.73, 4.0), Vector3(12.0, 3.73, 2.5), Vector3(12.5, 3.73, 0.78),
-					Vector3(12.5, 3.73, -0.78), Vector3(12.0, 3.73, -2.5), Vector3(11.4, 3.73, -4.0), Vector3(10.2, 3.73, -5.7)]
-var vasesRow2Pos = [Vector3(11.0, 2.76, 6.5), Vector3(12.2, 2.75, 4.87), Vector3(13.0, 2.75, 3.25), Vector3(13.5, 2.75, 1.62),
-					Vector3(13.5, 2.75, 0.0), Vector3(13.5, 2.75, -1.62), Vector3(13.0, 2.75, -3.25), Vector3(12.2, 2.75, -4.87),
-					Vector3(11.0, 2.75, -6.5)]
-var vasesRow3Pos = [Vector3(13.0, 1.76, 5.7), Vector3(13.8, 1.76, 4.0), Vector3(14.4, 1.76, 2.32), Vector3(14.6, 1.76, 0.78),
-					Vector3(14.6, 1.76, -0.78), Vector3(14.4, 1.76, -2.32), Vector3(13.8, 1.76, -4.0), Vector3(13.0, 1.76, -5.7)]
-var vasesRow4Pos = [Vector3(13.6, 0.73, 6.5), Vector3(14.4, 0.73, 4.87), Vector3(15.2, 0.73, 3.25), Vector3(15.6, 0.73, 1.62),
-					Vector3(15.6, 0.73, 0.0), Vector3(15.6, 0.73, -1.62), Vector3(15.2, 0.73, -3.25), Vector3(14.4, 0.73, -4.87),
-					Vector3(13.6, 0.73, -6.5)]
+var vasesRow1Pos = [Vector3(10.2, 3.85, 5.7), Vector3(11.4, 3.85, 4.0), Vector3(12.0, 3.85, 2.5), Vector3(12.5, 3.85, 0.78),
+					Vector3(12.5, 3.85, -0.78), Vector3(12.0, 3.85, -2.5), Vector3(11.4, 3.85, -4.0), Vector3(10.2, 3.85, -5.7)]
+var vasesRow2Pos = [Vector3(11.0, 2.87, 6.5), Vector3(12.2, 2.87, 4.87), Vector3(13.0, 2.87, 3.25), Vector3(13.5, 2.87, 1.62),
+					Vector3(13.5, 2.87, 0.0), Vector3(13.5, 2.87, -1.62), Vector3(13.0, 2.87, -3.25), Vector3(12.2, 2.87, -4.87),
+					Vector3(11.0, 2.87, -6.5)]
+var vasesRow3Pos = [Vector3(13.0, 1.88, 5.7), Vector3(13.8, 1.88, 4.0), Vector3(14.4, 1.88, 2.32), Vector3(14.6, 1.88, 0.78),
+					Vector3(14.6, 1.88, -0.78), Vector3(14.4, 1.88, -2.32), Vector3(13.8, 1.88, -4.0), Vector3(13.0, 1.88, -5.7)]
+var vasesRow4Pos = [Vector3(13.6, 0.85, 6.5), Vector3(14.4, 0.85, 4.87), Vector3(15.2, 0.85, 3.25), Vector3(15.6, 0.85, 1.62),
+					Vector3(15.6, 0.85, 0.0), Vector3(15.6, 0.85, -1.62), Vector3(15.2, 0.85, -3.25), Vector3(14.4, 0.85, -4.87),
+					Vector3(13.6, 0.85, -6.5)]
 var vasesRowPos = [vasesRow1Pos,vasesRow2Pos,vasesRow3Pos,vasesRow4Pos]
 
 var vasesMaxByRow = [8,9,8,9]

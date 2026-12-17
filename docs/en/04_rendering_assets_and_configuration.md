@@ -13,13 +13,13 @@ Language: **English** · [Español](../es/04_rendering_assets_and_configuration.
 | `lights_and_shadows/use_physical_light_units` | `true` | Has no visible effect now: there are no lights and all materials are unshaded. | [Code] / [Inferred] |
 | `anti_aliasing/screen_space_roughness_limiter/*` | amount 4.0, limit 1.0 | Has no effect on unshaded materials. | [Code] / [Inferred] |
 | `textures/default_filters/anisotropic_filtering_level` | `3` | 8× anisotropic filtering (helps the stairs texture seen at a low angle). | [Code] |
-| `textures/canvas_textures/default_texture_filter` | `0` | Nearest filtering for 2D/UI textures (the 2048² button images are scaled down to ≈ 75 px with nearest filtering). | [Code] |
+| `textures/canvas_textures/default_texture_filter` | `0` | Nearest filtering for 2D/UI textures (the 256² imported button images are drawn at 75–192 px). | [Code] |
 | `textures/decals/filter`, `textures/light_projectors/filter` | `0` | Nearest (no decals or projectors are used). | [Code] |
 | `textures/lossless_compression/force_png` | `true` | Lossless textures stored as PNG instead of WebP. | [Code] |
 
 FXAA (`screen_space_aa`) was removed in Task 7: the Compatibility renderer does not support it and only logged a warning. [Code]
 
-Display: 1280 × 720 base viewport, `stretch/mode = "viewport"`, default aspect `keep`, landscape. On the A11 (19.5:9 screen) this leaves black bars at the sides (B25, UI task). [Code] [Test]
+Display: 1280 × 720 base viewport, `stretch/mode = "viewport"`, aspect `expand`, landscape. Wider screens show more of the scene at the sides instead of black bars; the UI is anchored, and the mountain backdrop is wide enough for 20:9 at every camera position (Task 13, B25). [Code] [Test]
 
 ## 2. Environment and lighting
 
@@ -140,6 +140,7 @@ Reference phone: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 506, 2.9 
 | 2026-12-17 (Task 7) | Owner's low-poly redesign, no lights, dense Guardian | 60 fps (cap) | 8.3 s | 244 MB |
 | 2026-12-17 (Task 9) | Low-poly Guardian | 60 fps (cap) | 5.5 / 5.6 / 5.4 s | 93 MB |
 | 2026-12-17 (Task 10) | Unused files removed | 60 fps (cap) | 5.5 / 5.5 / 5.3 s | 78 MB |
+| 2026-12-17 (Task 13) | UI images imported at 256 px | not measured | not measured | 57 MB |
 
 Cold start = from the "Start proc" line to Godot's first "reset" line in `logcat`. The Mobile renderer was about half as fast and started in 16.8 s (Task 4). [Test]
 
@@ -151,7 +152,7 @@ Result on the A11, 2026-12-17: every configuration at the 60 fps cap (full scene
 
 ### 9.3 Remaining size items
 
-- UI images: 12 PNG of 2048 × 2048 (30 MB) for buttons drawn at ≈ 75 px (B26). [Code]
+- UI images: fixed in Task 13 (imported at 256 × 256; debug APK 78 → 57 MB). [Test]
 - `glb/guardian/nimGuardian.glb` (6 MB) is not used by any scene but is very probably exported. [Code] / [Inferred]
 
 ## 10. Android export
