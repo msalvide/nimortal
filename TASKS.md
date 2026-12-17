@@ -541,3 +541,38 @@ Reading:
 - Option A: the Guardian scene carries no script; `main.gd` listens to its AnimationPlayer, so re-exports from Blender are safe.
 - B22 fixed: on a win the end sequence waits for the last fire to go out (`fire_out` signal of `vase.gd`).
 - Also in this task: the user's low-poly redesign committed (`44dadde`).
+
+---
+
+# Task 9: Low-poly Guardian with its facial animation — In progress (2026-12-17)
+
+## Origin
+
+- Review of 2026-12-17: the Guardian head had ≈ 144 k triangles and 52 shape keys (budget in `docs/en/06_art_budget.md`: 10–20 k); `guardian.tscn` was 116 MB of text, `nimGuardian.glb` 92 MB.
+- User 2026-12-17: made `Blender/guardian.blend` (Guardian only, no textures, with its animations); asked Claude to reduce it in Blender if possible, else the mesh and animations would be replaced.
+
+## Analysis (2026-12-17)
+
+- One mesh, 72,003 vertices / 143,820 triangles, 51 ARKit shape keys + Basis; NLA actions `win`/`lose` (84 frames at 24 fps = 3.5 s) animate only 20 shape keys plus a head rotation.
+- Method chosen after tests (renders compared in the chat): keep the 20 used keys; store their offsets as point attributes; Decimate (Collapse); rebuild the keys from the carried offsets. Rejected: binding by nearest surface (lip vertices followed the wrong lip) and protecting the mouth with a weighted vertex group (it collapsed the rest of the head).
+- Known limit: the inside of the open mouth shows a few jagged triangles at close range (texture streaks with the unshaded material; the original bake already streaks there).
+
+## Decisions
+
+- 2026-12-17 (user): 20 k triangles; save the result and do the Godot export too.
+- 2026-12-17 (Claude, proposed; user did not object): this is Task 9; clean-up becomes Task 10, documentation Task 11.
+
+## Steps
+
+- [x] Scripts in the project: `Blender/tools/decimate_guardian.py` (builds the low-poly .blend from `guardian.blend`), `Blender/tools/export_guardian_glb.py` (.glb with shape keys, one animation per NLA track).
+- [x] `Blender/guardian_lowpoly.blend`: 20,000 triangles, 10,047 vertices, 20 shape keys, NLA `win`/`lose`. `guardian.blend` unchanged.
+- [x] `app/glb/guardian/nimGuardian.glb` replaced: 92 MB → 6 MB.
+- [x] `app/scenes/guardian.tscn` rebuilt (headless Godot script): new head mesh (same bounds as the old one, so same placement); animations taken from the new .glb (20 blend-shape tracks; old ones had 51 + rotation) with the user's mapping `playerWin` ← "lose", `playerLose` ← "win"; the head-rotation track copied from the old animations (the .glb export did not carry it); helmet, neck dress, materials, transforms unchanged; UIDs restored by hand after the save. 116 MB → 8.3 MB.
+- [x] Headless checks: win → doors → final scene → reset; B22 timing unchanged (`playerWin` at +2.51 s); no errors.
+- [x] A11 (debug APK, Compatibility): APK 244 → 93 MB; cold start 8.3 → 5.5 s (3 runs: 5.5 / 5.6 / 5.4 s); 60 fps in the main view. Not measured: fps during the Guardian close-up.
+- [ ] User: check the Guardian in the editor (look, win and lose expressions, head rotation, texture).
+- [ ] Commit and push.
+
+## Result
+
+(pending)
