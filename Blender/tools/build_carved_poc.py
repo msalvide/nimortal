@@ -10,8 +10,10 @@ Blender (x, y, z) = Godot (x, -z, y). The game camera looks along -X.
 
 Run (repository root):
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup \
-      --python Blender/tools/build_carved_poc.py -- [render_dir]
+      --python Blender/tools/build_carved_poc.py -- [--cliff-only] [render_dir]
 Writes Blender/NimortalCarved.blend and, with render_dir, two preview renders.
+--cliff-only opens the existing NimortalCarved.blend and replaces only the cliff
+mesh, keeping every other change made by hand in that file.
 """
 import math
 import os
@@ -27,7 +29,8 @@ SOURCE = os.path.join(ROOT, "Blender", "Nimortal.blend")
 OUTPUT = os.path.join(ROOT, "Blender", "NimortalCarved.blend")
 TEXTURES = os.path.join(ROOT, "app", "textures")
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-RENDER_DIR = args[0] if args else None
+CLIFF_ONLY = "--cliff-only" in args
+RENDER_DIR = next((a for a in args if not a.startswith("--")), None)
 
 
 def g2b(x, y, z):
@@ -193,6 +196,79 @@ def flat_material(name, color, rough=0.9):
     return mat
 
 
+# --- cliff ----------------------------------------------------------------------
+FRONT_X = 4.4                 # where the old flat backdrop stood
+
+
+def cliff_mesh():
+    """A displaced sheet facing the camera (+X), with an alcove for the temple.
+
+    Shapes stretched vertically, like the target: broad buttresses, vertical
+    fluting, sharp erosion gullies, a few horizontal ledges; leaning back higher up.
+    """
+    SHEET_Y, SHEET_Z0, SHEET_Z1 = 34.0, -4.0, 30.0
+    RES_Y, RES_Z = 220, 130
+    bm = bmesh.new()
+    verts = []
+    for j in range(RES_Z + 1):
+        z = SHEET_Z0 + (SHEET_Z1 - SHEET_Z0) * j / RES_Z
+        row = []
+        for i in range(RES_Y + 1):
+            y = -SHEET_Y + 2 * SHEET_Y * i / RES_Y
+            big = noise.fractal(Vector((y * 0.07, z * 0.022, 1.0)), 0.6, 2.0, 4) * 4.0
+            flute = noise.fractal(Vector((y * 0.45, z * 0.05, 5.0)), 0.5, 2.0, 3) * 1.1
+            g = noise.noise(Vector((y * 0.16, z * 0.018, 9.0)))
+            gully = -((1.0 - abs(g)) ** 6) * 3.0
+            ledge = max(0.0, noise.noise(Vector((y * 0.05, z * 0.6, 13.0)))) * 0.8
+            grain = noise.fractal(Vector((y * 1.3, z * 0.5, 17.0)), 0.5, 2.0, 2) * 0.18
+            x = FRONT_X + 2.4 + big + flute + gully + ledge + grain - 0.14 * max(0.0, z - 9.0)
+            # alcove: the rock is cut back where the facade stands, with a ragged rim
+            rim = noise.noise(Vector((y * 0.4, z * 0.4, 7.0))) * 0.6
+            if abs(y) < 7.2 + rim and z < 10.6 + rim:
+                x = FRONT_X - 1.0 + grain + flute * 0.1
+            row.append(bm.verts.new((x, y, z)))
+        verts.append(row)
+    for j in range(RES_Z):
+        for i in range(RES_Y):
+            bm.faces.new((verts[j][i], verts[j][i + 1], verts[j + 1][i + 1], verts[j + 1][i]))
+    me = bpy.data.meshes.new("cliff")
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    return me
+
+
+def render_previews(scene):
+    if not RENDER_DIR:
+        return
+    os.makedirs(RENDER_DIR, exist_ok=True)
+    for cam, (w, h), fname in (("CameraGame", (1560, 720), "poc_game.png"), ("CameraWide", (1600, 900), "poc_wide.png")):
+        scene.camera = bpy.data.objects[cam]
+        scene.render.resolution_x, scene.render.resolution_y = w, h
+        scene.render.resolution_percentage = 100
+        scene.render.filepath = os.path.join(RENDER_DIR, fname)
+        bpy.ops.render.render(write_still=True)
+        print("RENDERED", scene.render.filepath)
+
+
+if CLIFF_ONLY:
+    # Keep everything else in the existing file (the user's edits included).
+    bpy.ops.wm.open_mainfile(filepath=OUTPUT)
+    cliff = bpy.data.objects["cliff"]
+    old = cliff.data
+    mats = list(old.materials)
+    cliff.data = cliff_mesh()
+    for m in mats:
+        cliff.data.materials.append(m)
+    bpy.data.meshes.remove(old)
+    print(f"MESH cliff: {sum(len(p.vertices) - 2 for p in cliff.data.polygons)} tris")
+    bpy.ops.wm.save_as_mainfile(filepath=OUTPUT)
+    print("SAVED", OUTPUT)
+    render_previews(bpy.context.scene)
+    sys.exit(0)
+
+
 # --- scene ----------------------------------------------------------------------
 scene = bpy.context.scene
 for o in list(bpy.data.objects):
@@ -237,38 +313,8 @@ for r, row in enumerate(VASE_ROWS):
         v.rotation_euler.z = random.Random(r * 10 + i).uniform(0, math.tau)
 bpy.data.objects.remove(vase_src, do_unlink=True)
 
-# 2. Cliff: a displaced sheet facing the camera (+X), with an alcove for the temple
-SHEET_Y, SHEET_Z0, SHEET_Z1 = 34.0, -4.0, 30.0
-RES_Y, RES_Z = 220, 130
-FRONT_X = 4.4                 # where the old flat backdrop stood
-bm = bmesh.new()
-verts = []
-for j in range(RES_Z + 1):
-    z = SHEET_Z0 + (SHEET_Z1 - SHEET_Z0) * j / RES_Z
-    row = []
-    for i in range(RES_Y + 1):
-        y = -SHEET_Y + 2 * SHEET_Y * i / RES_Y
-        p = Vector((0.0, y * 0.11, z * 0.11))
-        crag = noise.fractal(p * 0.8, 0.6, 2.2, 6) * 4.5           # large buttresses and bays
-        mid = noise.fractal(p * 1.8, 0.5, 2.0, 3) * 0.6            # blocks
-        cols = abs(noise.noise(Vector((y * 0.7, 3.0, z * 0.05)))) * -2.4  # vertical erosion gullies
-        x = FRONT_X + 2.0 + crag + mid + cols - 0.16 * max(0.0, z - 9.0)
-        # alcove: the rock is cut back where the facade stands, with a ragged rim
-        rim = noise.noise(Vector((y * 0.4, z * 0.4, 7.0))) * 0.6
-        in_alcove = abs(y) < 7.2 + rim and z < 10.6 + rim
-        if in_alcove:
-            x = FRONT_X - 1.0 + crag * 0.15 + mid * 0.1
-        row.append(bm.verts.new((x, y, z)))
-    verts.append(row)
-for j in range(RES_Z):
-    for i in range(RES_Y):
-        bm.faces.new((verts[j][i], verts[j][i + 1], verts[j + 1][i + 1], verts[j + 1][i]))
-me = bpy.data.meshes.new("cliff")
-bm.to_mesh(me)
-bm.free()
-cliff = link(bpy.data.objects.new("cliff", me), coll_new)
-for p in cliff.data.polygons:
-    p.use_smooth = True
+# 2. Cliff
+cliff = link(bpy.data.objects.new("cliff", cliff_mesh()), coll_new)
 
 # 3. Temple facade, carved: one block of the same stone, then cuts
 FACE_X = DOOR_FRONT_X + 0.45          # front of the pylons at their base
@@ -390,12 +436,4 @@ for o in coll_new.objects:
 bpy.ops.wm.save_as_mainfile(filepath=OUTPUT)
 print("SAVED", OUTPUT)
 
-if RENDER_DIR:
-    os.makedirs(RENDER_DIR, exist_ok=True)
-    for cam, (w, h), fname in ((cam_game, (1560, 720), "poc_game.png"), (cam_wide, (1600, 900), "poc_wide.png")):
-        scene.camera = cam
-        scene.render.resolution_x, scene.render.resolution_y = w, h
-        scene.render.resolution_percentage = 100
-        scene.render.filepath = os.path.join(RENDER_DIR, fname)
-        bpy.ops.render.render(write_still=True)
-        print("RENDERED", scene.render.filepath)
+render_previews(scene)
