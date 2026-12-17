@@ -614,7 +614,7 @@ Reading:
 
 ---
 
-# Task 11: Documentation update after the redesign — In progress (2026-12-17)
+# Task 11: Documentation update after the redesign — Completed [x] (2026-12-17, v0.1.1)
 
 ## Origin
 
@@ -630,8 +630,8 @@ Reading:
 - [x] English docs 01–06 + README (2026-12-17): rewritten for the current state; new evidence label [Test] for headless runs, owner checks and phone measurements; document 05 keeps every D/B item with its status and adds B25–B29 (B25 black side bars, B26 oversized UI images, B27 win sequence stuck after the redesign — fixed in Task 8, B28 manual Guardian import, B29 stale LFS rules); document 06 gets a "Result (2026-12-17)" section.
 - [x] Spanish mirror 01–06 + README (same sections and tables as the English files; `docs/es/06_art_budget.md` added).
 - [x] `appStatus.md`: entry 17/12/2026 appended (changes since 08/12, corrections D3–D7 to the 05/12 entry, open items; nothing deleted). `CLAUDE.md`: rows counted from the camera (D1); XState line removed (D9). `GODOT_ANDROID_PLAYBOOK.md`: §11 lessons of 2026-12-17.
-- [ ] User review; commit and push.
+- [x] Commit (`1a5ebee`) and push (2026-12-17, at the user's request: "upload the documentation to GitHub").
 
 ## Result
 
-(pending)
+- `docs/en` + `docs/es` (full mirror, 01–06 + README) describe the state after Tasks 2–10; `appStatus.md` entry 17/12/2026; `CLAUDE.md` D1/D9; playbook §11. Pushed to GitHub.

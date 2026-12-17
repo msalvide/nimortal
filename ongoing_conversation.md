@@ -251,4 +251,4 @@ Define Task 10 with the user (scope proposed in chat 2026-12-17).
 2. Then: push; next task to choose (Task C: B5 reset during the end sequence; UI task: B15, B25, B26, D8; fire fade look; store build).
 
 **Resume point**
-Task 11 waiting for the user's review of the documentation.
+Task 11 closed and pushed (2026-12-17). Next: user chooses the next task (Task C, UI task, fire fade look, store build).
