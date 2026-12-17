@@ -582,3 +582,30 @@ Reading:
 - Guardian head 143,820 → 20,000 triangles, 51 → 20 shape keys, expressions and head tilt unchanged (user check).
 - `guardian.tscn` 116 → 8.3 MB, `nimGuardian.glb` 92 → 6 MB; A11 debug APK 244 → 93 MB, cold start 8.3 → 5.5 s, 60 fps in the main view.
 - Reproducible: `Blender/tools/decimate_guardian.py` + `export_guardian_glb.py` (Blender 5.3). Not measured: fps during the Guardian close-up on the A11.
+
+---
+
+# Task 10: Clean-up after the redesign — In progress (2026-12-17)
+
+## Origin
+
+- Review of 2026-12-17: files no scene uses (all exported, `export_filter="all_resources"`), dead code in `main.gd`, perf probe written for the old scene.
+
+## Decisions (user, 2026-12-17)
+
+- Unused files: delete them (option a; they stay in Git history). `glb/guardian/nimGuardian.glb` stays (target of `Blender/tools/export_guardian_glb.py`).
+- Dead code in `main.gd`: remove.
+- Perf probe: update to the new layout (option a).
+- `app_start.txt` (user's Output log from Task 3): delete.
+
+## Steps
+
+- [x] Delete unused files (checked again: no `res://` path or UID reference in scenes, scripts, resources or `project.godot`): `glb/temple.glb`, `templeDoor.glb`, `stairs.glb`, `vase.glb`, `floor.glb`, `guardian/helmet.glb`, `guardian/neckdress.glb`, `textures/environment/*.exr` (4), `videos/finalScene.ogv`, `shaders/texture_UV_transform.gdshader`, `images/sourceLight.png` (with their `.import`/`.uid`); `app_start.txt`. Also 11 orphan `.import` files tracked in Git whose sources were deleted earlier (`glb/pilono*.glb.import`, `glb/helmet*.glb.import`, `glb/neckdress*.glb.import`): same intent as the decision. 39 files removed.
+- [x] `main.gd`: remove `_resolve_vase_node()`, `_selected_symbol`, `locked_out`, old commented `_symbolSelected` versions and emission lines, `ANIMATION NAME` print.
+- [x] Perf probe updated to the new scene: `temple` instead of `pilonoTemple`, no `floor`, no light/shadow configurations; new configuration "Guardian close-up, animation playing" (camera at `cameraGuardian`, `playerLose` restarted when it ends).
+- [x] Headless checks (win, reset, B22, Guardian reset, probe): no errors. A11: APK 93 → 78 MB; cold start 5.5 / 5.5 / 5.3 s; probe: every configuration at the 60 fps cap (full scene 58.6, Guardian close-up with animation 59.8 fps, worst frame 40 ms). Game build reinstalled on the phone after the probe.
+- [ ] Commit and push.
+
+## Result
+
+(pending)

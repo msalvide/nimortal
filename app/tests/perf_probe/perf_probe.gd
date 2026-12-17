@@ -4,30 +4,30 @@ extends Node
 ## on the phone. No taps needed: the sweep runs by itself and prints one line
 ## per configuration to the log (adb logcat -s godot), then a summary.
 ## Every configuration starts again from the full scene.
+## Updated in Task 10 (2026-12-17) for the low-poly scene: no lights or
+## shadows any more (textures are baked), new temple node, Guardian close-up.
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const SETTLE_S := 2.0
 const MEASURE_S := 5.0
-const SCENERY := ["guardian", "pilonoTemple", "mountain", "mountainEntry", "stairs", "floor"]
+const SCENERY := ["guardian", "temple", "mountain", "mountainEntry", "stairs"]
 const CONFIGS := [
 	"full scene",
 	"no Guardian",
 	"no temple",
 	"no mountain",
-	"no stairs + floor",
+	"no stairs",
 	"no vessels",
 	"vessels without fire",
-	"no shadows",
-	"1 light, no shadows",
 	"no MSAA",
 	"3D at 50 % resolution",
 	"vessels + fire only",
-	"vessels only, no fire, no shadows",
+	"vessels only, no fire",
 	"nothing (camera only)",
+	"Guardian close-up, animation playing",
 ]
 
 var _main: Node3D
-var _lights: Array[DirectionalLight3D] = []
 var _saved := {}
 var _results: Array[String] = []
 
@@ -37,14 +37,9 @@ var _results: Array[String] = []
 func _ready() -> void:
 	_main = MAIN_SCENE.instantiate()
 	add_child(_main)
-	for c in _main.get_children():
-		if c is DirectionalLight3D:
-			_lights.append(c)
 	await get_tree().create_timer(3.0).timeout  # let main finish its reset
 	for n in SCENERY + ["symbols"]:
 		_saved[n] = _main.get_node(n).visible
-	for l in _lights:
-		_saved[l.name] = [l.visible, l.shadow_enabled]
 	print("[perf_probe] start; renderer %s; %s" % [
 		RenderingServer.get_current_rendering_method(), OS.get_model_name()])
 	for config in CONFIGS:
@@ -82,33 +77,34 @@ func _apply(config: String) -> void:
 		"no Guardian":
 			_hide(["guardian"])
 		"no temple":
-			_hide(["pilonoTemple"])
+			_hide(["temple"])
 		"no mountain":
 			_hide(["mountain", "mountainEntry"])
-		"no stairs + floor":
-			_hide(["stairs", "floor"])
+		"no stairs":
+			_hide(["stairs"])
 		"no vessels":
 			_hide(["symbols"])
 		"vessels without fire":
 			_set_fire(false)
-		"no shadows":
-			_set_shadows(false)
-		"1 light, no shadows":
-			_set_shadows(false)
-			for i in range(1, _lights.size()):
-				_lights[i].visible = false
 		"no MSAA":
 			get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		"3D at 50 % resolution":
 			get_viewport().scaling_3d_scale = 0.5
 		"vessels + fire only":
 			_hide(SCENERY)
-		"vessels only, no fire, no shadows":
+		"vessels only, no fire":
 			_hide(SCENERY)
 			_set_fire(false)
-			_set_shadows(false)
 		"nothing (camera only)":
 			_hide(SCENERY + ["symbols"])
+		"Guardian close-up, animation playing":
+			# camera where main.gd puts it at the end of a game; the 3.5 s animation
+			# restarts when it ends, so the blend shapes work during the whole measure
+			var cam: Camera3D = _main.get_node("Camera3D")
+			cam.position = _main.cameraGuardian
+			cam.rotation.y = _main.cameraRotationInitial.y + deg_to_rad(0.55)
+			_guardian_ap().play("playerLose")
+			_guardian_ap().animation_finished.connect(_replay)
 
 
 func _hide(names: Array) -> void:
@@ -121,17 +117,23 @@ func _set_fire(on: bool) -> void:
 		vessel.get_node("Area3D/vaseFatuo/fatuo").visible = on
 
 
-func _set_shadows(on: bool) -> void:
-	for l in _lights:
-		l.shadow_enabled = on
+func _guardian_ap() -> AnimationPlayer:
+	return _main.get_node("guardian/nimGuardian/AnimationPlayer")
+
+
+func _replay(_anim: StringName) -> void:
+	_guardian_ap().play("playerLose")
 
 
 func _restore() -> void:
 	for n in SCENERY + ["symbols"]:
 		_main.get_node(n).visible = _saved[n]
-	for l in _lights:
-		l.visible = _saved[l.name][0]
-		l.shadow_enabled = _saved[l.name][1]
+	if _guardian_ap().animation_finished.is_connected(_replay):
+		_guardian_ap().animation_finished.disconnect(_replay)
+	_guardian_ap().stop()
+	var cam: Camera3D = _main.get_node("Camera3D")
+	cam.position = _main.cameraOrigin
+	cam.rotation.y = _main.cameraRotationInitial.y
 	_set_fire(true)
 	get_viewport().msaa_3d = ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")
 	get_viewport().scaling_3d_scale = 1.0

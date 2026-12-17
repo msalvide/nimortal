@@ -54,8 +54,6 @@ var cameraEntryGo = Vector3(31.0, 7.5, 0.0)
 var doorLopen = Vector3(0.0, 0.0, 0.0)
 var doorRopen = Vector3(0.0, 0.0, 0.0)
 
-var _selected_symbol: Variant = null
-
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	EventBus.SymbolSelected.connect(_symbolSelected)
@@ -101,39 +99,6 @@ func _addVases():
 			$symbols.add_child(nimSymbol_instance)
 			symbolCount+=1
 
-#func _symbolSelected(symbol):
-	#if(symbol.is_lit()):
-		#var buttonState = false
-		#symbol.set_meta("selected",!symbol.get_meta("selected"))
-		#$symbols.get_node(NodePath(str(symbol.get_name()) + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission = Color(0.0,1.0,0.0,1.0)
-		#$symbols.get_node(NodePath(str(symbol.get_name()) + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission_intensity = 0.20
-		#$symbols.get_node(NodePath(str(symbol.get_name()) + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission_enabled = ! $symbols.get_node(NodePath(symbol.get_name() + "/Area3D/vaseFatuo")).get_surface_override_material(0).emission_enabled
-		#for item in $symbols.get_children():
-			#if (!item.get_meta("row") == symbol.get_meta("row")):
-				#if(item.get_meta("selected")):
-					#item.set_meta("selected",false)
-					#item.get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
-			#if(item.get_meta("selected")):
-				#buttonState = true
-		#deleteButton.disabled = !buttonState
-		
-#func _symbolSelected(symbol) -> void:
-	#if symbol.is_lit():
-		#var buttonState := false
-		#var new_selected: bool = !symbol.get_meta("selected")
-		#symbol.set_meta("selected", new_selected)
-		#symbol.set_outline_enabled(new_selected)
-#
-		#for item in $symbols.get_children():
-			#if item.get_meta("row") != symbol.get_meta("row"):
-				#if item.get_meta("selected"):
-					#item.set_meta("selected", false)
-					#item.set_outline_enabled(false)
-			#if item.get_meta("selected"):
-				#buttonState = true
-#
-		#deleteButton.disabled = !buttonState
-
 func _symbolSelected(symbol) -> void:
 	if symbol.is_lit():
 		var buttonState := false
@@ -151,17 +116,6 @@ func _symbolSelected(symbol) -> void:
 
 		deleteButton.disabled = !buttonState
 
-func _resolve_vase_node(symbol: Variant) -> Node:
-	# Caso A: 'symbol' ya es el nodo 'vase' (Node3D)
-	if symbol is Node:
-		return symbol
-	# Caso B: 'symbol' es un dato/id/recurso y el nodo tiene una propiedad o método que lo identifica
-	for vase in get_tree().get_nodes_in_group("vases"):
-		if vase.get("symbol") == symbol:
-			return vase
-	return null
-
-
 func _symbolsPlayerDelete(button):
 	deleteButton.disabled = true
 	get_tree().get_root().set_disable_input(true)
@@ -172,8 +126,6 @@ func _symbolsPlayerDelete(button):
 			item.set_meta("selected", false)
 			if item.has_method("set_outline_enabled"):
 				item.set_outline_enabled(false)
-			item.set_meta("locked_out", true) # Bloquea reactivación/selección en esta partida
-			#item.get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
 			item.set_lit(false)
 			var row = item.get_meta("row")
 			symbolsInEachRow[row].erase(int(str(item.get_name())))
@@ -215,16 +167,10 @@ func _play():
 					var symbolPath = NodePath(str(symbolsInEachRow[ind][i]))
 					var target_node = $symbols.get_node(symbolPath)
 					target_node.set_meta("selected", false)
-					target_node.set_meta("locked_out", true)
 					if target_node.has_method("set_outline_enabled"):
 						target_node.set_outline_enabled(true, solver_outline_material)
 					target_node.set_lit(false)
 					symbolsToDelete.append(symbolPath)
-					#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission = Color(1.0,0.0,0.0,1.0)
-					#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_intensity = 0.20
-					#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = true
-					#$symbols.get_node(symbolPath).set_lit(false)
-					#symbolsToDelete.append(symbolPath)
 				symbolsInEachRow[ind] = symbolsInEachRow[ind].slice(symbolsForRows[ind] - safe)
 				symbolsForRows[ind] = safe
 			else:
@@ -240,13 +186,8 @@ func _play():
 		randomSymbols = rng.randi_range(1,symbolsInEachRow[row].size())
 		for i in randomSymbols:
 			var symbolPath = NodePath(str(symbolsInEachRow[row][i]))
-			#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission = Color(1.0,0.0,0.0,1.0)  # same red as the winning move (decision 2026-12-08)
-			#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_intensity = 0.20  # B17
-			#$symbols.get_node(symbolPath).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = true
-			#$symbols.get_node(symbolPath).set_lit(false)
 			var target_node = $symbols.get_node(symbolPath)
 			target_node.set_meta("selected", false)
-			target_node.set_meta("locked_out", true)
 			if target_node.has_method("set_outline_enabled"):
 				target_node.set_outline_enabled(true, solver_outline_material)
 			target_node.set_lit(false)
@@ -316,11 +257,8 @@ func _reset():
 	
 	for item in $symbols.get_children():
 		item.set_meta("selected", false)
-		if item.has_meta("locked_out"):
-			item.set_meta("locked_out", false)
 		if item.has_method("set_outline_enabled"):
 			item.set_outline_enabled(false)
-		#item.get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
 		item.set_lit(false, false)
 	if(randomButton.button_pressed):
 		var addName = [0,8,17,25]
@@ -370,7 +308,6 @@ func _symbolsEmittingOff(symbolsOff) -> void:
 		var target_node := $symbols.get_node_or_null(symbolsOff[i])
 		if target_node != null and target_node.has_method("set_outline_enabled"):
 			target_node.set_outline_enabled(false)
-		#$symbols.get_node(symbolsOff[i]).get_node("Area3D/vaseFatuo").get_surface_override_material(0).emission_enabled = false
 	get_tree().get_root().set_disable_input(false)
 	
 func _activeGuardianAnimation(p):
@@ -391,7 +328,6 @@ func _randomButton(button):
 	randomButtonActive = !randomButtonActive
 	
 func _guardianAnimationFinished(animationName):
-	print('ANIMATION NAME ',animationName )
 	if(animationName != "playerWin"):
 		pass
 	else:
