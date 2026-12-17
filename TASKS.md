@@ -604,7 +604,8 @@ Reading:
 - [x] `main.gd`: remove `_resolve_vase_node()`, `_selected_symbol`, `locked_out`, old commented `_symbolSelected` versions and emission lines, `ANIMATION NAME` print.
 - [x] Perf probe updated to the new scene: `temple` instead of `pilonoTemple`, no `floor`, no light/shadow configurations; new configuration "Guardian close-up, animation playing" (camera at `cameraGuardian`, `playerLose` restarted when it ends).
 - [x] Headless checks (win, reset, B22, Guardian reset, probe): no errors. A11: APK 93 → 78 MB; cold start 5.5 / 5.5 / 5.3 s; probe: every configuration at the 60 fps cap (full scene 58.6, Guardian close-up with animation 59.8 fps, worst frame 40 ms). Game build reinstalled on the phone after the probe.
-- [ ] Commit and push.
+- [x] Commit and push (`e303b05`, pushed 2026-12-17).
+- [ ] User: open the editor once (it drops the cache of the deleted files) and play a game; no errors expected.
 
 ## Result
 
