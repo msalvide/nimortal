@@ -753,3 +753,34 @@ Reading:
 - 12 project tests in `app/tests/` with one runner (≈ 41 s, exit code 1 on failure); each proven able to fail.
 - B11 (board kept three times) left as it is by decision.
 - Side effect to decide later: cold-start timing used Godot's "reset" print as its end marker; that print is gone, so the next measurement needs another marker.
+
+---
+
+# Task 15: Fire look — faster fade with a random mask, conical flame — In progress (2026-12-17)
+
+## Origin
+
+- User, Task 6 (2026-12-08): the fade-out is "too vertical and a bit slow"; idea: faster fade plus a second, random mask, so random parts of the flame disappear while the bottom-to-top fade goes on.
+- User, 2026-12-17: chose this task; also wants the flame slightly wider at the base than at the top ("conical"); today it looks completely vertical.
+
+## Analysis (2026-12-17, code read)
+
+- `quadMeshShader.gdshader`: the flame's width comes from `mask_texture`, a `CurveTexture` (0 at x = 0.23, 1 at x = 0.50, 0 at x = 0.78) sampled only across the quad, so the outline is the same at every height → vertical look.
+- Fade: `vase.gd` moves `dissolve_amount` 0 → 1 in `dissolve_duration` = 1.5 s; the shader cuts from the base upwards. `dissolve_softness` is 0 in `vase.tscn`, so the cut is a sharp line and its noise term has no effect.
+- Each vessel has its own material (`resource_local_to_scene`), so per-vessel random values are possible.
+- `noise_texture` values lie between ≈ 0.46 and 1 (colour ramp), which a random mask has to normalise.
+
+## Decisions
+
+(pending)
+
+## Steps
+
+- [ ] Shader: cone width (base/top) and random fade mask as uniforms; defaults keep today's look.
+- [ ] Comparison images of the options; user chooses values and fade time.
+- [ ] Apply the chosen values; tests; user check in the editor and on the A11.
+- [ ] Docs, commit and push.
+
+## Result
+
+(pending)
