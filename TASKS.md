@@ -544,7 +544,7 @@ Reading:
 
 ---
 
-# Task 9: Low-poly Guardian with its facial animation — In progress (2026-12-17)
+# Task 9: Low-poly Guardian with its facial animation — Completed [x] (2026-12-17, v0.1.1)
 
 ## Origin
 
@@ -574,9 +574,11 @@ Reading:
   - Cause (Claude's bugs in the first version of the tools): `decimate_guardian.py` did not copy the shape keys' static values (`mouthSmileLeft` stayed at 1.0) and created the object NLA strips 1–2 frames long; the glTF export in NLA-track mode then baked most shape-key tracks to one constant key at 0 s. The reset was a symptom: `stop()` rewinds to frame 0, and frame 0 *was* the expression.
   - Fix: animations in `guardian.tscn` taken from the previous `guardian.tscn` (the user's own export), minus the 31 tracks of removed shape keys (all ≤ 0.01). Tools fixed: static values and strip timing copied; export in ACTIONS mode with the NLA muted during export. The new `.glb` now matches those animations exactly (max difference 0.0 sampled every 0.1 s, 21/21 tracks incl. the head rotation).
   - Headless checks again: expressions as before (e.g. `jawOpen` 0.25 at 1.0 s in both), reset after and during an animation returns face and head tilt to neutral, win sequence and B22 timing unchanged.
-- [ ] User check 2: expressions and reset in the editor.
-- [ ] Commit and push.
+- [x] User check 2: expressions and reset in the editor (2026-12-17: "looks perfect").
+- [x] Commit and push (`289ec40`, `11a895c`, pushed 2026-12-17).
 
 ## Result
 
-(pending)
+- Guardian head 143,820 → 20,000 triangles, 51 → 20 shape keys, expressions and head tilt unchanged (user check).
+- `guardian.tscn` 116 → 8.3 MB, `nimGuardian.glb` 92 → 6 MB; A11 debug APK 244 → 93 MB, cold start 8.3 → 5.5 s, 60 fps in the main view.
+- Reproducible: `Blender/tools/decimate_guardian.py` + `export_guardian_glb.py` (Blender 5.3). Not measured: fps during the Guardian close-up on the A11.

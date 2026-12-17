@@ -221,3 +221,22 @@ When the user returns with art updates: read this file and `TASKS.md`; first app
 1. User: open the editor (now Compatibility), win a game, check doors/camera/final scene and reset (Task 7 PC check + Task 8 test).
 2. User decision: how to commit the redesign (art files, scenes, user's `main.gd`/`vase.gd` changes) together with Task 8.
 3. Then Task 9 (clean-up), Task 10 (documentation).
+
+**Update (2026-12-17, Tasks 8 closed, Task 9)**
+- Task 8 closed: user checked the win sequence, entry light (user fix, `9d6d901`) and B22 (`0d15d9d`); pushed.
+- Task 9 (Guardian low-poly): 20 k triangles / 20 shape keys via `Blender/tools/decimate_guardian.py`; `guardian.tscn` 116 → 8.3 MB; A11: APK 93 MB, cold start 5.5 s, 60 fps in the main view. Commit `289ec40` (not pushed).
+
+**Open items**
+1. User: check the new Guardian in the editor (expressions, head rotation, texture).
+2. Then Task 10 (clean-up), Task 11 (documentation EN/ES + `appStatus.md`), Task C (B5, B7).
+
+**Update (2026-12-17, Task 9 closed)**
+- First low-poly export lost the expressions (bugs in Claude's tools); fixed with the original animations restored and the tools corrected (`11a895c`). User: "looks perfect". Task 9 closed and pushed.
+
+**Open items**
+1. Task 10: clean-up (unused files, dead code in `main.gd`, perf probe).
+2. Task 11: documentation (EN/ES docs, `appStatus.md`, `CLAUDE.md` D3–D9 incl. the XState line).
+3. Later: Task C (B5, B7), fire fade look, UI task (black bars, reset centring, `settingButton`, B15); fps during the Guardian close-up on the A11.
+
+**Resume point**
+Define Task 10 with the user (scope proposed in chat 2026-12-17).
