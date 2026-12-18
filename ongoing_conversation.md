@@ -360,3 +360,16 @@ Task 16: user feedback on the ground.
 
 **Resume point**
 Task 16: user feedback on the cliff/temple tweaks, then plan the bake.
+
+**Update (2026-12-18, bake)**
+- User: keep the cliff/temple tweaks; bake decisions 1 A, 2 A, 3 ledge in the cliff texture, 4 as now, 5 replace assets in place (recorded in TASKS.md).
+- `Blender/tools/bake_carved.py` written and run (≈ 11 min): cliff card 3,584 tris + 1024² texture; temple 487 tris + 1024² texture; OBJ meshes in `app/meshes/carved/`. Not yet wired into the game scenes.
+- Found: Cycles no faster on the GTX 1080 than the CPU (OptiX needs a newer NVIDIA driver); CPU + OptiX + CUDA together stalled renders (≈ 1 h lost).
+- **Problem:** the bake overwrote `app/textures/templeMaterial.png`, which held the user's uncommitted change; no copy kept by Claude.
+
+**Open items**
+1. User: was the uncommitted `templeMaterial.png` needed (can it be re-made from `Nimortal.blend`)? Restore the committed version from Git?
+2. Then: wire mesh + textures into `main.tscn`/`temple.tscn`, silhouette and win-sequence checks, tests, A11.
+
+**Resume point**
+Task 16 bake step 2: user answer on the temple texture, then Godot integration.
