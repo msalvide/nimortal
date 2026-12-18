@@ -347,3 +347,16 @@ Task 16: user feedback on the temple-pass previews.
 
 **Resume point**
 Task 16: user feedback on the ground.
+
+**Update (2026-12-18, camera, cliff and temple tweaks)**
+- User: ground kept as is. Camera for future renders: same front view as the game camera for now; help content not decided.
+- Idea for later (user): automatic introduction on the first launch only (not on reset), also telling the legend of the Nim civilization and the fountain of eternal life. Not a task yet.
+- Done: `CameraRender` in the file (game view, 1920×1080, active camera); cliff warmer with fine weathered lumps; fainter temple joints. Previews: scratchpad `carve/t1/` (`poc_render.png`, `poc_wide.png`, `poc_game.png`).
+
+**Open items**
+1. User: judge the cliff and temple tweaks.
+2. Then: baking, reduction (cliff 57k tris), export to Godot, A11 perf probe.
+3. Later: first-launch introduction / help (legend of the Nim civilization, fountain of eternal life).
+
+**Resume point**
+Task 16: user feedback on the cliff/temple tweaks, then plan the bake.

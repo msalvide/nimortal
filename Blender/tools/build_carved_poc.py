@@ -264,8 +264,8 @@ def cliff_material():
     big.inputs["Detail"].default_value = 4.0
     L(coord.outputs["Object"], big.inputs["Vector"])
     tone = node(nt, "ShaderNodeValToRGB", (-550, 300))
-    tone.color_ramp.elements[0].color = (0.36, 0.24, 0.13, 1)
-    tone.color_ramp.elements[1].color = (0.74, 0.58, 0.38, 1)
+    tone.color_ramp.elements[0].color = (0.40, 0.25, 0.12, 1)
+    tone.color_ramp.elements[1].color = (0.83, 0.61, 0.36, 1)
     tone.color_ramp.elements[0].position = 0.35
     tone.color_ramp.elements[1].position = 0.65
     L(big.outputs["Fac"], tone.inputs["Fac"])
@@ -320,7 +320,17 @@ def cliff_material():
     hsum.inputs[1].default_value = 0.3
     L(grain.outputs["Fac"], hsum.inputs[0])
     L(rough.outputs["Fac"], hsum.inputs[2])
-    L(hsum.outputs["Value"], bmp.inputs["Height"])
+    # fine detail: small weathered lumps (rounded cells), as in the target
+    lumps = node(nt, "ShaderNodeTexVoronoi", (200, -800))
+    lumps.feature = "SMOOTH_F1"
+    lumps.inputs["Scale"].default_value = 3.5
+    lumps.inputs["Randomness"].default_value = 0.9
+    L(coord.outputs["Object"], lumps.inputs["Vector"])
+    hsum2 = node(nt, "ShaderNodeMath", (450, -800), operation="MULTIPLY_ADD")
+    hsum2.inputs[1].default_value = -0.35      # cell centres raised
+    L(lumps.outputs["Distance"], hsum2.inputs[0])
+    L(hsum.outputs["Value"], hsum2.inputs[2])
+    L(hsum2.outputs["Value"], bmp.inputs["Height"])
     mul_r = node(nt, "ShaderNodeMapRange", (450, -650))
     mul_r.inputs["To Min"].default_value = 0.75
     mul_r.inputs["To Max"].default_value = 1.15
@@ -335,11 +345,35 @@ def cliff_material():
     return mat
 
 
+def ensure_render_camera(scene):
+    """CameraRender: for help and presentation images (user, 2026-12-18).
+    For now the game's view (main.tscn Camera3D: Godot (71, 14, 0), pitch -10°,
+    vertical fov 12°) at 1920×1080; it is the scene's active camera, so a plain
+    F12 in Blender renders it. Kept if it already exists (it may be moved by hand)."""
+    if "CameraRender" not in bpy.data.objects:
+        cam = bpy.data.objects.new("CameraRender", bpy.data.cameras.new("CameraRender"))
+        bpy.data.collections["carved"].objects.link(cam)
+        cam.location = g2b(71.0, 14.0, 0.0)
+        cam.rotation_euler = (math.radians(80), 0.0, math.radians(90))
+        cam.data.sensor_fit = "VERTICAL"
+        cam.data.angle = math.radians(12.0)
+        cam.data.clip_end = 500.0
+    scene.camera = bpy.data.objects["CameraRender"]
+    scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
+    scene.render.resolution_percentage = 100
+
+
+def save_file():
+    ensure_render_camera(bpy.context.scene)
+    bpy.ops.wm.save_as_mainfile(filepath=OUTPUT)
+
+
 def render_previews(scene):
     if not RENDER_DIR:
         return
     os.makedirs(RENDER_DIR, exist_ok=True)
-    for cam, (w, h), fname in (("CameraGame", (1560, 720), "poc_game.png"), ("CameraWide", (1600, 900), "poc_wide.png")):
+    for cam, (w, h), fname in (("CameraGame", (1560, 720), "poc_game.png"), ("CameraWide", (1600, 900), "poc_wide.png"),
+                               ("CameraRender", (1920, 1080), "poc_render.png")):
         scene.camera = bpy.data.objects[cam]
         scene.render.resolution_x, scene.render.resolution_y = w, h
         scene.render.resolution_percentage = 100
@@ -405,7 +439,7 @@ def temple_material():
     brick.inputs["Row Height"].default_value = 0.55
     brick.inputs["Color1"].default_value = (1, 1, 1, 1)
     brick.inputs["Color2"].default_value = (0.93, 0.93, 0.93, 1)
-    brick.inputs["Mortar"].default_value = (0.72, 0.72, 0.72, 1)
+    brick.inputs["Mortar"].default_value = (0.84, 0.84, 0.84, 1)
     L(comb.outputs["Vector"], brick.inputs["Vector"])
     # worn edges: pointiness, broken up by noise
     geo = node(nt, "ShaderNodeNewGeometry", (-950, -350))
@@ -459,7 +493,7 @@ def temple_material():
     L(grain.outputs["Fac"], h.inputs[0])
     L(brick.outputs["Fac"], h.inputs[2])
     bmp = node(nt, "ShaderNodeBump", (900, -300))
-    bmp.inputs["Strength"].default_value = 0.35
+    bmp.inputs["Strength"].default_value = 0.2
     bmp.inputs["Distance"].default_value = 0.03
     bmp.invert = True
     L(h.outputs["Value"], bmp.inputs["Height"])
@@ -785,7 +819,7 @@ if "--ground-only" in args:
             bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.collections.remove(c)
     build_ground(bpy.data.collections["carved"])
-    bpy.ops.wm.save_as_mainfile(filepath=OUTPUT)
+    save_file()
     print("SAVED", OUTPUT)
     render_previews(bpy.context.scene)
     sys.exit(0)
@@ -804,7 +838,7 @@ if TEMPLE_ONLY:
     for name in TEMPLE_OBJECTS:
         o = bpy.data.objects[name]
         print(f"MESH {name}: {sum(len(p.vertices) - 2 for p in o.data.polygons)} tris")
-    bpy.ops.wm.save_as_mainfile(filepath=OUTPUT)
+    save_file()
     print("SAVED", OUTPUT)
     render_previews(bpy.context.scene)
     sys.exit(0)
@@ -823,7 +857,7 @@ if CLIFF_ONLY:
         bpy.data.objects["ledge"].data.materials.append(rock)
     bpy.data.meshes.remove(old)
     print(f"MESH cliff: {sum(len(p.vertices) - 2 for p in cliff.data.polygons)} tris")
-    bpy.ops.wm.save_as_mainfile(filepath=OUTPUT)
+    save_file()
     print("SAVED", OUTPUT)
     render_previews(bpy.context.scene)
     sys.exit(0)
@@ -935,7 +969,7 @@ for o in coll_new.objects:
     if o.type == "MESH":
         tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
         print(f"MESH {o.name}: {tris} tris")
-bpy.ops.wm.save_as_mainfile(filepath=OUTPUT)
+save_file()
 print("SAVED", OUTPUT)
 
 render_previews(scene)
