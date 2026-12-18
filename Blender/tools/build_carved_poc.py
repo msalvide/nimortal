@@ -14,7 +14,10 @@ Run (repository root):
 Writes Blender/NimortalCarved.blend and, with render_dir, two preview renders.
 --cliff-only opens the existing NimortalCarved.blend and replaces only the cliff
 mesh and the cliff material (also used by the ledge),
---temple-only does the same for the temple facade, its mouldings and the gate keeping every other change made by hand in that file.
+--temple-only does the same for the temple facade, its mouldings, the gate and
+the temple symbol (decal from Blender/textures/images/templeSymbol.png),
+keeping every other change made by hand in that file.
+Working rule (2026-12-18): Blender closed, or File > Revert, before a run.
 """
 import math
 import os
@@ -350,6 +353,18 @@ TOP_Z = 9.6
 TAPER_X, TAPER_Y = 0.55, 0.45         # how much the pylon top is pulled in
 TEMPLE_OBJECTS = ("temple_facade", "gate_frame", "gate_cornice", "pylon_cornices",
                   "gate_interior", "doorL_preview", "doorR_preview")
+# Temple symbol (the user's image, white symbol on black, no alpha): a decal on
+# the back wall of the gap between the pylons, above the Guardian. Placement
+# copied from the user's hand-made UV map (2026-12-18): planar, uniform scale.
+SYMBOL_IMAGE = os.path.join(ROOT, "Blender", "textures", "images", "templeSymbol.png")
+SYMBOL_UV = "UVMap_templeSymbol"
+BAKE_UV = "UVMap"                     # non-overlapping, for baking
+SYMBOL_WALL_X = FACE_X - 1.4          # back wall of the gap (same cut as below)
+SYMBOL_ORIGIN = (-1.45, 6.82)         # world (y, z) of ...
+SYMBOL_ORIGIN_UV = (0.0624, -0.0379)  # ... this UV
+SYMBOL_UV_PER_M = 0.2993
+SYMBOL_PIGMENT = 0.5                  # how much of the dark stone colour shows
+SYMBOL_DARK = (0.362, 0.251, 0.151, 1.0)
 
 
 def temple_material():
@@ -418,7 +433,20 @@ def temple_material():
         L(col, m.inputs["A"])
         L(fac, m.inputs["B"])
         col = m.outputs["Result"]
-    L(col, bsdf.inputs["Base Color"])
+    # temple symbol: faded dark pigment (white = symbol), clipped outside 0..1
+    uvn = node(nt, "ShaderNodeUVMap", (-250, 650), uv_map=SYMBOL_UV)
+    img = node(nt, "ShaderNodeTexImage", (0, 650), extension="CLIP")
+    img.image = bpy.data.images.load(SYMBOL_IMAGE, check_existing=True)
+    img.image.filepath = "//textures/images/templeSymbol.png"
+    L(uvn.outputs["UV"], img.inputs["Vector"])
+    pig = node(nt, "ShaderNodeMath", (300, 650), operation="MULTIPLY")
+    pig.inputs[1].default_value = SYMBOL_PIGMENT
+    L(img.outputs["Color"], pig.inputs[0])
+    sym = node(nt, "ShaderNodeMix", (550, 450), data_type="RGBA", blend_type="MIX")
+    sym.inputs["B"].default_value = SYMBOL_DARK
+    L(pig.outputs["Value"], sym.inputs["Factor"])
+    L(col, sym.inputs["A"])
+    L(sym.outputs["Result"], bsdf.inputs["Base Color"])
     # bump: joints plus a fine grain
     grain = node(nt, "ShaderNodeTexNoise", (400, -400))
     grain.inputs["Scale"].default_value = 12.0
@@ -433,7 +461,16 @@ def temple_material():
     bmp.inputs["Distance"].default_value = 0.03
     bmp.invert = True
     L(h.outputs["Value"], bmp.inputs["Height"])
-    L(bmp.outputs["Normal"], bsdf.inputs["Normal"])
+    # the symbol is carved: lower where the image is white (user's values)
+    cut = node(nt, "ShaderNodeMath", (650, -600), operation="SUBTRACT")
+    cut.inputs[0].default_value = 1.0
+    L(img.outputs["Color"], cut.inputs[1])
+    bmp2 = node(nt, "ShaderNodeBump", (1000, -600))
+    bmp2.inputs["Strength"].default_value = 1.0
+    bmp2.inputs["Distance"].default_value = 0.15
+    L(cut.outputs["Value"], bmp2.inputs["Height"])
+    L(bmp.outputs["Normal"], bmp2.inputs["Normal"])
+    L(bmp2.outputs["Normal"], bsdf.inputs["Normal"])
     L(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
@@ -509,10 +546,15 @@ def build_temple(coll):
         for p in o.data.polygons:
             p.material_index = 0
         o.data.materials.append(stone)
+        if o is not temple:   # same material: give the symbol nothing to show here
+            uvl = o.data.uv_layers.new(name=SYMBOL_UV)
+            for d in uvl.data:
+                d.uv = (-1.0, -1.0)
     inner.data.materials.append(dark)
     for d in doors:
         d.data.materials.append(wood)
-    # UVs on the facade, for the inscriptions the user will add later
+    # UVs on the facade: a non-overlapping map for baking ...
+    temple.data.uv_layers.new(name=BAKE_UV)
     bpy.ops.object.select_all(action="DESELECT")
     temple.select_set(True)
     bpy.context.view_layer.objects.active = temple
@@ -520,11 +562,28 @@ def build_temple(coll):
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.02)
     bpy.ops.object.mode_set(mode="OBJECT")
+    # ... and the symbol's planar map, only on the gap's back wall (elsewhere
+    # outside 0..1, so the clipped image leaves the stone as it is)
+    sym = temple.data.uv_layers.new(name=SYMBOL_UV)
+    temple.data.uv_layers.active = temple.data.uv_layers[BAKE_UV]
+    y0, z0 = SYMBOL_ORIGIN
+    u0, v0 = SYMBOL_ORIGIN_UV
+    walls = 0
+    for p in temple.data.polygons:
+        on_wall = p.normal.x > 0.99 and abs(p.center.x - SYMBOL_WALL_X) < 1e-3
+        walls += on_wall
+        for li in p.loop_indices:
+            co = temple.data.vertices[temple.data.loops[li].vertex_index].co
+            sym.data[li].uv = ((u0 + (co.y - y0) * SYMBOL_UV_PER_M, v0 + (co.z - z0) * SYMBOL_UV_PER_M)
+                               if on_wall else (-1.0, -1.0))
+    print(f"SYMBOL wall faces: {walls}")
 
 
 if TEMPLE_ONLY:
     # Keep everything else in the existing file (the user's edits included).
     bpy.ops.wm.open_mainfile(filepath=OUTPUT)
+    if bpy.context.object and bpy.context.object.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")    # file saved in Edit mode
     coll = bpy.data.collections["carved"]
     for name in TEMPLE_OBJECTS + ("cornice",):
         if name in bpy.data.objects:

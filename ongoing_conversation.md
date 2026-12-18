@@ -314,3 +314,25 @@ Task 15 closed and pushed.
 
 **Resume point**
 Task 16, step "DECISION PENDING": ask the user A/B/C for the temple pass, then continue with the symbol fixes and the ground.
+
+---
+
+### 2026-12-18
+
+**Decisions (user, 2026-12-18)**
+- Task 16 temple pass: option A (`--temple-only` rebuilds the symbol too).
+- Symbol fixes accepted; working rule accepted (Blender closed or File > Revert before a script run; the user says when a save must be kept).
+- The ground is not seen while playing: it appears only in rendered images (help section, presentation); no ground in `main.tscn`.
+
+**Done**
+- `NimortalCarved.blend` had a newer save (2026-12-18 15:23) with Extension Clip and a carved bump already on the symbol. Backup: scratchpad `carve/NimortalCarved_2026-12-18_1523.blend` (temporary folder).
+- `templeSymbol.png` has no alpha (white on black), so Color stays the mix factor.
+- `build_carved_poc.py --temple-only` now rebuilds the symbol: planar UV map on the gap's back wall (placement copied from the user's map), separate bake UV map `UVMap`, pigment 0.5, carved bump. Run on the file; previews checked by Claude.
+
+**Open items**
+1. User: judge the previews (game camera, wide view); the symbol's top is cut by the game camera (as in the user's placement).
+2. Commit `NimortalCarved.blend`? (user's file, untracked).
+3. Next: ground for renders only; cliff/temple tweaks; baking, reduction, export, A11 probe.
+
+**Resume point**
+Task 16: user feedback on the temple-pass previews.
