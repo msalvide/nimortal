@@ -336,3 +336,14 @@ Task 16, step "DECISION PENDING": ask the user A/B/C for the temple pass, then c
 
 **Resume point**
 Task 16: user feedback on the temple-pass previews.
+
+**Update (2026-12-18, ground)**
+- User: symbol position fine; commit `NimortalCarved.blend` (done, `085a6a2`, LFS); ground next.
+- Ground first pass (render-only) via `--ground-only`: lumpy sand with ripples and grit, 293 stones, 72 dry shrubs; nothing under the stairs. The two saved cameras show little ground; checked on two temporary views (scratchpad `carve/g1/ground_front.png`, `ground_close.png`).
+
+**Open items**
+1. User: judge the ground (and whether a camera for help/presentation images should be saved in the file).
+2. Then: cliff/temple tweaks (fainter ashlar joints, cliff fine detail, warmer sunlit tone); baking, reduction (cliff 57k tris), export, A11 probe.
+
+**Resume point**
+Task 16: user feedback on the ground.

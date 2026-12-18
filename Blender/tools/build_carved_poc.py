@@ -12,6 +12,8 @@ Run (repository root):
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup \
       --python Blender/tools/build_carved_poc.py -- [--cliff-only] [render_dir]
 Writes Blender/NimortalCarved.blend and, with render_dir, two preview renders.
+--ground-only replaces the ground and its rocks and shrubs (render-only scenery:
+help and presentation images; the game has no ground).
 --cliff-only opens the existing NimortalCarved.blend and replaces only the cliff
 mesh and the cliff material (also used by the ledge),
 --temple-only does the same for the temple facade, its mouldings, the gate and
@@ -579,6 +581,216 @@ def build_temple(coll):
     print(f"SYMBOL wall faces: {walls}")
 
 
+# --- ground (render-only: help and presentation images, never in main.tscn) ----
+GROUND_OBJECTS = ("ground",)
+DRESSING = "ground_dressing"          # collection of rocks and shrubs
+
+
+def ground_mesh():
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=120, y_segments=120, size=60.0)
+    for v in bm.verts:
+        p = v.co.copy()
+        v.co.z = (-3.05 + noise.fractal(p * 0.15, 0.6, 2.0, 4) * 0.25
+                  + noise.noise(p * 0.9) * 0.04)            # small lumps
+        v.co.x += 20.0
+    me = bpy.data.meshes.new("ground")
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    return me
+
+
+def ground_material():
+    """Dry packed sand: pale dust over a warmer base, wind ripples, darker grit."""
+    mat = bpy.data.materials.new("sand_v2")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    L = nt.links.new
+    out = node(nt, "ShaderNodeOutputMaterial", (1200, 0))
+    bsdf = node(nt, "ShaderNodeBsdfPrincipled", (950, 0))
+    bsdf.inputs["Roughness"].default_value = 0.95
+    coord = node(nt, "ShaderNodeTexCoord", (-1100, 0))
+    big = node(nt, "ShaderNodeTexNoise", (-850, 300))
+    big.inputs["Scale"].default_value = 0.12
+    big.inputs["Detail"].default_value = 4.0
+    L(coord.outputs["Object"], big.inputs["Vector"])
+    tone = node(nt, "ShaderNodeValToRGB", (-600, 300))
+    tone.color_ramp.elements[0].color = (0.50, 0.37, 0.23, 1)
+    tone.color_ramp.elements[1].color = (0.78, 0.65, 0.48, 1)
+    tone.color_ramp.elements[0].position = 0.35
+    tone.color_ramp.elements[1].position = 0.65
+    L(big.outputs["Fac"], tone.inputs["Fac"])
+    # fine grit: dark specks
+    grit = node(nt, "ShaderNodeTexVoronoi", (-850, 0))
+    grit.inputs["Scale"].default_value = 40.0
+    L(coord.outputs["Object"], grit.inputs["Vector"])
+    gr = node(nt, "ShaderNodeMapRange", (-600, 0))
+    gr.inputs["From Min"].default_value = 0.0
+    gr.inputs["From Max"].default_value = 0.12
+    gr.inputs["To Min"].default_value = 0.6
+    L(grit.outputs["Distance"], gr.inputs["Value"])
+    mul = node(nt, "ShaderNodeMix", (-300, 200), data_type="RGBA", blend_type="MULTIPLY")
+    mul.inputs["Factor"].default_value = 1.0
+    L(tone.outputs["Color"], mul.inputs["A"])
+    L(gr.outputs["Result"], mul.inputs["B"])
+    L(mul.outputs["Result"], bsdf.inputs["Base Color"])
+    # wind ripples (across the view, distorted) plus grain, as bump only
+    rip = node(nt, "ShaderNodeTexWave", (-850, -300))
+    rip.bands_direction = "Y"
+    rip.inputs["Scale"].default_value = 0.9
+    rip.inputs["Distortion"].default_value = 8.0
+    rip.inputs["Detail"].default_value = 3.0
+    L(coord.outputs["Object"], rip.inputs["Vector"])
+    fine = node(nt, "ShaderNodeTexNoise", (-850, -550))
+    fine.inputs["Scale"].default_value = 25.0
+    fine.inputs["Detail"].default_value = 6.0
+    L(coord.outputs["Object"], fine.inputs["Vector"])
+    h = node(nt, "ShaderNodeMath", (-450, -400), operation="MULTIPLY_ADD")
+    h.inputs[1].default_value = 0.4
+    L(rip.outputs["Fac"], h.inputs[0])
+    L(fine.outputs["Fac"], h.inputs[2])
+    bmp = node(nt, "ShaderNodeBump", (600, -300))
+    bmp.inputs["Strength"].default_value = 0.6
+    bmp.inputs["Distance"].default_value = 0.02
+    L(h.outputs["Value"], bmp.inputs["Height"])
+    L(bmp.outputs["Normal"], bsdf.inputs["Normal"])
+    L(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
+def rock_mesh(seed):
+    """A flattened, lumpy, slightly faceted stone (1 m across before scaling)."""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.5)
+    off = Vector((seed * 7.3, seed * 3.1, seed * 5.7))
+    for v in bm.verts:
+        d = 1.0 + noise.noise(v.co * 2.2 + off) * 0.35 + noise.noise(v.co * 6.0 + off) * 0.08
+        v.co *= d
+        v.co.z *= 0.55
+    me = bpy.data.meshes.new(f"rock_{seed}")
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    return me
+
+
+def shrub_mesh(seed):
+    """Dry desert shrub: thin tapered twigs branching from one point."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+
+    def twig(start, direction, length, radius, depth):
+        end = start + direction * length
+        # a 3-sided tapered prism from start to end
+        side = direction.orthogonal().normalized()
+        up = direction.cross(side).normalized()
+        ring = lambda c, r: [bm.verts.new(c + (side * math.cos(a) + up * math.sin(a)) * r)
+                             for a in (0, 2.09, 4.19)]
+        a, b = ring(start, radius), ring(end, radius * 0.35)
+        for i in range(3):
+            bm.faces.new((a[i], a[(i + 1) % 3], b[(i + 1) % 3], b[i]))
+        if depth == 0:
+            return
+        for _ in range(rng.randint(2, 3)):
+            d = (direction + Vector((rng.uniform(-0.7, 0.7), rng.uniform(-0.7, 0.7), rng.uniform(-0.1, 0.4)))).normalized()
+            twig(start + direction * length * rng.uniform(0.5, 1.0), d, length * rng.uniform(0.5, 0.7),
+                 radius * 0.55, depth - 1)
+
+    for _ in range(rng.randint(9, 13)):
+        ang = rng.uniform(0, math.tau)
+        d = Vector((math.cos(ang) * 0.7, math.sin(ang) * 0.7, rng.uniform(0.5, 1.0))).normalized()
+        twig(Vector((0, 0, 0)), d, rng.uniform(0.25, 0.4), 0.03, 2)
+    me = bpy.data.meshes.new(f"shrub_{seed}")
+    bm.to_mesh(me)
+    bm.free()
+    return me
+
+
+def build_ground(coll):
+    ground = link(bpy.data.objects.new("ground", ground_mesh()), coll)
+    ground.data.materials.append(ground_material())
+    dress = bpy.data.collections.new(DRESSING)
+    bpy.context.scene.collection.children.link(dress)
+    rock_mat = stone_material("ground_rock", (0.40, 0.29, 0.18), (0.70, 0.56, 0.38), scale=4.0, bump=0.5)
+    shrub_mat = flat_material("dry_shrub", (0.33, 0.27, 0.20), 0.95)
+    rocks = [rock_mesh(s) for s in range(6)]
+    shrubs = [shrub_mesh(s) for s in range(4)]
+    for m in rocks:
+        m.materials.append(rock_mat)
+    for m in shrubs:
+        m.materials.append(shrub_mat)
+    bpy.context.view_layer.update()
+    inv = ground.matrix_world.inverted()
+    rng = random.Random(42)
+
+    def free(x, y, margin):
+        # not under the stairs or the ledge, not inside the cliff
+        if x < DOOR_FRONT_X + 1.2 + margin:
+            return False
+        if x < STAIRS_BOX[1].x + 0.8 + margin and abs(y) < STAIRS_BOX[1].z + 0.8 + margin:
+            return False
+        return True
+
+    def drop(x, y):
+        hit, loc, nrm, _ = ground.ray_cast(inv @ Vector((x, y, 20.0)), Vector((0, 0, -1)))
+        return (ground.matrix_world @ loc, nrm) if hit else (None, None)
+
+    counts = {"rock": 0, "shrub": 0}
+    # stones: many small, few large; denser near the cliff foot and the stairs
+    for i in range(900):
+        x, y = rng.uniform(DOOR_FRONT_X, 48.0), rng.uniform(-28.0, 28.0)
+        size = 0.12 + rng.random() ** 3 * 1.1
+        if not free(x, y, size) or rng.random() < min(0.85, (x - 9.0) / 30.0):
+            continue
+        p, n = drop(x, y)
+        if p is None:
+            continue
+        o = link(bpy.data.objects.new(f"rock.{i:03d}", rng.choice(rocks)), dress)
+        o.location = p - Vector((0, 0, size * 0.12))
+        o.rotation_euler = (rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(0, math.tau))
+        o.scale = (size * rng.uniform(0.8, 1.3), size * rng.uniform(0.8, 1.3), size)
+        counts["rock"] += 1
+    for i in range(90):
+        x, y = rng.uniform(DOOR_FRONT_X, 45.0), rng.uniform(-26.0, 26.0)
+        size = rng.uniform(0.6, 1.4)
+        if not free(x, y, 0.6):
+            continue
+        p, n = drop(x, y)
+        if p is None:
+            continue
+        o = link(bpy.data.objects.new(f"shrub.{i:03d}", rng.choice(shrubs)), dress)
+        o.location = p
+        o.rotation_euler.z = rng.uniform(0, math.tau)
+        o.scale = (size, size, size * rng.uniform(0.7, 1.0))
+        counts["shrub"] += 1
+    tris = sum(len(p.vertices) - 2 for p in ground.data.polygons)
+    print(f"GROUND: {tris} tris, {counts['rock']} rocks, {counts['shrub']} shrubs")
+
+
+if "--ground-only" in args:
+    # Keep everything else in the existing file (the user's edits included).
+    bpy.ops.wm.open_mainfile(filepath=OUTPUT)
+    if bpy.context.object and bpy.context.object.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+    for name in GROUND_OBJECTS:
+        if name in bpy.data.objects:
+            bpy.data.objects.remove(bpy.data.objects[name], do_unlink=True)
+    if DRESSING in bpy.data.collections:
+        c = bpy.data.collections[DRESSING]
+        for o in list(c.objects):
+            bpy.data.objects.remove(o, do_unlink=True)
+        bpy.data.collections.remove(c)
+    build_ground(bpy.data.collections["carved"])
+    bpy.ops.wm.save_as_mainfile(filepath=OUTPUT)
+    print("SAVED", OUTPUT)
+    render_previews(bpy.context.scene)
+    sys.exit(0)
+
+
 if TEMPLE_ONLY:
     # Keep everything else in the existing file (the user's edits included).
     bpy.ops.wm.open_mainfile(filepath=OUTPUT)
@@ -668,22 +880,11 @@ cliff = link(bpy.data.objects.new("cliff", cliff_mesh()), coll_new)
 build_temple(coll_new)
 # rock ledge under the facade and ground
 ledge = box_mesh("ledge", coll_new, Vector((BACK_X, -9.5, -3.2)), Vector((DOOR_FRONT_X + 0.9, 9.5, PLATFORM_Y - 0.05)))
-bpy.ops.object.select_all(action="DESELECT")
-ground = bpy.data.objects.new("ground", bpy.data.meshes.new("ground"))
-coll_new.objects.link(ground)
-gbm = bmesh.new()
-bmesh.ops.create_grid(gbm, x_segments=60, y_segments=60, size=60.0)
-for v in gbm.verts:
-    v.co.z = -3.05 + noise.fractal(v.co * 0.15, 0.6, 2.0, 4) * 0.25
-    v.co.x += 20.0
-gbm.to_mesh(ground.data)
-gbm.free()
+build_ground(coll_new)
 
 # 4. Materials
 cliffstone = cliff_material()
-sand = stone_material("sand", (0.55, 0.42, 0.27), (0.80, 0.66, 0.46), scale=6.0, bump=0.2)
-for o, m in ((ledge, cliffstone), (cliff, cliffstone),
-             (ground, sand)):
+for o, m in ((ledge, cliffstone), (cliff, cliffstone)):
     o.data.materials.append(m)
 
 # 5. Light: warm low sun from the left-front, warm sky

@@ -821,7 +821,9 @@ Reading:
 - [x] Decision (user, 2026-12-18): working rule — Blender closed (or File > Revert) before Claude runs a script on `NimortalCarved.blend`; the user says when a save must be kept. Claude backs up the file before each run.
 - [x] Decision (user, 2026-12-18): the ground is not seen while playing; it will appear only in rendered images (help section, presentation). No ground mesh in `main.tscn`, so it needs no baking, reduction or export.
 - [x] (2026-12-18) Symbol rebuilt by `--temple-only` and run on the file (backup first; Blender closed). Temple pass back: `gate_frame`, `gate_cornice`, `pylon_cornices`, material `sandstone_temple_v2` with the symbol (pigment 0.5, carved bump). Two preview renders checked by Claude; to be judged by the user. Details: back wall of the pylon gap (x 6.14, y ±1.45, z 6.82–9.6), planar UV map `UVMap_templeSymbol` copied from the user's file (0.2993 UV/m, origin y −1.45, z 6.82 → UV 0.0624, −0.0379); bake UV map `UVMap` (smart project) kept separate.
-- [ ] Next after that: ground for the renders only (stones, dry shrubs); optional: fainter ashlar joints; cliff fine detail and warmer sunlit tone; then baking, reduction (cliff 57k tris), export to Godot, perf probe on the A11.
+- [x] (2026-12-18) User: symbol position fine; `NimortalCarved.blend` committed (`085a6a2`); ground next.
+- [x] (2026-12-18) Ground, first pass (render-only): script mode `--ground-only`; ground 120×120 grid with small lumps (28.8k tris), material `sand_v2` (pale dust over warmer base, dark grit, wind ripples as bump); 293 stones (6 shapes, denser near the cliff foot and the stairs); 72 dry shrubs (4 shapes, twigs). Nothing under the stairs. Checked by Claude on two extra camera views (not saved in the file); to be judged by the user.
+- [ ] Next: user's feedback on the ground; optional: fainter ashlar joints; cliff fine detail and warmer sunlit tone; then baking, reduction (cliff 57k tris), export to Godot, perf probe on the A11.
 - [ ] Renders (game camera and wide view) judged by the user; next iteration.
 - [ ] (After approval) export to Godot, keep node paths used by `main.gd`, perf probe on the A11, tests.
 
