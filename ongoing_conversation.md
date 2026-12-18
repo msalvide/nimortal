@@ -295,5 +295,22 @@ Task 14 closed and pushed (2026-12-17).
 2. Cold-start measurement needs a new end marker.
 3. Temple texture (user's work, uncommitted): commit when the user says it is ready.
 
+**Resume point (superseded)**
+Task 15 closed and pushed.
+
+**Update (2026-12-17, Task 16 = visual redesign, proof of concept)**
+- Target: `appVisualTarget.png` (repo root, untracked: user's file). Temple carved into a sandstone cliff, warm low sun.
+- `Blender/tools/build_carved_poc.py` builds `Blender/NimortalCarved.blend` (Nimortal.blend untouched). Modes: full build (overwrites the file), `--cliff-only`, `--temple-only` (replace only those parts). Optional last argument: folder for two preview renders (game camera, wide). Layout taken from the game (`main.tscn`), not from Nimortal.blend.
+- Done: cliff (vertical buttresses, gullies), cliff material (grain, stains, dark crevices), temple pass in the script (gate frame, stepped cornices, v2 material, UVs).
+- User edits in the file: Guardian moved above the lintel, Cycles samples 16, temple symbol (`UVMap_templeSymbol` + nodes).
+- Problem: the user's save replaced the script's temple pass in the file (details in TASKS.md, Task 16).
+- Backup of the file before the cliff runs: scratchpad `carve/NimortalCarved_user_backup.blend` (temporary folder; may be gone).
+
+**Open items**
+1. Task 16: user chooses how to recover the temple pass (A recommended / B / C, see TASKS.md); symbol fixes; working rule for Blender open while scripts run.
+2. Task 16 next: ground, then baking, reduction, export, A11 perf probe.
+3. Not committed (user's work): `Blender/Nimortal.blend`, `app/textures/templeMaterial.png`, `Blender/NimortalCarved.blend`, `appVisualTarget.png`.
+4. Cold-start measurement needs a new end marker; store build, settings screen (D8), Guardian import tool (B28), LFS clean-up (B29).
+
 **Resume point**
-Task 15 closed and pushed; user chooses the next task.
+Task 16, step "DECISION PENDING": ask the user A/B/C for the temple pass, then continue with the symbol fixes and the ground.

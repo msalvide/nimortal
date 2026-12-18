@@ -83,3 +83,7 @@ The entire app is subject to review and potential complete restructuring. The fo
 
 - The fire is now slightly conical (wider at the base) and goes out faster (1.0 s instead of 1.5 s), with soft random patches vanishing while it fades upwards. Values chosen by the owner from comparison images.
 - After Exit or the Android Back button, reopening the app starts a new game (before, it showed the last frame where the player left).
+
+### Update 17/12/2026 (Task 16, in progress)
+
+- Visual redesign started (proof of concept in Blender, not yet in the app): the temple carved into a warm sandstone cliff, after the owner's target image `appVisualTarget.png`. Built by the script `Blender/tools/build_carved_poc.py` into `Blender/NimortalCarved.blend`; the game is unchanged so far.
