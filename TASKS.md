@@ -825,7 +825,22 @@ Reading:
 - [x] (2026-12-18) Ground, first pass (render-only): script mode `--ground-only`; ground 120×120 grid with small lumps (28.8k tris), material `sand_v2` (pale dust over warmer base, dark grit, wind ripples as bump); 293 stones (6 shapes, denser near the cliff foot and the stairs); 72 dry shrubs (4 shapes, twigs). Nothing under the stairs. Checked by Claude on two extra camera views (not saved in the file); to be judged by the user.
 - [x] (2026-12-18) User: ground "looks great", kept as is. Decision (user): a camera for future renders, for now the same front view as the game camera; the help content is not decided yet. Idea for later (user): an automatic introduction on the first launch only (not on reset), also telling the legend of the Nim civilization and the fountain of eternal life.
 - [x] (2026-12-18) Camera `CameraRender` saved in the file (game camera of `main.tscn`: Godot (71, 14, 0), pitch -10°, vertical fov 12°; 1920×1080; active camera, so F12 renders it; kept if moved by hand). Cliff: warmer sunlit tone, fine weathered lumps in the bump. Temple: fainter ashlar joints (mortar 0.84, bump 0.2). Previews checked by Claude; to be judged by the user.
-- [ ] Next: user feedback on cliff and temple tweaks; then baking, reduction (cliff 57k tris), export to Godot, perf probe on the A11.
+- [x] Decision (user, 2026-12-18): keep the cliff and temple tweaks.
+- [x] Decisions (user, 2026-12-18) for bake and reduction (plan reviewed in chat):
+  1. Cliff: A, one camera-facing card: what the game camera sees, projected onto a slightly bent low-poly sheet (≈ 0.5–2 k tris), one texture.
+  2. Temple: A, keep the low-poly mesh with its bake UV map; bake colour with lighting into one texture.
+  3. Ledge and stair sides: baked into the cliff texture.
+  4. Lighting: as now: everything baked into the colour (sun, sky, AO, bump); unshaded materials in Godot.
+  5. Assets: replace `mountainMaterial.png` and `templeMaterial.png` in place (paths, UIDs and scenes kept).
+- [!] Found 2026-12-18: Cycles is no faster on the GTX 1080 than on the CPU here (OptiX: "installed NVIDIA driver is too old"; CUDA small test GPU 2.17 s vs CPU 2.07 s). With CPU + OptiX + CUDA all enabled, a 2400×1000 render did not finish in 20 min. The saved file renders with EEVEE (the user's choice). Bake script: CUDA only, 16 samples by default. Possible user action: update the NVIDIA driver.
+- [x] Bake step 1 (2026-12-18): `Blender/tools/bake_carved.py` (reads `NimortalCarved.blend`, never saves it). Cliff card 3,584 tris, texture rendered from the game camera (wider and taller frame: 2.4:1, fov 15°), 1024²; temple 487 tris (hidden faces removed, door tunnel to x 4.5), Combined bake 2048² → 1024². Masters in `Blender/textures/baked/`, meshes in `app/meshes/carved/` (OBJ). Run time ≈ 11 min (16 samples). Not yet in the game scenes.
+- [!] 2026-12-18: the bake overwrote `app/textures/templeMaterial.png`, which held the user's uncommitted change (last commit of that file: 2026-12-17). No backup was taken by Claude; the committed version is in Git. Reported to the user.
+- [ ] Temple texture: many black islands (faces in full shadow or against the cliff) waste space; to improve later (remove more hidden faces, pack by visible area).
+- [ ] Bake step 2: silhouette check of the card against the 57 k cliff from the game camera and from the win-sequence cameras (Guardian, entry).
+- [ ] Bake step 3: export `.glb` (cliff card, temple in the temple node's local space; door tunnel open to `mountainEntry`).
+- [ ] Bake step 4: Godot: replace meshes and textures; check doors, entry light, Guardian.
+- [ ] Bake step 5: 12 tests; user checks in the editor; A11 export, perf probe (≥ 45 fps), cold start, APK size.
+- [ ] Bake step 6: docs (`appStatus.md`, docs EN/ES 06), commit, push.
 - [ ] Renders (game camera and wide view) judged by the user; next iteration.
 - [ ] (After approval) export to Godot, keep node paths used by `main.gd`, perf probe on the A11, tests.
 
