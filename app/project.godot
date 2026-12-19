@@ -39,6 +39,7 @@ textures/lossless_compression/force_png=true
 lights_and_shadows/use_physical_light_units=true
 textures/default_filters/anisotropic_filtering_level=3
 anti_aliasing/quality/msaa_3d=2
+scaling_3d/scale=0.75
 anti_aliasing/screen_space_roughness_limiter/amount=4.0
 anti_aliasing/screen_space_roughness_limiter/limit=1.0
 textures/decals/filter=0

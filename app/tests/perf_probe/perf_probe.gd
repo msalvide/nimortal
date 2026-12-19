@@ -20,6 +20,7 @@ const CONFIGS := [
 	"no vessels",
 	"vessels without fire",
 	"no MSAA",
+	"3D at 100 % resolution",
 	"3D at 85 % resolution",
 	"3D at 75 % resolution",
 	"3D at 50 % resolution",
@@ -92,6 +93,8 @@ func _apply(config: String) -> void:
 			_set_fire(false)
 		"no MSAA":
 			get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		"3D at 100 % resolution":
+			get_viewport().scaling_3d_scale = 1.0
 		"3D at 85 % resolution":
 			get_viewport().scaling_3d_scale = 0.85
 		"3D at 75 % resolution":
@@ -144,4 +147,4 @@ func _restore() -> void:
 	cam.rotation.y = _main.cameraRotationInitial.y
 	_set_fire(true)
 	get_viewport().msaa_3d = ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")
-	get_viewport().scaling_3d_scale = 1.0
+	get_viewport().scaling_3d_scale = ProjectSettings.get_setting("rendering/scaling_3d/scale", 1.0)

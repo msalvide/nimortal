@@ -548,3 +548,12 @@ User judges the column + exit build on the A11; then make the layout real (UI.ts
 
 **Resume point**
 User check of the button states; then the three pending decisions.
+
+**Update (2026-12-19, cliff 2048, Guardian, 75 %)**
+- Decisions (user, 2026-12-19): buttons work well on the A11; re-bake the cliff at 2048; lower the Guardian (17 cm); 3D resolution 75 %.
+- `bake_carved.py`: card camera follows the new game camera (pitch −9.48°), card fov 15 → 12.5° (25 % taller than the game's 10.01°), render 4915×2048, `mountainMaterial.png` 2048×2048; new `--cliff-only` (temple bake and `templeMaterial.png` untouched). Bake 129 s on CUDA (11 min before the driver update, with the temple).
+- Guardian node y 7.783 → 7.613. `project.godot`: `rendering/scaling_3d/scale=0.75`. Perf probe: new "3D at 100 %" configuration; restores the project's scale instead of 1.0.
+- Screenshots (game, Guardian, entry, entryGo) checked by Claude: card covers every view; bust now sits on the lintel. 13 tests pass. APK 56.3 → 58.4 MB.
+- A11 probe (phone 35.0 → 35.6 °C): full scene 47.6 fps (75 %); 100 % 37.1; 85 % 40.2; 50 % 60.2; no MSAA (at 75 %) 58.6; Guardian close-up 60. Zoom raised the cost (more screen covered by vessels and flames): 75 % now gives 47.6, not 53.
+- Game build `build/nimortal-task16b.apk` installed on the A11.
+- User question: the fire's outer side edge looks too abrupt against the glow; mute it or make it thinner? Discussed below.

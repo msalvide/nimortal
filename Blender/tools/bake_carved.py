@@ -4,7 +4,7 @@ Reads Blender/NimortalCarved.blend (never saves it) and writes:
   Blender/textures/baked/cliff_card_master.png   what the game camera sees of the
                                                 cliff, ledge and sand (wide master)
   Blender/textures/baked/temple_master.png       temple colour with lighting (UV bake)
-  app/textures/mountainMaterial.png               cliff card texture, 1024 x 1024
+  app/textures/mountainMaterial.png               cliff card texture, 2048 x 2048
   app/textures/templeMaterial.png                 temple texture, 1024 x 1024
   app/meshes/carved/mountain_card.obj                cliff card mesh (game world space)
   app/meshes/carved/temple_carved.obj                temple mesh (temple node's local space)
@@ -21,7 +21,7 @@ game's mountainEntry quad, new UV map, Cycles "Combined" bake (decision 4).
 
 Run (repository root, Blender closed):
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup Blender/NimortalCarved.blend \
-      --python Blender/tools/bake_carved.py -- [samples]
+      --python Blender/tools/bake_carved.py -- [samples] [--cliff-only]
 """
 import math
 import os
@@ -43,15 +43,19 @@ BAKED = os.path.join(ROOT, "Blender", "textures", "baked")
 APP_TEX = os.path.join(ROOT, "app", "textures")
 APP_MESH = os.path.join(ROOT, "app", "meshes", "carved")
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-SAMPLES = int(args[0]) if args else 16      # Cycles on the GPU via CUDA (timing 2026-12-19)
-TEX = 1024                                   # budget: 1024 x 1024 (docs/en/06)
+CLIFF_ONLY = "--cliff-only" in args             # Task 16, 2026-12-19: keep the temple bake
+nums = [a for a in args if not a.startswith("--")]
+SAMPLES = int(nums[0]) if nums else 16      # Cycles on the GPU via CUDA (timing 2026-12-19)
+TEX = 1024                                   # temple: 1024 x 1024 (docs/en/06)
+CARD_TEX = 2048                              # cliff: 2048 x 2048 (user, 2026-12-19: sharper edges)
 
-# Game camera (main.tscn): Godot (71, 14, 0), pitch -10 deg, vertical fov 12 deg.
+# Game camera (main.tscn, Task 16 zoom 2026-12-19): Godot (71, 14, 0), pitch -9.48 deg,
+# vertical fov 10.01 deg (was -10 / 12).
 CAM_POS = Vector((71.0, 0.0, 14.0))          # Blender coordinates
-CAM_ROT = (math.radians(80), 0.0, math.radians(90))
-CARD_FOV = math.radians(15.0)                # taller than 12: Guardian close-up
+CAM_ROT = (math.radians(90 - 9.48), 0.0, math.radians(90))
+CARD_FOV = math.radians(12.5)                # 25 % taller than the game (10.01): close-ups
 CARD_ASPECT = 2.4                            # wider than 19.5:9 phones
-CARD_RES = (2400, 1000)
+CARD_RES = (4915, 2048)                      # 2.4:1, 2048 rows for the 2048 texture
 GRID = (64, 28)                              # card resolution (quads)
 # Temple node in main.tscn: scale 1.3 at Godot (6.2991495, 4.864323, 0).
 TEMPLE_NODE = Matrix.Translation((6.2991495, 0.0, 4.864323)) @ Matrix.Scale(1.3, 4)
@@ -181,12 +185,16 @@ print("WROTE", master)
 for o in hidden:
     o.visible_camera = True
 img = bpy.data.images.load(master)
-img.scale(TEX, TEX)
+img.scale(CARD_TEX, CARD_TEX)
 img.filepath_raw = os.path.join(APP_TEX, "mountainMaterial.png")
 img.file_format = "PNG"
 img.save()
 print("WROTE", img.filepath_raw)
 export_obj(card, os.path.join(APP_MESH, "mountain_card.obj"))
+
+if CLIFF_ONLY:
+    print("DONE cliff only (NimortalCarved.blend not saved)")
+    sys.exit(0)
 
 # --- 2. Temple ------------------------------------------------------------------
 parts = []
