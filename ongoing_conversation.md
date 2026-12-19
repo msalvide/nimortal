@@ -587,3 +587,7 @@ User answer: close Task 16 (TASKS.md result, docs EN/ES, appStatus) and push.
 
 **Resume point**
 Task 16 done and pushed. Next: user picks the next task (from the "later" list or new).
+- User (2026-12-19): next task = temple doors texture → Task 17 opened in `TASKS.md` (origin + analysis). Options proposed; waiting for the user's choice.
+
+**Resume point**
+Task 17: user picks door style and method.

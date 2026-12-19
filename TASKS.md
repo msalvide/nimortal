@@ -870,3 +870,27 @@ Reading:
 - First-launch introduction (legend of the Nim civilization, fountain of eternal life; user, 2026-12-18).
 - Settings screen (D8): left-handed mirror of the button column could live there; hidden `settingButton` has a stale offset.
 - Frame-rate drop between Task 10 (58.6 fps) and the pre-carved baseline (45.4 fps): not traced.
+
+---
+
+# Task 17: Temple doors texture — In progress (2026-12-19)
+
+## Origin
+
+- User, 2026-12-19 (Task 16 "Set aside for later"): a more suitable texture for the temple doors.
+
+## Analysis (2026-12-19, code read + Godot screenshots)
+
+- `templeDoor.tscn`: one box, 12 triangles, local 0.59 wide × 2.06 high × 0.47 deep (× 1.3 temple scale); unshaded flat light grey (0.89, 0.87, 0.88), no texture. The box keeps Blender's default cube UVs (front face gets only one square of a cross layout).
+- Two instances `templeDL` / `templeDR` in `temple.tscn`; `main.gd` `_tweendoors` slides them apart 0.3 along Z (sliding doors, not hinged) once the camera reaches the entry; reset slides them back.
+- On screen: small in the play view; in the entry view about 155 × 325 px for the pair on the A11 (1560 px wide). A 256–512² texture is enough.
+- `NimortalCarved.blend` already has `doorL_preview` / `doorR_preview` (flat dark wood, preview only) at the game door place, so the door can be modelled and baked with the same sun as the temple.
+- Behind the doors: black entry and the white strip of light ("source of eternal life"); today the light-grey doors almost match that strip.
+
+## Decisions
+
+(pending)
+
+## Steps
+
+- [ ] Style and method chosen by the user.
