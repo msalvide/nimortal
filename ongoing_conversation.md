@@ -608,3 +608,7 @@ Task 17: user check of the bronze doors on the A11; then docs and close.
 
 **Resume point**
 Task 17: user check (wall without symbol) on the A11; then docs and close.
+- User (2026-12-19): on the A11 the Guardian's head was missing (helmet and neck dress visible). Claude's checks: A11 screenshot confirmed it (app as the user left it, after playing). Same phone: builds `task16c` and `task17` show the head; `task17b` reinstalled and freshly started also shows the head. The two APKs differ only in the temple mesh (rounding in 3 vertices + new UVs). So not reproducible on a fresh start; probably triggered by something during play (Guardian animation / reset?). Not traced yet.
+
+**Resume point**
+Task 17: find when the Guardian's head disappears on the A11 (user's steps); symbol-free wall not yet checked by the user.
