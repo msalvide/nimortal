@@ -410,3 +410,15 @@ Read this section and `TASKS.md` Task 16 ("RESUME HERE"). Ask the user whether t
 
 **Resume point**
 Bake step 2 (silhouette check); Blender closed before any script.
+
+**Update (2026-12-19, bake step 2: outline check)**
+- Script (scratchpad `sil/silhouette.py`, file not saved): each camera rendered twice, A = 57 k cliff + ledge + ground, B = card OBJ with `mountainMaterial.png` unlit. Cameras: game (71, 14, 0), Guardian (32, 12, 0) yaw +0.55°, entry (43.4, 9.2, 0), entryGo (31, 7.5, 0); fov 12°. 8 renders, 90 s (CUDA).
+- Result (checked by Claude): outline matches in all four views; no holes or misplaced edges.
+- Found: (1) entry view: dark wedges at the far left and right of the top stair, where A shows a lit ledge. Probable cause: those spots are hidden behind the stairs from the game camera, so the card texture there holds the stairs' shadow. (2) Guardian and entry views: the cliff is softer (1024² texture magnified). (3) B renders were made with the Standard view transform for the whole frame, so temple and vessels look brighter in B: that comes from the test setup, not the bake.
+
+**Open items**
+1. User: accept the dark wedges (shown only during the win sequence) or fix them in the card bake.
+2. Then bake step 3–4: Godot integration.
+
+**Resume point**
+User decision on the dark wedges; then wire the card and temple into Godot.
