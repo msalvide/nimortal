@@ -47,7 +47,7 @@ Pantalla: viewport base de 1280 × 720, `stretch/mode = "viewport"`, aspecto `ex
 |---|---|---|---|
 | Vasija (`vase.tscn`) | `StandardMaterial3D`, sin sombreado, **local a la escena** | `vaseMaterial.png` 1024² | [Código] |
 | Templo (`temple.tscn`) | sin sombreado | `templeMaterial.png` 1024² (horneado con Cycles, iluminación incluida; Tarea 16) | [Código] |
-| Puertas del templo (`templeDoor.tscn`) | sin sombreado, solo color (gris claro) | — | [Código] |
+| Puertas del templo (`templeDoor.tscn`) | sin sombreado; puerta derecha `uv1_offset` 0.5 (`temple.tscn`) | `templeDoorMaterial.png` 512 × 1024, los frentes de las dos puertas lado a lado (horneado con Cycles por `bake_doors.py`; Tarea 17) | [Código] |
 | Escalinata | sin sombreado | `stairsMaterial.png` 1024² | [Código] |
 | Tarjeta de la montaña (en `main.tscn`) | sin sombreado | `mountainMaterial.png` 2048² (render desde la cámara de juego; Tarea 16) | [Código] |
 | Cabeza, casco y collar del Guardián | sin sombreado | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 512² cada una | [Código] |
@@ -78,7 +78,7 @@ El fuego de partículas (`GPUParticles3D`, 400 partículas por vasija) se abando
 
 ## 6. Mallas y tamaños de los archivos de escena
 
-Las mallas están incrustadas en los `.tscn`, salvo el templo tallado y la tarjeta del acantilado (Tarea 16), que son archivos OBJ en `app/meshes/carved/` creados por `Blender/tools/bake_carved.py`. Los triángulos se leen de los archivos de escena y OBJ (solo la malla de render). [Código]
+Las mallas están incrustadas en los `.tscn`, salvo el templo tallado y la tarjeta del acantilado (Tarea 16) y la puerta del templo (Tarea 17), que son archivos OBJ en `app/meshes/carved/` creados por `Blender/tools/bake_carved.py` y `bake_doors.py`. El símbolo del templo en el muro sobre el Guardián se quitó en la Tarea 17 (`SYMBOL_ON = False` en `build_carved_poc.py`): ahora está en las puertas. Los triángulos se leen de los archivos de escena y OBJ (solo la malla de render). [Código]
 
 | Elemento | Archivo (tamaño) | Triángulos | Instancias | Total |
 |---|---|---|---|---|
@@ -86,7 +86,7 @@ Las mallas están incrustadas en los `.tscn`, salvo el templo tallado y la tarje
 | Cabeza del Guardián | `guardian.tscn` (8,3 MB) | 20.000 (12.352 vértices, 20 blend shapes) | 1 | 20.000 |
 | Casco / collar del Guardián | `guardian.tscn` | 6.320 / 6.100 | 1 | 12.420 |
 | Templo | `meshes/carved/temple_carved.obj` (40 KB) | 487 | 1 | 487 |
-| Puertas del templo | `templeDoor.tscn` (2 KB) | 12 | 2 | 24 |
+| Puertas del templo | `meshes/carved/temple_door.obj` (1 KB) | 12 | 2 | 24 |
 | Escalinata | `stairs.tscn` (23 KB) | 390 | 1 | 390 |
 | Tarjeta de la montaña, entrada, luz | `meshes/carved/mountain_card.obj` (316 KB), `main.tscn` | 3.584 + 32 + 2 | 1 | 3.618 |
 | **Escena** | | | | **≈ 111 k** |

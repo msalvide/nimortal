@@ -114,7 +114,7 @@ guardian (Node3D)
 
 ### 3.4 `temple.tscn` y `templeDoor.tscn`
 
-`temple` (`Node3D`, escala 1.3) → `temple` (`MeshInstance3D`, templo tallado `meshes/carved/temple_carved.obj`, 487 triángulos, sin sombreado, `templeMaterial.png`; Tarea 16) con dos hijos `templeDL` y `templeDR`, instancias de `templeDoor.tscn` (una caja de 12 triángulos, gris claro sin sombreado). `main.gd` desliza las puertas 0,3 unidades en Z para abrirlas y las devuelve en el reset. El OBJ se exporta triangulado: el importador OBJ de Godot divide mal una cara cóncava (tapaba media abertura de la puerta). [Código]
+`temple` (`Node3D`, escala 1.3) → `temple` (`MeshInstance3D`, templo tallado `meshes/carved/temple_carved.obj`, 487 triángulos, sin sombreado, `templeMaterial.png`; Tarea 16) con dos hijos `templeDL` y `templeDR`, instancias de `templeDoor.tscn` (una caja de 12 triángulos, `meshes/carved/temple_door.obj`, sin sombreado, textura de bronce oscuro `templeDoorMaterial.png` con el símbolo del templo partido entre las dos puertas; Tarea 17). Las dos puertas comparten la malla, cuya cara frontal usa la mitad izquierda de la textura; `temple.tscn` da a `templeDR` su propio material con `uv1_offset` 0.5 (mitad derecha). `main.gd` desliza las puertas 0,3 unidades en Z para abrirlas y las devuelve en el reset. El OBJ se exporta triangulado: el importador OBJ de Godot divide mal una cara cóncava (tapaba media abertura de la puerta). [Código]
 
 ### 3.5 Resto del escenario
 

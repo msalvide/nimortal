@@ -101,3 +101,9 @@ The entire app is subject to review and potential complete restructuring. The fo
 - The Guardian rests on the lintel; the stairs are sandstone coloured; the flames have a softer side edge.
 - The 3D is drawn at 75 % resolution to keep the game smooth on the test phone (47 fps in play, 60 in the Guardian close-up). Checked by the owner on the Galaxy A11.
 - Set aside for later: a texture for the temple doors, a review of the Guardian's texture, the dark wedges beside the top stair seen from the entrance, the temple texture layout, stair textures and wall inscriptions (owner's experiments), the first-launch introduction, the settings screen.
+
+### Update 19/12/2026 (Task 17)
+
+- The temple doors are dark bronze with the temple symbol in gold relief, split down the middle so it parts when the doors open at the end of a won game. The symbol was removed from the wall above the Guardian, since it now appears on the doors. Checked by the owner on the Galaxy A11.
+- Once, on the test phone, the Guardian's face was missing (only his helmet and collar showed). It could not be reproduced; it is kept as a watch item.
+- Next, by the owner: inscriptions or figures on the side walls of the temple, tried on a copy of the Blender file, to be discussed.

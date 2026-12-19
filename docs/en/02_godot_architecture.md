@@ -114,7 +114,7 @@ guardian (Node3D)
 
 ### 3.4 `temple.tscn` and `templeDoor.tscn`
 
-`temple` (`Node3D`, scale 1.3) → `temple` (`MeshInstance3D`, carved temple `meshes/carved/temple_carved.obj`, 487 triangles, unshaded, `templeMaterial.png`; Task 16) with two children `templeDL` and `templeDR`, instances of `templeDoor.tscn` (a box of 12 triangles, unshaded light grey). `main.gd` slides the doors 0.3 units along Z to open them and back on reset. The OBJ is exported triangulated: Godot's OBJ importer splits a concave face wrongly (it covered half the door opening). [Code]
+`temple` (`Node3D`, scale 1.3) → `temple` (`MeshInstance3D`, carved temple `meshes/carved/temple_carved.obj`, 487 triangles, unshaded, `templeMaterial.png`; Task 16) with two children `templeDL` and `templeDR`, instances of `templeDoor.tscn` (a box of 12 triangles, `meshes/carved/temple_door.obj`, unshaded, dark bronze texture `templeDoorMaterial.png` with the temple symbol split across both doors; Task 17). Both doors share the mesh, whose front face maps to the left half of the texture; `temple.tscn` gives `templeDR` its own material with `uv1_offset` 0.5 (right half). `main.gd` slides the doors 0.3 units along Z to open them and back on reset. The OBJ is exported triangulated: Godot's OBJ importer splits a concave face wrongly (it covered half the door opening). [Code]
 
 ### 3.5 Other scenery
 

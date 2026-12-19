@@ -616,3 +616,8 @@ Task 17: find when the Guardian's head disappears on the A11 (user's steps); sym
 
 **Resume point**
 Task 17: user decides how to go on with the missing-head report (watch item / longer automated test / search Godot issues on blend shapes on Adreno); symbol-free wall still to be checked by the user.
+- Decision (user, 2026-12-19): missing head → option A (watch item). Wall without the symbol "looks good". Task 17 closed: TASKS.md result, Task 16 later list updated, docs EN/ES (README, 02, 04), appStatus entry; pushed.
+- Next (user): inscriptions or figures on the side walls, in a copy of `NimortalCarved.blend` (current file has no wall symbol), then discuss.
+
+**Resume point**
+Task 17 done and pushed. Waiting for the user's side-wall experiment (file name of the copy) or another task.

@@ -47,7 +47,7 @@ Display: 1280 × 720 base viewport, `stretch/mode = "viewport"`, aspect `expand`
 |---|---|---|---|
 | Vessel (`vase.tscn`) | `StandardMaterial3D`, unshaded, **local to scene** | `vaseMaterial.png` 1024² | [Code] |
 | Temple (`temple.tscn`) | unshaded | `templeMaterial.png` 1024² (Cycles bake, lighting included; Task 16) | [Code] |
-| Temple doors (`templeDoor.tscn`) | unshaded, colour only (light grey) | — | [Code] |
+| Temple doors (`templeDoor.tscn`) | unshaded; right door `uv1_offset` 0.5 (`temple.tscn`) | `templeDoorMaterial.png` 512 × 1024, both door fronts side by side (Cycles bake by `bake_doors.py`; Task 17) | [Code] |
 | Stairs | unshaded | `stairsMaterial.png` 1024² | [Code] |
 | Mountain card (in `main.tscn`) | unshaded | `mountainMaterial.png` 2048² (render from the game camera; Task 16) | [Code] |
 | Guardian head, helmet, neck dress | unshaded | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 512² each | [Code] |
@@ -78,7 +78,7 @@ The particle fire (`GPUParticles3D`, 400 particles per vessel) was dropped in Ta
 
 ## 6. Meshes and scene file sizes
 
-Meshes are embedded in the `.tscn` files, except the carved temple and the cliff card (Task 16), which are OBJ files in `app/meshes/carved/` made by `Blender/tools/bake_carved.py`. Triangle counts are read from the scene and OBJ files (render mesh only). [Code]
+Meshes are embedded in the `.tscn` files, except the carved temple and the cliff card (Task 16) and the temple door (Task 17), which are OBJ files in `app/meshes/carved/` made by `Blender/tools/bake_carved.py` and `bake_doors.py`. The temple symbol on the wall above the Guardian was removed in Task 17 (`SYMBOL_ON = False` in `build_carved_poc.py`): it is on the doors now. Triangle counts are read from the scene and OBJ files (render mesh only). [Code]
 
 | Element | File (size) | Triangles | Instances | Total |
 |---|---|---|---|---|
@@ -86,7 +86,7 @@ Meshes are embedded in the `.tscn` files, except the carved temple and the cliff
 | Guardian head | `guardian.tscn` (8.3 MB) | 20,000 (12,352 vertices, 20 blend shapes) | 1 | 20,000 |
 | Guardian helmet / neck dress | `guardian.tscn` | 6,320 / 6,100 | 1 | 12,420 |
 | Temple | `meshes/carved/temple_carved.obj` (40 KB) | 487 | 1 | 487 |
-| Temple doors | `templeDoor.tscn` (2 KB) | 12 | 2 | 24 |
+| Temple doors | `meshes/carved/temple_door.obj` (1 KB) | 12 | 2 | 24 |
 | Stairs | `stairs.tscn` (23 KB) | 390 | 1 | 390 |
 | Mountain card, entry, light | `meshes/carved/mountain_card.obj` (316 KB), `main.tscn` | 3,584 + 32 + 2 | 1 | 3,618 |
 | **Scene** | | | | **≈ 111 k** |

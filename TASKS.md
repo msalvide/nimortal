@@ -862,18 +862,19 @@ Reading:
 
 ## Set aside for later (2026-12-19)
 
-- Temple doors: a more suitable texture (now a plain light grey colour; user, 2026-12-19).
+- ~~Temple doors: a more suitable texture~~ → done in Task 17 (2026-12-19).
 - Guardian: review its texture (user, 2026-12-19).
 - Dark wedges beside the top stair in the entry view (accepted for now, 2026-12-19).
 - Temple texture packing: black islands waste space (remove more hidden faces, pack by visible area).
-- Stair textures and side-wall inscriptions: the user experiments on copies of `NimortalCarved.blend` and names the file to bake from.
+- Stair textures and side-wall inscriptions or figures: the user experiments on copies of `NimortalCarved.blend` (the current file has no wall symbol since Task 17) and names the file to discuss and bake from (user, 2026-12-19).
 - First-launch introduction (legend of the Nim civilization, fountain of eternal life; user, 2026-12-18).
 - Settings screen (D8): left-handed mirror of the button column could live there; hidden `settingButton` has a stale offset.
 - Frame-rate drop between Task 10 (58.6 fps) and the pre-carved baseline (45.4 fps): not traced.
+- Watch item (Task 17, 2026-12-19): Guardian head missing once on the A11, not reproduced; note the steps if it happens again.
 
 ---
 
-# Task 17: Temple doors texture — In progress (2026-12-19)
+# Task 17: Temple doors texture — Completed [x] (2026-12-19, v0.1.1, build `nimortal-task17b.apk`)
 
 ## Origin
 
@@ -902,4 +903,13 @@ Reading:
 - [x] User check on the A11 (2026-12-19): "the doors look great". Perf probe not run (one extra 512 × 1024 texture, same triangles).
 - [x] Decision (user, 2026-12-19): remove the temple symbol from the wall above the Guardian (same symbol as the doors, redundant); option A: switch `SYMBOL_ON = False` in `build_carved_poc.py` (material and symbol UV map skipped; deleting the UV map by hand would have spread the image over the bake UVs, and `--temple-only` would bring it back), `NimortalCarved.blend` rebuilt with `--temple-only` (Blender closed; backup in the scratchpad), new `bake_carved.py --temple-only` (cliff card untouched).
 - [x] Temple re-bake (2026-12-19): 49 s (Combined, 16 samples); `templeMaterial.png`, `temple_master.png`, `temple_carved.obj` (487 tris, new UV layout) replaced; cliff card unchanged (checksum). Godot screenshots (Guardian close-up, play view) checked by Claude: wall clean. 13 tests pass. `build/nimortal-task17b.apk` (58.7 MB) installed and running on the A11.
-- [ ] User check on the A11; then docs and close.
+- [x] User check on the A11 (2026-12-19): wall "looks good".
+- [!] 2026-12-19: once, the Guardian's head was missing on the A11 (helmet and neck dress shown; Claude's screenshot confirmed it). Not reproduced: same build fresh, Home/back, exit/reopen, screen off/on, a full lost game with the Guardian animation, reset; earlier builds fine; the two newest APKs differ only in the temple mesh. Decision (user, 2026-12-19): option A, watch item (note the steps if it happens again; Claude reads the phone log at once).
+- [x] Docs EN/ES (README, 02, 04), `appStatus.md`, commit, push.
+
+## Result
+
+- Dark bronze doors with the temple symbol in gilt relief, split across both doors (it parts when they open). Baked in Blender (`bake_doors.py`) onto the same 12-triangle box; one 512 × 1024 texture; APK +0.3 MB.
+- The symbol on the wall above the Guardian removed (`SYMBOL_ON = False`; temple re-baked with the new `bake_carved.py --temple-only`, 49 s).
+- 13 tests pass. Checked by the user on the A11. Frame rate not re-measured (one small texture, same triangles).
+- Watch item: Guardian head missing once on the A11 (see above).
