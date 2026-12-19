@@ -599,3 +599,7 @@ Task 17: user picks door variant v1/v2/v3.
 
 **Resume point**
 Task 17: connect the A11 → install `build/nimortal-task17.apk`, user check; then docs and close.
+- 2026-12-19: A11 connected; `build/nimortal-task17.apk` installed and running.
+
+**Resume point**
+Task 17: user check of the bronze doors on the A11; then docs and close.
