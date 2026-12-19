@@ -625,3 +625,7 @@ Task 17 done and pushed. Waiting for the user's side-wall experiment (file name 
 
 **Resume point**
 Task 18: user check on the A11 (button place, placeholder; Back behaviour to decide); then docs and close.
+- User check (2026-12-19) on the A11: Settings button position/look correct, darkens correctly, placeholder good, Close works. Back-button question not answered yet.
+
+**Resume point**
+Task 18: user decides Android Back with the placeholder open (close screen vs leave app); then docs, close, push.
