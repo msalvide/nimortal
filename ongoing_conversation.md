@@ -529,3 +529,7 @@ User decisions on the four points.
 **Resume point**
 User judges both on the A11; then decisions: layout + zoom, cliff re-bake, Guardian, 3D resolution.
 - Decision (user, 2026-12-19): buttons on the side (right column) work better for the playable area. User idea: move the exit button to the right too, at its current height.
+- Decision (user, 2026-12-19): exit button in the top-right corner (option A: 50 px from top and edge, ≈ 100 px above the column). Test build `build/test-column_exit_z120.apk` (temporary edits restored; nothing committed) installed on the A11. Screenshot scratchpad `layout/column_exit_z120.png`.
+
+**Resume point**
+User judges the column + exit build on the A11; then make the layout real (UI.tscn, camera, tests), then cliff re-bake, Guardian, 3D resolution.
