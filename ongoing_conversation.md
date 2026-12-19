@@ -521,3 +521,11 @@ User choice: 75 % or 85 % (or 100 %); then set `rendering/scaling_3d/scale` in `
 
 **Resume point**
 User decisions on the four points.
+
+**Update (2026-12-19, layout test builds)**
+- User idea: the three buttons in a vertical column on the right, camera closer. Claude's view given (common layout, right thumb, buttons over the cliff only; left-handers and a possible camera cut-out on the right are the drawbacks; the vertical span then limits zoom to ≈ 1.2).
+- Decision (user, 2026-12-19): make both test builds and install them. Built with temporary edits (restored from Git; nothing committed): `build/test-column_z120.apk` (VBoxContainer anchored right-centre, 75 px from the edge; fov 10.01, pitch −9.48; 3D 75 %) and `build/test-bottom_z110.apk` (buttons at the bottom; fov 10.92, pitch −9.90; 3D 75 %). Screenshots scratchpad `layout/column_z120.png`, `layout/bottom_z110.png`. Same package: one installed at a time; column build installed first.
+
+**Resume point**
+User judges both on the A11; then decisions: layout + zoom, cliff re-bake, Guardian, 3D resolution.
+- Decision (user, 2026-12-19): buttons on the side (right column) work better for the playable area. User idea: move the exit button to the right too, at its current height.
