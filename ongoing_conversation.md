@@ -462,3 +462,15 @@ User answers on 1 and 2.
 
 **Resume point**
 User picks the stairs variant.
+
+**Update (2026-12-19, stairs colour)**
+- Decision (user, 2026-12-19): stairs variant 1 sandstone (texture × (0.93, 0.80, 0.62)); replaces `app/textures/stairsMaterial.png` in place (old version in Git). Checked by Claude on a game-camera screenshot; 12 tests pass.
+- User will try other stair textures and side-wall inscriptions on copies of `NimortalCarved.blend`; will report if one is worth discussing.
+
+**Open items**
+1. A11 build and probe (perf ≥ 45 fps, cold start, APK size), then docs.
+2. User experiments (stairs texture, side-wall inscriptions) on copies.
+3. Later: dark wedges in the entry view; temple texture packing.
+
+**Resume point**
+Task 16 bake step 5: A11 build and probe (phone connected, adb Allow).

@@ -841,7 +841,7 @@ Reading:
   - Result 2026-12-19 (after driver update): CameraRender 960×540, 48 samples: CUDA 5.3 s, OptiX 7.4 s (171 s first run, kernel build), CPU 106 s. **Decision (user, 2026-12-19): keep CUDA** (only CUDA devices enabled in `bake_carved.py` and `build_carved_poc.py`). AO-node test not needed. Bake time to be re-measured at the next bake.
 - [x] Bake step 2 (2026-12-19): outline matches from all four cameras; dark wedges beside the top stair in the entry view (user to decide); cliff softer in close-ups. Was: silhouette check of the card against the 57 k cliff from the game camera and from the win-sequence cameras (Guardian, entry).
 - [x] Bake step 3 (2026-12-19): OBJ used directly (no `.glb`); OBJ now exported triangulated (Godot fanned the concave facade n-gon over the door). Decision (user, 2026-12-19): dark wedges in the entry view accepted for now.
-- [x] Bake step 4 (2026-12-19): `mountain` node and temple mesh replaced; doors, entry light, Guardian checked on Godot screenshots by Claude; 12 tests pass. RESUME HERE: user check in the editor.
+- [x] Bake step 4 (2026-12-19): `mountain` node and temple mesh replaced; doors, entry light, Guardian checked on Godot screenshots by Claude; 12 tests pass. User checked in the editor (2026-12-19): Guardian lowered 7 cm to touch the lintel (decision A); stairs texture tinted sandstone (decision A, variant 1). RESUME HERE: bake step 5.
 - [ ] Bake step 5: 12 tests; user checks in the editor; A11 export, perf probe (≥ 45 fps), cold start, APK size.
 - [ ] Bake step 6: docs (`appStatus.md`, docs EN/ES 06), commit, push.
 - [ ] Renders (game camera and wide view) judged by the user; next iteration.
