@@ -474,3 +474,20 @@ User picks the stairs variant.
 
 **Resume point**
 Task 16 bake step 5: A11 build and probe (phone connected, adb Allow).
+
+**Update (2026-12-19, push and A11 probe)**
+- Pushed `39754f8..4581cc4` (user asked).
+- Built `build/nimortal-task16.apk` and `build/perfprobe_task16.apk`: 56 MB each (Task 13: 57 MB).
+- Perf probe on the A11 (avg fps, one run at a time, nothing else running):
+  - Task 16 (carved scene): full scene 42.8 and 43.4 fps (two runs); no mountain 52.2; no stairs 46.1; no vessels 60; 3D at 50 % 60; Guardian close-up 60.
+  - Baseline, same probe on `39754f8` (before the scene was wired, temporary worktree, removed): full scene 45.4; no mountain 53.6; no stairs 48.5; others 60.
+  - So the carved scene costs ≈ 2–3 fps; the scene was already under 60 before (Task 10 measured 58.6 full scene; changes since then, e.g. Task 13 wider view or Task 15 flames, not measured separately). Phone warmed from 31.6 to 32.2 °C between runs.
+- Cold start (new marker: `Start proc` → `OnGodotMainLoopStarted`, playbook §3): 5.40 (first after install, discarded) / 5.23 / 5.23 / 4.84 s. Not comparable with the old "reset" marker.
+- Game build reinstalled on the phone.
+
+**Open items**
+1. User: frame rate below the 45 fps target (≈ 43): decide.
+2. Docs once Task 16 closes.
+
+**Resume point**
+User decision on the frame rate.
