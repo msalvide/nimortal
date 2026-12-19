@@ -603,3 +603,8 @@ Task 17: connect the A11 → install `build/nimortal-task17.apk`, user check; th
 
 **Resume point**
 Task 17: user check of the bronze doors on the A11; then docs and close.
+- User (2026-12-19): doors "look great" on the A11. Decision (user): remove the temple symbol from the wall (redundant with the doors), option A: `SYMBOL_ON = False` in `build_carved_poc.py`, `--temple-only` rebuild of `NimortalCarved.blend` (Blender closed, backup taken), new `bake_carved.py --temple-only` (cliff card kept). Temple re-bake running.
+- Temple re-baked without the symbol (49 s; cliff card unchanged). Screenshots checked; 13 tests pass; `build/nimortal-task17b.apk` installed and running on the A11.
+
+**Resume point**
+Task 17: user check (wall without symbol) on the A11; then docs and close.

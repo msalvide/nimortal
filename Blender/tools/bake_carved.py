@@ -21,7 +21,7 @@ game's mountainEntry quad, new UV map, Cycles "Combined" bake (decision 4).
 
 Run (repository root, Blender closed):
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup Blender/NimortalCarved.blend \
-      --python Blender/tools/bake_carved.py -- [samples] [--cliff-only]
+      --python Blender/tools/bake_carved.py -- [samples] [--cliff-only | --temple-only]
 """
 import math
 import os
@@ -44,6 +44,7 @@ APP_TEX = os.path.join(ROOT, "app", "textures")
 APP_MESH = os.path.join(ROOT, "app", "meshes", "carved")
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 CLIFF_ONLY = "--cliff-only" in args             # Task 16, 2026-12-19: keep the temple bake
+TEMPLE_ONLY = "--temple-only" in args           # Task 17, 2026-12-19: keep the cliff card
 nums = [a for a in args if not a.startswith("--")]
 SAMPLES = int(nums[0]) if nums else 16      # Cycles on the GPU via CUDA (timing 2026-12-19)
 TEX = 1024                                   # temple: 1024 x 1024 (docs/en/06)
@@ -118,79 +119,80 @@ def export_obj(obj, path):
 
 
 # --- 1. Cliff card -------------------------------------------------------------
-cam = bpy.data.objects.new("CameraCard", bpy.data.cameras.new("CameraCard"))
-scene.collection.objects.link(cam)
-cam.location = CAM_POS
-cam.rotation_euler = CAM_ROT
-cam.data.sensor_fit = "VERTICAL"
-cam.data.angle = CARD_FOV
-cam.data.clip_end = 500.0
-bpy.context.view_layer.update()
+if not TEMPLE_ONLY:   # whole cliff card section (Task 17: --temple-only skips it)
+    cam = bpy.data.objects.new("CameraCard", bpy.data.cameras.new("CameraCard"))
+    scene.collection.objects.link(cam)
+    cam.location = CAM_POS
+    cam.rotation_euler = CAM_ROT
+    cam.data.sensor_fit = "VERTICAL"
+    cam.data.angle = CARD_FOV
+    cam.data.clip_end = 500.0
+    bpy.context.view_layer.update()
 
-sources = [bpy.data.objects[n] for n in CARD_SOURCES]
-cam_m = cam.matrix_world
-half_h = math.tan(CARD_FOV / 2)
-half_w = half_h * CARD_ASPECT
-
-
-def hit(u, v):
-    """First hit of the camera ray through screen (u, v) in 0..1 on the sources."""
-    d = (cam_m.to_3x3() @ Vector(((u * 2 - 1) * half_w, (v * 2 - 1) * half_h, -1.0))).normalized()
-    best = None
-    for o in sources:
-        inv = o.matrix_world.inverted()
-        ok, loc, _n, _i = o.ray_cast(inv @ cam_m.translation, (inv.to_3x3() @ d).normalized())
-        if ok:
-            w = o.matrix_world @ loc
-            dist = (w - cam_m.translation).length
-            if best is None or dist < best[0]:
-                best = (dist, w)
-    return best[1] if best else cam_m.translation + d * 70.0
+    sources = [bpy.data.objects[n] for n in CARD_SOURCES]
+    cam_m = cam.matrix_world
+    half_h = math.tan(CARD_FOV / 2)
+    half_w = half_h * CARD_ASPECT
 
 
-step("ray grid")
-bm = bmesh.new()
-uv_layer = bm.loops.layers.uv.new("UVMap")
-nx, ny = GRID
-verts = [[bm.verts.new(hit(i / nx, j / ny)) for i in range(nx + 1)] for j in range(ny + 1)]
-for j in range(ny):
-    for i in range(nx):
-        f = bm.faces.new((verts[j][i], verts[j][i + 1], verts[j + 1][i + 1], verts[j + 1][i]))
-        for loop, (di, dj) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
-            loop[uv_layer].uv = ((i + di) / nx, (j + dj) / ny)
-card_me = bpy.data.meshes.new("mountain_card")
-bm.to_mesh(card_me)
-bm.free()
-card = bpy.data.objects.new("mountain_card", card_me)
-scene.collection.objects.link(card)
-card.hide_render = True
+    def hit(u, v):
+        """First hit of the camera ray through screen (u, v) in 0..1 on the sources."""
+        d = (cam_m.to_3x3() @ Vector(((u * 2 - 1) * half_w, (v * 2 - 1) * half_h, -1.0))).normalized()
+        best = None
+        for o in sources:
+            inv = o.matrix_world.inverted()
+            ok, loc, _n, _i = o.ray_cast(inv @ cam_m.translation, (inv.to_3x3() @ d).normalized())
+            if ok:
+                w = o.matrix_world @ loc
+                dist = (w - cam_m.translation).length
+                if best is None or dist < best[0]:
+                    best = (dist, w)
+        return best[1] if best else cam_m.translation + d * 70.0
 
-# render the card texture: only the card sources seen by the camera
-hidden = []
-for o in scene.objects:
-    if o.type == "MESH" and o.name not in CARD_SOURCES and o.visible_camera:
-        o.visible_camera = False                  # still casts shadows
-        hidden.append(o)
-scene.camera = cam
-scene.render.resolution_x, scene.render.resolution_y = CARD_RES
-scene.render.resolution_percentage = 100
-master = os.path.join(BAKED, "cliff_card_master.png")
-scene.render.filepath = master
-scene.render.image_settings.file_format = "PNG"
-scene.render.image_settings.color_mode = "RGB"
-step("render card")
-bpy.ops.render.render(write_still=True)
-step("card rendered")
-print("WROTE", master)
-for o in hidden:
-    o.visible_camera = True
-img = bpy.data.images.load(master)
-img.scale(CARD_TEX, CARD_TEX)
-img.filepath_raw = os.path.join(APP_TEX, "mountainMaterial.png")
-img.file_format = "PNG"
-img.save()
-print("WROTE", img.filepath_raw)
-export_obj(card, os.path.join(APP_MESH, "mountain_card.obj"))
+
+    step("ray grid")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    nx, ny = GRID
+    verts = [[bm.verts.new(hit(i / nx, j / ny)) for i in range(nx + 1)] for j in range(ny + 1)]
+    for j in range(ny):
+        for i in range(nx):
+            f = bm.faces.new((verts[j][i], verts[j][i + 1], verts[j + 1][i + 1], verts[j + 1][i]))
+            for loop, (di, dj) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                loop[uv_layer].uv = ((i + di) / nx, (j + dj) / ny)
+    card_me = bpy.data.meshes.new("mountain_card")
+    bm.to_mesh(card_me)
+    bm.free()
+    card = bpy.data.objects.new("mountain_card", card_me)
+    scene.collection.objects.link(card)
+    card.hide_render = True
+
+    # render the card texture: only the card sources seen by the camera
+    hidden = []
+    for o in scene.objects:
+        if o.type == "MESH" and o.name not in CARD_SOURCES and o.visible_camera:
+            o.visible_camera = False                  # still casts shadows
+            hidden.append(o)
+    scene.camera = cam
+    scene.render.resolution_x, scene.render.resolution_y = CARD_RES
+    scene.render.resolution_percentage = 100
+    master = os.path.join(BAKED, "cliff_card_master.png")
+    scene.render.filepath = master
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    step("render card")
+    bpy.ops.render.render(write_still=True)
+    step("card rendered")
+    print("WROTE", master)
+    for o in hidden:
+        o.visible_camera = True
+    img = bpy.data.images.load(master)
+    img.scale(CARD_TEX, CARD_TEX)
+    img.filepath_raw = os.path.join(APP_TEX, "mountainMaterial.png")
+    img.file_format = "PNG"
+    img.save()
+    print("WROTE", img.filepath_raw)
+    export_obj(card, os.path.join(APP_MESH, "mountain_card.obj"))
 
 if CLIFF_ONLY:
     print("DONE cliff only (NimortalCarved.blend not saved)")
