@@ -438,3 +438,15 @@ User decision on the dark wedges; then wire the card and temple into Godot.
 
 **Resume point**
 User check in the editor; then A11 build and probe.
+
+**Update (2026-12-19, user check in the editor)**
+- User tested in the editor. Feedback: (1) the Guardian floats slightly above the lintel; (2) try other colour tones for the stairs; (3) inscriptions or figures on the temple side walls: the user will experiment on a copy of `NimortalCarved.blend` (original untouched).
+- Measured (1): lintel top (gate cornice) y 6.82 in both files. In Godot the Guardian's lowest point is y 6.890 (7 cm above; node at y 7.853 in `main.tscn`). In `NimortalCarved.blend` its lowest point is z 6.765 (5.5 cm sunk into the cornice). The Godot position was never updated to the user's placement in Blender.
+
+**Open items**
+1. User: Guardian fix A (lower 7 cm, touching) or B (lower 12.5 cm, as in Blender).
+2. User: stairs colour approach.
+3. User: side-wall inscriptions on a copy; Claude bakes from it when ready.
+
+**Resume point**
+User answers on 1 and 2.
