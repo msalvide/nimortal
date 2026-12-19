@@ -491,3 +491,15 @@ Task 16 bake step 5: A11 build and probe (phone connected, adb Allow).
 
 **Resume point**
 User decision on the frame rate.
+
+**Update (2026-12-19, 3D resolution test)**
+- Decision (user, 2026-12-19): option A, test 85 % and 75 % 3D resolution on the A11.
+- Perf probe gained two configurations ("3D at 85 %", "3D at 75 %") and saves a screenshot of the full scene and each 3D resolution to `user://` (test code, not in the game APK).
+- A11 results (one run, phone 34.2 → 34.6 °C): full scene 43.4 fps; 85 % 45.6 fps (worst 30 ms); 75 % 53.2 fps (worst 25 ms); 50 % 60.3 fps.
+- Screenshots pulled from the phone (scratchpad `res/`, crop comparison `res/crops.png`): 85 % hard to tell from 100 %; 75 % slightly softer on vessel edges and flames; 50 % clearly soft. Judged on a PC screen, not on the phone.
+
+**Open items**
+1. User: choose 85 % or 75 % (or keep 100 %) after seeing it on the phone.
+
+**Resume point**
+User choice of the 3D resolution.

@@ -20,6 +20,8 @@ const CONFIGS := [
 	"no vessels",
 	"vessels without fire",
 	"no MSAA",
+	"3D at 85 % resolution",
+	"3D at 75 % resolution",
 	"3D at 50 % resolution",
 	"vessels + fire only",
 	"vessels only, no fire",
@@ -55,6 +57,8 @@ func _run(config: String) -> void:
 	_apply(config)
 	_info.text = "%s…" % config
 	await get_tree().create_timer(SETTLE_S).timeout
+	if config == "full scene" or config.begins_with("3D at"):  # Task 16: look of each 3D resolution
+		get_viewport().get_texture().get_image().save_png("user://shot_%s.png" % config.left(9).replace(" ", "_").replace("%", "pc"))
 	var frames := 0
 	var worst := 0.0
 	var start := Time.get_ticks_usec()
@@ -88,6 +92,10 @@ func _apply(config: String) -> void:
 			_set_fire(false)
 		"no MSAA":
 			get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		"3D at 85 % resolution":
+			get_viewport().scaling_3d_scale = 0.85
+		"3D at 75 % resolution":
+			get_viewport().scaling_3d_scale = 0.75
 		"3D at 50 % resolution":
 			get_viewport().scaling_3d_scale = 0.5
 		"vessels + fire only":
