@@ -86,7 +86,7 @@ Player selects ─► delete ─► [board empty?] ─yes─► wait for the las
 
 - **Player win:** detected in `_symbolsPlayerDelete` when no vessel is lit after the player's move. The Guardian sequence starts once the last fire is fully out. [Code] [Test]
 - **Player loss:** in `_play()`, `endGame` is computed after the solver's move and passed (bound) to `_on_timer_symbols_off_timeout`, which calls `_end_game("playerLose")` 1.3 s later, while the last fires are nearly out (the owner finds this timing right). [Code]
-- `_end_game(c)` leaves input disabled, disables delete, sets `resultLabel.text` to `"YOU \nWIN"` or `"YOU \nLOSE"`, and starts the Guardian sequence (document 02). The label stays hidden: the lines that showed it are commented out (owner, D6). [Code]
+- `_end_game(c)` leaves input disabled, disables delete, sets `resultLabel.text` to `"YOU\nWIN"` or `"YOU\nLOSE"` (translated by the label, Task 19), and starts the Guardian sequence (document 02). The label stays hidden: the lines that showed it are commented out (owner, D6). [Code]
 - A new game requires the reset button. Input stays disabled during the end-of-game sequence (Task 12, B5): after a loss, reset works once `playerLose` has ended; after a win, the next screen is the final scene, whose reset button returns to the game. [Code] [Test]
 
 ## 5. Default board

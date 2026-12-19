@@ -13,8 +13,10 @@ Language: **English** · [Español](../es/02_godot_architecture.md) · [Index](R
 | application | `config/quit_on_go_back` | `false` | Android Back does not quit the engine; `SceneManager` handles it (Task 3). | [Code] |
 | application | `config/icon` | `res://icon.svg` | Default Godot icon. | [Code] |
 | application | `config/version` | *(absent)* | Version 0.1.1 is set only in the export presets (`version/name`). | [Code] |
+| autoload | `Settings` | `*res://scripts/settings.gd` | Singleton, first in the list so the language is set before any text is drawn (Task 19). | [Code] |
 | autoload | `EventBus` | `*res://scripts/EventBus.gd` | Singleton (`*` = global variable enabled). | [Code] |
 | autoload | `SceneManager` | `*res://scripts/sceneManager.gd` | Singleton. | [Code] |
+| internationalization | `locale/translations` | `res://locale/es.po` | Spanish texts (Task 19); English texts in scenes and code are the message ids. | [Code] |
 | display | `window/size/viewport_width/height` | 1280 × 720 | Base resolution, landscape. | [Code] |
 | display | `window/stretch/mode`, `window/stretch/aspect` | `viewport`, `expand` | The frame is rendered at a base height of 720 px and scaled; on wider screens the view widens instead of showing bars (Task 13, B25). | [Code] [Test] |
 | rendering | see document 04 | | | |
@@ -49,6 +51,13 @@ The former signal `GuardianAnimationFinished` and the script `nimGuardian.gd` we
 - `quit_app()` is the only quit in the app, connected to `EventBus.Quit`. On Android it calls `AndroidRuntime.getActivity().moveTaskToBack(true)` (the app goes to the background, like Home); elsewhere `get_tree().quit()`. Reason: Godot's quit on Android crashed the previous app (playbook §3). After `moveTaskToBack` it loads a fresh main scene, so reopening after Exit or Back starts a new game; Home still resumes (owner, 2026-12-17, Task 15). [Code] [Test on the A11, 2026-12-08 and 2026-12-17]
 - `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)`: Android Back first closes an open screen of the group `close_on_back` (`close_open_screen()`; the settings screen, Task 18, owner's option A 2026-12-19); with none open it calls `quit_app()`, like the quit button (owner's decision 2026-12-08). [Code] [Test]
 - `_change_to(scene)` enables input before every scene change: the input lock belongs to the root viewport, which outlives the scenes, and the game keeps it on until the final scene (B5, Task 12). [Code] [Test]
+
+### 2.3 `Settings` (`scripts/settings.gd`, Task 19)
+
+- Keeps the player's settings in `user://settings.cfg` (`ConfigFile`, section `general`); a missing file leaves the defaults. Task 21 will add the audio values here. [Code] [Test]
+- Language (owner's decisions 2026-12-19): `LANGUAGES` = Device (`""`), English (`en`), Español (`es`); default English. `""` follows the phone's language (`OS.get_locale()`); a language other than English or Spanish shows English. The Device option is kept for now and may be removed later. [Code] [Test]
+- `set_language(code)` sets `TranslationServer` and saves; Godot redraws every translated `Control` at once. Texts set in code (`resultLabel`) are translated by the label itself, so code keeps the English text. [Code] [Test]
+- `path` can point to another file: the tests use `user://test_settings.cfg` so the player's file is not touched. [Test]
 
 ## 3. Scenes and node hierarchies
 
@@ -133,10 +142,10 @@ guardian (Node3D)
 | `deleteButton` | TextureButton, starts disabled | in HBox | `pressed` → `EventBus.SymbolsPlayerDelete` | [Code] |
 | `resetButton` | TextureButton | in HBox | `pressed` → `EventBus.Reset` | [Code] |
 | `light` (×3) | TextureRect `lightFrame.png`, modulate alpha 0 | children of the three buttons | never changed by code | [Code] |
-| `resultLabel` | Label, hidden | anchored at the centre | text set by `main.gd`; the lines that showed it are commented out (owner, D6) | [Code] |
+| `resultLabel` | Label, hidden | anchored at the centre | text set by `main.gd` ("YOU\nWIN"/"YOU\nLOSE", translated: GANASTE/PERDISTE); the lines that showed it are commented out (owner, D6) | [Code] |
 | `quitButton` | TextureButton, 75 × 75 | anchored top-right, 50 px from the top and right edges (Task 16) | `pressed` → `EventBus.Quit` | [Code] [Test] |
 | `settingButton` | TextureButton, 75 × 75 | anchored bottom-right, 50 px from the bottom and right edges, mirroring quit (Task 18, owner 2026-12-19) | `pressed` → `UI._on_setting_button_pressed` opens `settingsPanel`; lit when usable, dark while input is locked (`_set_input_locked`) | [Code] [Test] |
-| `settingsPanel` | ColorRect, black 60 %, full screen, hidden; group `close_on_back` | centred box 460 × 300: "Settings", "Coming soon", `closeButton` | placeholder (Task 18); takes every tap while open; Close or Android Back hides it | [Code] [Test] |
+| `settingsPanel` | ColorRect, black 60 %, full screen, hidden; group `close_on_back` | centred box 680 × 420: `TabContainer` **Settings** (Language: Device / English / Español, built by `UI.gd` from `Settings.LANGUAGES`) and **Help** ("Coming soon" until Task 20); `closeButton` | Tasks 18–19; opens on the Settings tab; takes every tap while open; Close or Android Back hides it | [Code] [Test] |
 
 ### 3.7 `finalScene.tscn` (root `finalScene`, `Control`, script `finalScene.gd`)
 
@@ -161,32 +170,33 @@ finalScene (Control, full screen)
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 signal declarations. |
 | `sceneManager.gd` | autoload | 68 | Cached scenes, scene change, single quit, Android Back (section 2.2). |
-| `main.gd` | `main` | 347 | Game controller (this document and document 03). |
+| `main.gd` | `main` | 351 | Game controller (this document and document 03). |
 | `vase.gd` | `vase` | 98 | Vessel: fire, outline, click (section 3.2). |
-| `UI.gd` | `UI`, `UI_finalScene` | 24 | Buttons → `EventBus` signals. |
+| `UI.gd` | `UI`, `UI_finalScene` | 57 | Buttons → `EventBus` signals; settings window (open, close, language buttons). |
+| `settings.gd` | autoload `Settings` | 44 | Player settings in `user://settings.cfg`; language (section 2.3). |
 | `finalScene.gd` | `finalScene` | 28 | Builds the UI, fade-in, 8 s timer, reset → `SceneManager.go_to_main()`. |
 | `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Frame-rate test (document 04 §9); not part of the game build. |
-| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (run with `-s`) | — | Project tests (Task 14): runner, shared helpers, 12 tests in 4 files. Not part of the game build. |
+| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (run with `-s`) | — | Project tests (Task 14): runner, shared helpers, 17 tests in 5 files. Not part of the game build. |
 
 `main.gd` function map:
 
 | Function | Lines | Trigger | Does |
 |---|---|---|---|
-| `_ready` | 52–72 | scene ready | Connects 4 `EventBus` signals and the Guardian's `animation_finished`, instantiates `UI.tscn` into `CanvasLayer`, calls `_addVases()` and `_reset()`. |
-| `_addVases` | 74–92 | `_ready` | Creates 34 `vase.tscn` instances at the hard-coded positions with a random Y rotation, names them `"1"`…`"34"`, sets metadata `row` and `selected`. |
-| `_symbolSelected` | 94–109 | `SymbolSelected` | Toggles the selection of an active vessel (green outline), deselects other rows, enables/disables delete. |
-| `_symbolsPlayerDelete` | 111–137 | `SymbolsPlayerDelete` | Applies the player's move; on a win, waits for `fire_out` of the last vessel put out, then `_end_game("playerWin")`; otherwise starts `timerPlay`. |
-| `_play` | 141–196 | `timerPlay` (1.3 s) | The solver (document 03): red outline, fires put out, then `timerSymbolsOff`. |
-| `_end_game(c)` | 198–213 | win/lose | Leaves input disabled (B5), sets the label text (label stays hidden), starts the Guardian sequence. |
-| `_set_input_locked(locked)` | 215–224 | move, end of the solver's turn, end of `playerLose` | Root input on/off; disables exit, reset and settings at the same time so they look dark (Tasks 16, 18). |
-| `_reset` | 226–282 | start, `Reset` | Clears data, stops the Guardian (neutral face), closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires, prints the nim-sum. |
-| `_on_timer_play_timeout` | 286–290 | `timerPlay` | Calls `_play()` while a row is not empty (B12). |
-| `_on_timer_symbols_off_timeout(end)` | 292–295 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, one-shot connection (B14). |
-| `_symbolsEmittingOff` | 297–303 | above | Removes the solver’s outlines; re-enables input unless the game has ended. |
-| `_activeGuardianAnimation(p)` | 305–317 | `_end_game` | Camera tween to the Guardian (1 s), then plays `playerWin`/`playerLose`. |
-| `_guardianAnimationFinished(name)` | 319–323 | Guardian `animation_finished` | If `playerWin`: `_tweendoors()`; if `playerLose`: re-enables input. |
-| `_tweendoors` | 326–343 | above | Camera to the entrance (2 s) → doors open (2 s) and `fade_out` (5 s) → camera moves inside (3 s, after the doors). |
-| `_on_transition_animation_finished` | 334–336 | `transition.animation_finished` | Rewinds `transition`, calls `SceneManager.go_to_finalScene()`. |
+| `_ready` | 53–74 | scene ready | Connects 4 `EventBus` signals and the Guardian's `animation_finished`, instantiates `UI.tscn` into `CanvasLayer`, calls `_addVases()` and `_reset()`. |
+| `_addVases` | 76–94 | `_ready` | Creates 34 `vase.tscn` instances at the hard-coded positions with a random Y rotation, names them `"1"`…`"34"`, sets metadata `row` and `selected`. |
+| `_symbolSelected` | 96–111 | `SymbolSelected` | Toggles the selection of an active vessel (green outline), deselects other rows, enables/disables delete. |
+| `_symbolsPlayerDelete` | 113–141 | `SymbolsPlayerDelete` | Applies the player's move; on a win, waits for `fire_out` of the last vessel put out, then `_end_game("playerWin")`; otherwise starts `timerPlay`. |
+| `_play` | 143–198 | `timerPlay` (1.3 s) | The solver (document 03): red outline, fires put out, then `timerSymbolsOff`. |
+| `_end_game(c)` | 200–220 | win/lose | Leaves input disabled (B5), sets the label text (label stays hidden), starts the Guardian sequence. |
+| `_set_input_locked(locked)` | 221–228 | move, end of the solver's turn, end of `playerLose` | Root input on/off; disables exit, reset and settings at the same time so they look dark (Tasks 16, 18). |
+| `_reset` | 230–286 | start, `Reset` | Clears data, stops the Guardian (neutral face), closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires, prints the nim-sum. |
+| `_on_timer_play_timeout` | 290–294 | `timerPlay` | Calls `_play()` while a row is not empty (B12). |
+| `_on_timer_symbols_off_timeout(end)` | 296–299 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, one-shot connection (B14). |
+| `_symbolsEmittingOff` | 301–307 | above | Removes the solver’s outlines; re-enables input unless the game has ended. |
+| `_activeGuardianAnimation(p)` | 309–321 | `_end_game` | Camera tween to the Guardian (1 s), then plays `playerWin`/`playerLose`. |
+| `_guardianAnimationFinished(name)` | 323–327 | Guardian `animation_finished` | If `playerWin`: `_tweendoors()`; if `playerLose`: re-enables input. |
+| `_tweendoors` | 330–347 | above | Camera to the entrance (2 s) → doors open (2 s) and `fade_out` (5 s) → camera moves inside (3 s, after the doors). |
+| `_on_transition_animation_finished` | 349–351 | `transition.animation_finished` | Rewinds `transition`, calls `SceneManager.go_to_finalScene()`. |
 
 Unused declarations remaining in `main.gd`: `symbolsInRow`/`isymbol` in `_addVases` (`quitButton` is used since Task 16 by `_set_input_locked`). No debug `print`s are left. [Code] (B18)
 

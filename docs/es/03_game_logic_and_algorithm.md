@@ -86,7 +86,7 @@ El jugador selecciona ─► delete ─► [¿tablero vacío?] ─sí─► espe
 
 - **Victoria del jugador:** se detecta en `_symbolsPlayerDelete` cuando ninguna vasija está encendida tras la jugada del jugador. La secuencia del Guardián empieza cuando el último fuego se ha apagado del todo. [Código] [Prueba]
 - **Derrota del jugador:** en `_play()`, `endGame` se calcula tras la jugada del solver y se pasa (con bind) a `_on_timer_symbols_off_timeout`, que llama a `_end_game("playerLose")` 1,3 s después, cuando los últimos fuegos casi se han apagado (al propietario le parece bien ese tiempo). [Código]
-- `_end_game(c)` deja la entrada desactivada, desactiva delete, pone `resultLabel.text` en `"YOU \nWIN"` o `"YOU \nLOSE"` e inicia la secuencia del Guardián (documento 02). La etiqueta sigue oculta: las líneas que la mostraban están comentadas (propietario, D6). [Código]
+- `_end_game(c)` deja la entrada desactivada, desactiva delete, pone `resultLabel.text` en `"YOU\nWIN"` o `"YOU\nLOSE"` (traducido por la etiqueta, Tarea 19) e inicia la secuencia del Guardián (documento 02). La etiqueta sigue oculta: las líneas que la mostraban están comentadas (propietario, D6). [Código]
 - Una nueva partida requiere el botón reset. La entrada queda desactivada durante la secuencia de fin de partida (Tarea 12, B5): tras una derrota, el reset funciona cuando ha terminado `playerLose`; tras una victoria, la siguiente pantalla es la escena final, cuyo botón reset vuelve al juego. [Código] [Prueba]
 
 ## 5. Tablero por defecto

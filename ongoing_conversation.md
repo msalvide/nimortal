@@ -638,3 +638,15 @@ Tasks 1–18 done. Next options: side-wall inscriptions (user preparing the file
 
 **Resume point**
 Task 19: user check on the A11 and review of the Spanish text; confirm English default; then docs, close; next Task 20 (Help pages: Claude drafts texts first).
+- User check (2026-12-19): Task 19 "Everything looks perfect"; English default confirmed. Docs EN/ES (01–05, README), `appStatus.md` updated; Task 19 closed and pushed. Session paused.
+
+### Open items
+
+- Task 20 (Help pages): waiting for the user's help content; Claude then builds paginated pages (Back / Next, swipe, page counter) in English and Spanish inside the Help tab.
+- Temple texture: user preparing side-wall inscriptions/figures on a copy of `NimortalCarved.blend` (will give the file name).
+- Task 21 (music, volume, sounds on/off): audio buses + saved in `Settings`; sound sources to choose.
+- "Set aside for later" list in `TASKS.md` (Task 16): Guardian texture, dark wedges in the entry view, temple texture packing, stair textures, first-launch introduction, left-handed mirror idea, untraced fps drop, watch item missing Guardian head.
+- Phone: the A11 has `nimortal-task19.apk` installed (language set to Español by Claude's test).
+
+**Resume point**
+Tasks 1–19 done and pushed (`main`). Next session: start Task 20 with the user's help content, or the temple texture file if ready. Before working: Blender closed for scripts writing `NimortalCarved.blend`; Godot editor closed for scene edits/exports.

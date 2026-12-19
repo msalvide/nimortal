@@ -17,7 +17,7 @@ Estado al 2026-12-17. Las respuestas del propietario del 2026-12-08 están en `0
 | D5 | `appStatus.md`: en `finalScene`, `quitButton` vuelve a la pantalla de inicio. | Propietario (2026-12-08): quit sale de la app, reset vuelve al juego; implementado en la Tarea 3. | Resuelto |
 | D6 | `appStatus.md`: las etiquetas de resultado son invisibles. | El propietario comentó las líneas que las mostraban; puede que se sustituyan más adelante. | Resuelto |
 | D7 | `appStatus.md`: la app cambia de escena según el resultado. | Solo una victoria cambia de escena; una derrota se queda en el Guardián hasta el reset. El propietario lo confirmó; corregido en `appStatus.md`. | Resuelto |
-| D8 | `appStatus.md`: `settingButton` sin función. | Tarea 18 (2026-12-19): visible abajo a la derecha; abre una pantalla provisional ("Coming soon"). | Contenido de los ajustes a decidir por el propietario |
+| D8 | `appStatus.md`: `settingButton` sin función. | Tarea 18: visible abajo a la derecha. Tarea 19: ventana con pestañas Ajustes (idioma) y Ayuda (provisional). | Contenido según el propietario (2026-12-19): idioma (hecho), música y sonidos (Tarea 21), páginas de ayuda (Tarea 20) |
 | D9 | `CLAUDE.md`: "…in XState." | Pertenecía a otro proyecto (propietario); línea eliminada de `CLAUDE.md` (Tarea 11). | Resuelto |
 | D10 | Blender 5.3.0 en la tecnología, sin archivos `.blend`. | `Blender/` contiene ahora las fuentes y las herramientas. | Resuelto |
 | D11 | Nombre "Nimortal", versión 0.1.1. | `config/name = "Nimortal"`; la versión solo está en los presets de exportación (falta `config/version`). | En parte |

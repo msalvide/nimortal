@@ -57,6 +57,7 @@ Sizes measured on 2026-12-17. [Code]
 |---|---|---|---|
 | Main scene | `project.godot` → `run/main_scene="res://scenes/main.tscn"` | First scene loaded | [Code] |
 | Perf-probe main scene | `run/main_scene.perfprobe` | Used instead when the export preset has the `perfprobe` feature tag | [Code] |
+| Autoload `Settings` | `res://scripts/settings.gd` | Player settings (language) in `user://settings.cfg`, loaded first (Task 19) | [Code] [Test] |
 | Autoload `EventBus` | `res://scripts/EventBus.gd` | Global signal hub, created before the main scene | [Code] |
 | Autoload `SceneManager` | `res://scripts/sceneManager.gd` | Changes scene `main` ↔ `finalScene`, handles quit and Android Back | [Code] |
 | `main.gd::_ready()` | root node of `main.tscn` | Connects signals, builds the UI and the 34 vessels, then calls `_reset()` | [Code] |
@@ -83,6 +84,7 @@ Module dependencies (arrows = "uses / references"):
 ```mermaid
 graph LR
   PG[project.godot] --> MAIN[main.tscn / main.gd]
+  PG --> ST[Settings autoload]
   PG --> EB[EventBus autoload]
   PG --> SM[SceneManager autoload]
   MAIN --> VASE[vase.tscn / vase.gd]

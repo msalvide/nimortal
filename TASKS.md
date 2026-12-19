@@ -943,7 +943,7 @@ Settings button in the bottom-right corner, following the input lock; placeholde
 
 ---
 
-# Task 19: Settings window with tabs and language selection — In progress (2026-12-19)
+# Task 19: Settings window with tabs and language selection — Completed [x] (2026-12-19, 0.1.1 in development)
 
 ## Origin
 
@@ -954,7 +954,7 @@ Settings button in the bottom-right corner, following the input lock; placeholde
 - 2026-12-19 (user, 1A): three tasks — 19 = Settings window + language; 20 = Help pages; 21 = music and sounds (needs sound files).
 - 2026-12-19 (user, 2A): tabs Settings | Help, as in Join the Points!.
 - 2026-12-19 (user, 3): languages Device, English, Español; the Device option is kept for now and may be removed later.
-- Claude's reading, to confirm: English is the default on first launch; Device follows the phone's language (English text when it is neither English nor Spanish). Language names shown in their own language.
+- 2026-12-19 (user, confirmed): English is the default on first launch; Device follows the phone's language (English text when it is neither English nor Spanish). Language names shown in their own language.
 - Claude's choices: gettext `locale/es.po` (as Join the Points!); choice saved in `user://settings.cfg` by a new autoload `Settings` (Task 21 will add the audio values there); Spanish text written by Claude, reviewed by the user; the Help tab shows "Coming soon" until Task 20.
 
 ## Steps
@@ -963,5 +963,15 @@ Settings button in the bottom-right corner, following the input lock; placeholde
 - [x] `locale/es.po`: Settings, Help, Language, Device, Close, Coming soon, YOU WIN/LOSE (→ GANASTE/PERDISTE). Also fixed: the hidden result label said "YOU LOST" in the scene and had a stray space before the line break in code.
 - [x] Window: `TabContainer` Settings | Help (Help: "Coming soon"), language buttons built by `UI.gd` from `Settings.LANGUAGES` (names in their own language, only "Device" translated), Close; opens on the Settings tab.
 - [x] Tests: new `test_settings.gd` (default English, choice saved and read back, device choice, Spanish text, buttons, tab titles); 17 pass. Mutations: no save → fails; no translation file → fails. Screenshots EN/ES checked. A11 (`nimortal-task19.apk`, phone language es-US): starts in English; Español translates the window; kept after a full restart (checked by Claude via adb).
-- [ ] User check on the A11 and review of the Spanish text.
-- [ ] Docs EN/ES, `appStatus.md`; commit, push.
+- [x] User check on the A11 (2026-12-19): "Everything looks perfect" (window, Spanish text, English default).
+- [x] Docs EN/ES (README, 01–05; new 02 §2.3 `Settings`), `appStatus.md`; commit, push.
+
+## Result
+
+Settings window with tabs Settings | Help; language Device / English / Español, English by default, kept in `user://settings.cfg`; Spanish texts in `locale/es.po`. 17 tests pass. Checked by the user on the A11.
+
+## Next (user, 2026-12-19)
+
+- Task 20, Help pages: the user prepares the help content (Claude builds the paginated pages from it, Back / Next and swipe as in Join the Points!, both languages).
+- The user also works on the temple texture (side-wall inscriptions or figures, on a copy of `NimortalCarved.blend`).
+- Task 21, music and sounds: sound sources to be chosen (ACE-Step, CC0 libraries or the user's files).

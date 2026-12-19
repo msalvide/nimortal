@@ -113,3 +113,8 @@ The entire app is subject to review and potential complete restructuring. The fo
 - A Settings button now sits in the bottom-right corner, mirroring Exit. Like Exit and Reset it is lit when it can be tapped and dark while the game ignores taps.
 - Tapping it opens a placeholder screen ("Settings", "Coming soon", Close). The game behind it cannot be played while it is open; Close or the Android Back button closes it (Back with nothing open still leaves the app, as before).
 - What the settings screen will offer is still to be decided by the owner.
+
+### Update 19/12/2026 (Task 19)
+
+- The Settings button opens a window with two tabs, Settings and Help. Settings offers the language: Device (follows the phone), English or Español. The game starts in English; the choice is kept between launches. All visible text, including the win/loss message, has a Spanish version.
+- The Help tab says "Coming soon": the help pages come next (Task 20), with content prepared by the owner. Music and sounds will follow (Task 21).

@@ -13,8 +13,10 @@ Idioma: [English](../en/02_godot_architecture.md) · **Español** · [Índice](R
 | application | `config/quit_on_go_back` | `false` | El botón Atrás de Android no cierra el motor; lo gestiona `SceneManager` (Tarea 3). | [Código] |
 | application | `config/icon` | `res://icon.svg` | Icono por defecto de Godot. | [Código] |
 | application | `config/version` | *(ausente)* | La versión 0.1.1 solo está en los presets de exportación (`version/name`). | [Código] |
+| autoload | `Settings` | `*res://scripts/settings.gd` | Singleton, primero en la lista para que el idioma quede puesto antes de dibujar texto (Tarea 19). | [Código] |
 | autoload | `EventBus` | `*res://scripts/EventBus.gd` | Singleton (`*` = variable global activada). | [Código] |
 | autoload | `SceneManager` | `*res://scripts/sceneManager.gd` | Singleton. | [Código] |
+| internationalization | `locale/translations` | `res://locale/es.po` | Textos en español (Tarea 19); los textos en inglés de escenas y código son los identificadores. | [Código] |
 | display | `window/size/viewport_width/height` | 1280 × 720 | Resolución base, horizontal. | [Código] |
 | display | `window/stretch/mode`, `window/stretch/aspect` | `viewport`, `expand` | El fotograma se renderiza con una altura base de 720 px y se escala; en pantallas más anchas la vista se ensancha en lugar de mostrar barras (Tarea 13, B25). | [Código] [Prueba] |
 | rendering | ver documento 04 | | | |
@@ -49,6 +51,13 @@ La antigua señal `GuardianAnimationFinished` y el script `nimGuardian.gd` se el
 - `quit_app()` es la única salida de la app, conectada a `EventBus.Quit`. En Android llama a `AndroidRuntime.getActivity().moveTaskToBack(true)` (la app pasa a segundo plano, como con Inicio); en otras plataformas, `get_tree().quit()`. Motivo: la salida de Godot en Android hacía fallar la app anterior (playbook §3). Tras `moveTaskToBack` carga una escena principal nueva, así que al reabrir tras Salir o Atrás empieza una partida nueva; Inicio sigue reanudando (propietario, 2026-12-17, Tarea 15). [Código] [Prueba en el A11, 2026-12-08 y 2026-12-17]
 - `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)`: el botón Atrás de Android cierra primero una pantalla abierta del grupo `close_on_back` (`close_open_screen()`; la pantalla de ajustes, Tarea 18, opción A del propietario 2026-12-19); si no hay ninguna abierta llama a `quit_app()`, como el botón de salida (decisión del propietario 2026-12-08). [Código] [Prueba]
 - `_change_to(scene)` activa la entrada antes de cada cambio de escena: el bloqueo de entrada pertenece al viewport raíz, que sobrevive a las escenas, y el juego lo mantiene activo hasta la escena final (B5, Tarea 12). [Código] [Prueba]
+
+### 2.3 `Settings` (`scripts/settings.gd`, Tarea 19)
+
+- Guarda los ajustes del jugador en `user://settings.cfg` (`ConfigFile`, sección `general`); si el archivo no existe quedan los valores por defecto. La Tarea 21 añadirá aquí los valores de audio. [Código] [Prueba]
+- Idioma (decisiones del propietario 2026-12-19): `LANGUAGES` = Dispositivo (`""`), English (`en`), Español (`es`); por defecto inglés. `""` sigue el idioma del teléfono (`OS.get_locale()`); un idioma distinto de inglés o español muestra inglés. La opción Dispositivo se mantiene por ahora y puede quitarse más adelante. [Código] [Prueba]
+- `set_language(code)` fija `TranslationServer` y guarda; Godot redibuja al instante todo `Control` traducido. Los textos puestos por código (`resultLabel`) los traduce la propia etiqueta, así que el código conserva el texto en inglés. [Código] [Prueba]
+- `path` puede apuntar a otro archivo: las pruebas usan `user://test_settings.cfg` para no tocar el archivo del jugador. [Prueba]
 
 ## 3. Escenas y jerarquías de nodos
 
@@ -133,10 +142,10 @@ guardian (Node3D)
 | `deleteButton` | TextureButton, empieza desactivado | en el HBox | `pressed` → `EventBus.SymbolsPlayerDelete` | [Código] |
 | `resetButton` | TextureButton | en el HBox | `pressed` → `EventBus.Reset` | [Código] |
 | `light` (×3) | TextureRect `lightFrame.png`, modulate alfa 0 | hijos de los tres botones | el código nunca los cambia | [Código] |
-| `resultLabel` | Label, oculta | anclada en el centro | texto puesto por `main.gd`; las líneas que la mostraban están comentadas (propietario, D6) | [Código] |
+| `resultLabel` | Label, oculta | anclada en el centro | texto puesto por `main.gd` ("YOU\nWIN"/"YOU\nLOSE", traducido: GANASTE/PERDISTE); las líneas que la mostraban están comentadas (propietario, D6) | [Código] |
 | `quitButton` | TextureButton, 75 × 75 | anclado arriba a la derecha, a 50 px de los bordes superior y derecho (Tarea 16) | `pressed` → `EventBus.Quit` | [Código] [Prueba] |
 | `settingButton` | TextureButton, 75 × 75 | anclado abajo a la derecha, a 50 px de los bordes inferior y derecho, simétrico a quit (Tarea 18, propietario 2026-12-19) | `pressed` → `UI._on_setting_button_pressed` abre `settingsPanel`; iluminado cuando se puede usar, oscuro mientras la entrada está bloqueada (`_set_input_locked`) | [Código] [Prueba] |
-| `settingsPanel` | ColorRect, negro 60 %, pantalla completa, oculto; grupo `close_on_back` | caja centrada 460 × 300: "Settings", "Coming soon", `closeButton` | provisional (Tarea 18); recibe todos los toques mientras está abierto; Close o el botón Atrás de Android lo ocultan | [Código] [Prueba] |
+| `settingsPanel` | ColorRect, negro 60 %, pantalla completa, oculto; grupo `close_on_back` | caja centrada 680 × 420: `TabContainer` **Settings** (Idioma: Dispositivo / English / Español, creados por `UI.gd` desde `Settings.LANGUAGES`) y **Help** ("Próximamente" hasta la Tarea 20); `closeButton` | Tareas 18–19; se abre en la pestaña de ajustes; recibe todos los toques mientras está abierto; Close o el botón Atrás de Android lo ocultan | [Código] [Prueba] |
 
 ### 3.7 `finalScene.tscn` (raíz `finalScene`, `Control`, script `finalScene.gd`)
 
@@ -161,32 +170,33 @@ finalScene (Control, pantalla completa)
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 declaraciones de señales. |
 | `sceneManager.gd` | autoload | 68 | Escenas en caché, cambio de escena, salida única, botón Atrás de Android (sección 2.2). |
-| `main.gd` | `main` | 347 | Controlador del juego (este documento y el documento 03). |
+| `main.gd` | `main` | 351 | Controlador del juego (este documento y el documento 03). |
 | `vase.gd` | `vase` | 98 | Vasija: fuego, contorno, clic (sección 3.2). |
-| `UI.gd` | `UI`, `UI_finalScene` | 24 | Botones → señales de `EventBus`. |
+| `UI.gd` | `UI`, `UI_finalScene` | 57 | Botones → señales de `EventBus`; ventana de ajustes (abrir, cerrar, botones de idioma). |
+| `settings.gd` | autoload `Settings` | 44 | Ajustes del jugador en `user://settings.cfg`; idioma (sección 2.3). |
 | `finalScene.gd` | `finalScene` | 28 | Crea la UI, fundido de entrada, temporizador de 8 s, reset → `SceneManager.go_to_main()`. |
 | `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Prueba de fps (documento 04 §9); no forma parte de la compilación del juego. |
-| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (se ejecutan con `-s`) | — | Pruebas del proyecto (Tarea 14): lanzador, utilidades comunes, 12 pruebas en 4 archivos. No forman parte de la compilación del juego. |
+| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (se ejecutan con `-s`) | — | Pruebas del proyecto (Tarea 14): lanzador, utilidades comunes, 17 pruebas en 5 archivos. No forman parte de la compilación del juego. |
 
 Mapa de funciones de `main.gd`:
 
 | Función | Líneas | Disparador | Hace |
 |---|---|---|---|
-| `_ready` | 52–72 | escena lista | Conecta 4 señales de `EventBus` y el `animation_finished` del Guardián, instancia `UI.tscn` en `CanvasLayer`, llama a `_addVases()` y `_reset()`. |
-| `_addVases` | 74–92 | `_ready` | Crea 34 instancias de `vase.tscn` en las posiciones fijas con una rotación Y aleatoria, las nombra `"1"`…`"34"`, fija los metadatos `row` y `selected`. |
-| `_symbolSelected` | 94–109 | `SymbolSelected` | Alterna la selección de una vasija activa (contorno verde), deselecciona otras filas, activa/desactiva delete. |
-| `_symbolsPlayerDelete` | 111–137 | `SymbolsPlayerDelete` | Aplica la jugada del jugador; si gana, espera el `fire_out` de la última vasija apagada y luego `_end_game("playerWin")`; si no, arranca `timerPlay`. |
-| `_play` | 141–196 | `timerPlay` (1,3 s) | El solver (documento 03): contorno rojo, fuegos apagados, luego `timerSymbolsOff`. |
-| `_end_game(c)` | 198–213 | victoria/derrota | Deja la entrada desactivada (B5), pone el texto de la etiqueta (la etiqueta sigue oculta), inicia la secuencia del Guardián. |
-| `_set_input_locked(locked)` | 215–224 | jugada, fin del turno del solver, fin de `playerLose` | Entrada raíz activada/desactivada; desactiva salir, reset y ajustes a la vez para que se vean oscuros (Tareas 16, 18). |
-| `_reset` | 226–282 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra), cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos, imprime la nim-suma. |
-| `_on_timer_play_timeout` | 286–290 | `timerPlay` | Llama a `_play()` mientras alguna fila no esté vacía (B12). |
-| `_on_timer_symbols_off_timeout(end)` | 292–295 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, conexión de un solo uso (B14). |
-| `_symbolsEmittingOff` | 297–303 | anterior | Quita los contornos del solver; reactiva la entrada salvo si la partida ha terminado. |
-| `_activeGuardianAnimation(p)` | 305–317 | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce `playerWin`/`playerLose`. |
-| `_guardianAnimationFinished(name)` | 319–323 | `animation_finished` del Guardián | Si `playerWin`: `_tweendoors()`; si `playerLose`: reactiva la entrada. |
-| `_tweendoors` | 326–343 | anterior | Cámara a la entrada (2 s) → apertura de puertas (2 s) y `fade_out` (5 s) → la cámara entra (3 s, tras las puertas). |
-| `_on_transition_animation_finished` | 334–336 | `transition.animation_finished` | Rebobina `transition`, llama a `SceneManager.go_to_finalScene()`. |
+| `_ready` | 53–74 | escena lista | Conecta 4 señales de `EventBus` y el `animation_finished` del Guardián, instancia `UI.tscn` en `CanvasLayer`, llama a `_addVases()` y `_reset()`. |
+| `_addVases` | 76–94 | `_ready` | Crea 34 instancias de `vase.tscn` en las posiciones fijas con una rotación Y aleatoria, las nombra `"1"`…`"34"`, fija los metadatos `row` y `selected`. |
+| `_symbolSelected` | 96–111 | `SymbolSelected` | Alterna la selección de una vasija activa (contorno verde), deselecciona otras filas, activa/desactiva delete. |
+| `_symbolsPlayerDelete` | 113–141 | `SymbolsPlayerDelete` | Aplica la jugada del jugador; si gana, espera el `fire_out` de la última vasija apagada y luego `_end_game("playerWin")`; si no, arranca `timerPlay`. |
+| `_play` | 143–198 | `timerPlay` (1,3 s) | El solver (documento 03): contorno rojo, fuegos apagados, luego `timerSymbolsOff`. |
+| `_end_game(c)` | 200–220 | victoria/derrota | Deja la entrada desactivada (B5), pone el texto de la etiqueta (la etiqueta sigue oculta), inicia la secuencia del Guardián. |
+| `_set_input_locked(locked)` | 221–228 | jugada, fin del turno del solver, fin de `playerLose` | Entrada raíz activada/desactivada; desactiva salir, reset y ajustes a la vez para que se vean oscuros (Tareas 16, 18). |
+| `_reset` | 230–286 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra), cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos, imprime la nim-suma. |
+| `_on_timer_play_timeout` | 290–294 | `timerPlay` | Llama a `_play()` mientras alguna fila no esté vacía (B12). |
+| `_on_timer_symbols_off_timeout(end)` | 296–299 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, conexión de un solo uso (B14). |
+| `_symbolsEmittingOff` | 301–307 | anterior | Quita los contornos del solver; reactiva la entrada salvo si la partida ha terminado. |
+| `_activeGuardianAnimation(p)` | 309–321 | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce `playerWin`/`playerLose`. |
+| `_guardianAnimationFinished(name)` | 323–327 | `animation_finished` del Guardián | Si `playerWin`: `_tweendoors()`; si `playerLose`: reactiva la entrada. |
+| `_tweendoors` | 330–347 | anterior | Cámara a la entrada (2 s) → apertura de puertas (2 s) y `fade_out` (5 s) → la cámara entra (3 s, tras las puertas). |
+| `_on_transition_animation_finished` | 349–351 | `transition.animation_finished` | Rebobina `transition`, llama a `SceneManager.go_to_finalScene()`. |
 
 Declaraciones sin uso que quedan en `main.gd`: `symbolsInRow`/`isymbol` en `_addVases` (`quitButton` se usa desde la Tarea 16 en `_set_input_locked`). Ya no quedan `print` de depuración. [Código] (B18)
 
