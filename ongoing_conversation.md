@@ -572,3 +572,11 @@ User picks fire version 1–3; then set it in `vase.tscn`, tests, A11 build.
 
 **Resume point**
 User check of the fire on the A11; then Task 16 close-out.
+- User (2026-12-19): the fire "looks great" on the A11 (version 2 approved). Idea for later: a more suitable texture for the temple doors (now a plain light grey unshaded colour in `templeDoor.tscn`, no texture).
+
+**Open items (later)**
+- Temple doors texture (user idea).
+- Dark wedges in the entry view; temple texture packing; side-wall inscriptions and stair textures (user, on copies); settings screen (left-handed mirror, settingButton place).
+
+**Resume point**
+User answer: close Task 16 (TASKS.md result, docs EN/ES, appStatus) and push.
