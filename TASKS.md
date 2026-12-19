@@ -940,3 +940,27 @@ Reading:
 ## Result
 
 Settings button in the bottom-right corner, following the input lock; placeholder screen that blocks the game and closes with Close or Android Back. 15 tests pass. Checked by the user on the A11 (button, darkening, placeholder, Close); Back behaviour checked by Claude on the A11 via adb, not by the user. Next: settings content (owner).
+
+---
+
+# Task 19: Settings window with tabs and language selection — In progress (2026-12-19)
+
+## Origin
+
+- User, 2026-12-19: Settings should offer at least (1) language (English or Spanish, English the default), (2) music on/off and volume, special sounds on/off, (3) Help: paginated pages explaining how to play, like Join the Points!; maybe more information later.
+
+## Decisions
+
+- 2026-12-19 (user, 1A): three tasks — 19 = Settings window + language; 20 = Help pages; 21 = music and sounds (needs sound files).
+- 2026-12-19 (user, 2A): tabs Settings | Help, as in Join the Points!.
+- 2026-12-19 (user, 3): languages Device, English, Español; the Device option is kept for now and may be removed later.
+- Claude's reading, to confirm: English is the default on first launch; Device follows the phone's language (English text when it is neither English nor Spanish). Language names shown in their own language.
+- Claude's choices: gettext `locale/es.po` (as Join the Points!); choice saved in `user://settings.cfg` by a new autoload `Settings` (Task 21 will add the audio values there); Spanish text written by Claude, reviewed by the user; the Help tab shows "Coming soon" until Task 20.
+
+## Steps
+
+- [ ] Autoload `Settings`: load/save `user://settings.cfg`, apply the locale at start.
+- [ ] `locale/es.po` with every visible text (settings window, result label).
+- [ ] Settings window: TabContainer Settings | Help, language buttons, Close.
+- [ ] Tests; A11 build; user check (and review of the Spanish text).
+- [ ] Docs EN/ES, `appStatus.md`; commit, push.
