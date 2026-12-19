@@ -959,7 +959,7 @@ try:
     prefs.compute_device_type = "CUDA"
     prefs.get_devices()
     for d in prefs.devices:
-        d.use = True
+        d.use = d.type == "CUDA"          # CUDA only: fastest here (2026-12-19); CPU+GPU stalls
     scene.cycles.device = "GPU"
 except Exception as e:  # CPU fallback
     print("GPU not used:", e)

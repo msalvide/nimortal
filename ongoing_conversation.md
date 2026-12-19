@@ -405,8 +405,8 @@ Read this section and `TASKS.md` Task 16 ("RESUME HERE"). Ask the user whether t
   - Bake time not re-measured (a bake is different work from a render); measure at the next bake.
 
 **Open items**
-1. User: keep CUDA (recommended) or switch scripts to OptiX.
+1. Decision (user, 2026-12-19): keep CUDA; scripts set to CUDA-only devices (`build_carved_poc.py` had all devices on).
 2. Bake step 2 onward (see 2026-12-18 pause section).
 
 **Resume point**
-User answer on CUDA/OptiX, then bake step 2 (silhouette check).
+Bake step 2 (silhouette check); Blender closed before any script.

@@ -43,7 +43,7 @@ BAKED = os.path.join(ROOT, "Blender", "textures", "baked")
 APP_TEX = os.path.join(ROOT, "app", "textures")
 APP_MESH = os.path.join(ROOT, "app", "meshes", "carved")
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-SAMPLES = int(args[0]) if args else 16      # Cycles runs on the CPU here (see TASKS.md)
+SAMPLES = int(args[0]) if args else 16      # Cycles on the GPU via CUDA (timing 2026-12-19)
 TEX = 1024                                   # budget: 1024 x 1024 (docs/en/06)
 
 # Game camera (main.tscn): Godot (71, 14, 0), pitch -10 deg, vertical fov 12 deg.
@@ -76,7 +76,7 @@ try:
     prefs.compute_device_type = "CUDA"
     prefs.get_devices()
     for d in prefs.devices:
-        d.use = d.type == "CUDA"          # OptiX: driver too old; CPU slows the GPU
+        d.use = d.type == "CUDA"          # CUDA only: fastest here (2026-12-19); CPU+GPU stalls
     scene.cycles.device = "GPU"
     step("devices: " + ", ".join(f"{d.name}({d.type},{d.use})" for d in prefs.devices))
 except Exception as e:  # CPU fallback
