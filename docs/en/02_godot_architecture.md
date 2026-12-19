@@ -47,7 +47,7 @@ The former signal `GuardianAnimationFinished` and the script `nimGuardian.gd` we
 - `MAIN_SCENE` and `FINAL_SCENE` are `preload`ed `PackedScene` constants: both scenes are loaded once and stay in memory. [Code]
 - `go_to_main()` / `go_to_finalScene()` call `get_tree().change_scene_to_packed()`: Godot frees the current scene and instantiates the other, so every visit runs its `_ready()` again. Returning to the game took 29 ms on PC (2026-12-08). [Code] [Test]
 - `quit_app()` is the only quit in the app, connected to `EventBus.Quit`. On Android it calls `AndroidRuntime.getActivity().moveTaskToBack(true)` (the app goes to the background, like Home); elsewhere `get_tree().quit()`. Reason: Godot's quit on Android crashed the previous app (playbook §3). After `moveTaskToBack` it loads a fresh main scene, so reopening after Exit or Back starts a new game; Home still resumes (owner, 2026-12-17, Task 15). [Code] [Test on the A11, 2026-12-08 and 2026-12-17]
-- `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)` → `quit_app()`: Android Back behaves like the quit button (owner's decision 2026-12-08). [Code] [Test]
+- `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)`: Android Back first closes an open screen of the group `close_on_back` (`close_open_screen()`; the settings screen, Task 18, owner's option A 2026-12-19); with none open it calls `quit_app()`, like the quit button (owner's decision 2026-12-08). [Code] [Test]
 - `_change_to(scene)` enables input before every scene change: the input lock belongs to the root viewport, which outlives the scenes, and the game keeps it on until the final scene (B5, Task 12). [Code] [Test]
 
 ## 3. Scenes and node hierarchies
@@ -135,7 +135,8 @@ guardian (Node3D)
 | `light` (×3) | TextureRect `lightFrame.png`, modulate alpha 0 | children of the three buttons | never changed by code | [Code] |
 | `resultLabel` | Label, hidden | anchored at the centre | text set by `main.gd`; the lines that showed it are commented out (owner, D6) | [Code] |
 | `quitButton` | TextureButton, 75 × 75 | anchored top-right, 50 px from the top and right edges (Task 16) | `pressed` → `EventBus.Quit` | [Code] [Test] |
-| `settingButton` | TextureButton, toggle | (2260, 50), `visible = false` | no signal; kept hidden until settings exist (owner, 2026-12-17, D8) | [Code] |
+| `settingButton` | TextureButton, 75 × 75 | anchored bottom-right, 50 px from the bottom and right edges, mirroring quit (Task 18, owner 2026-12-19) | `pressed` → `UI._on_setting_button_pressed` opens `settingsPanel`; lit when usable, dark while input is locked (`_set_input_locked`) | [Code] [Test] |
+| `settingsPanel` | ColorRect, black 60 %, full screen, hidden; group `close_on_back` | centred box 460 × 300: "Settings", "Coming soon", `closeButton` | placeholder (Task 18); takes every tap while open; Close or Android Back hides it | [Code] [Test] |
 
 ### 3.7 `finalScene.tscn` (root `finalScene`, `Control`, script `finalScene.gd`)
 
@@ -159,7 +160,7 @@ finalScene (Control, full screen)
 | Script | Attached to | Lines | Summary |
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 signal declarations. |
-| `sceneManager.gd` | autoload | 54 | Cached scenes, scene change, single quit, Android Back (section 2.2). |
+| `sceneManager.gd` | autoload | 68 | Cached scenes, scene change, single quit, Android Back (section 2.2). |
 | `main.gd` | `main` | 347 | Game controller (this document and document 03). |
 | `vase.gd` | `vase` | 98 | Vessel: fire, outline, click (section 3.2). |
 | `UI.gd` | `UI`, `UI_finalScene` | 24 | Buttons → `EventBus` signals. |
@@ -177,7 +178,7 @@ finalScene (Control, full screen)
 | `_symbolsPlayerDelete` | 111–137 | `SymbolsPlayerDelete` | Applies the player's move; on a win, waits for `fire_out` of the last vessel put out, then `_end_game("playerWin")`; otherwise starts `timerPlay`. |
 | `_play` | 141–196 | `timerPlay` (1.3 s) | The solver (document 03): red outline, fires put out, then `timerSymbolsOff`. |
 | `_end_game(c)` | 198–213 | win/lose | Leaves input disabled (B5), sets the label text (label stays hidden), starts the Guardian sequence. |
-| `_set_input_locked(locked)` | 215–224 | move, end of the solver's turn, end of `playerLose` | Root input on/off; disables exit and reset at the same time so they look dark (Task 16). |
+| `_set_input_locked(locked)` | 215–224 | move, end of the solver's turn, end of `playerLose` | Root input on/off; disables exit, reset and settings at the same time so they look dark (Tasks 16, 18). |
 | `_reset` | 226–282 | start, `Reset` | Clears data, stops the Guardian (neutral face), closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires, prints the nim-sum. |
 | `_on_timer_play_timeout` | 286–290 | `timerPlay` | Calls `_play()` while a row is not empty (B12). |
 | `_on_timer_symbols_off_timeout(end)` | 292–295 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, one-shot connection (B14). |
@@ -263,7 +264,7 @@ stateDiagram-v2
   FinalScene --> [*]: quit (Android: background)
 ```
 
-Input locking: `_set_input_locked()` (Task 16) sets `get_tree().get_root().set_disable_input()`, which blocks **all** input including the UI buttons, and disables exit and reset at the same time so they look dark; Android Back still works (it is a notification, not an input event). It is set when the player commits a move. It is enabled again by `_symbolsEmittingOff()` when the game goes on (about 2.6 s per solver turn), by `_guardianAnimationFinished()` when `playerLose` ends, and by `SceneManager._change_to()` when the final scene starts (the final scene has its own buttons). [Code] [Test]
+Input locking: `_set_input_locked()` (Task 16) sets `get_tree().get_root().set_disable_input()`, which blocks **all** input including the UI buttons, and disables exit, reset and settings (Task 18) at the same time so they look dark; Android Back still works (it is a notification, not an input event). It is set when the player commits a move. It is enabled again by `_symbolsEmittingOff()` when the game goes on (about 2.6 s per solver turn), by `_guardianAnimationFinished()` when `playerLose` ends, and by `SceneManager._change_to()` when the final scene starts (the final scene has its own buttons). [Code] [Test]
 
 B5 fixed (Task 12, 2026-12-17): because input stays locked during the whole end-of-game sequence, a reset cannot overlap it. The owner checked in the editor that the buttons do nothing during the animations. [Code] [Test]
 

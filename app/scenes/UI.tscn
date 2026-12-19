@@ -162,7 +162,7 @@ texture_disabled = ExtResource("11_g5y43")
 ignore_texture_size = true
 stretch_mode = 4
 
-[node name="settingsPanel" type="ColorRect" parent="."]
+[node name="settingsPanel" type="ColorRect" parent="." groups=["close_on_back"]]
 visible = false
 layout_mode = 1
 anchors_preset = 15

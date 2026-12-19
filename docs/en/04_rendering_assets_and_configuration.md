@@ -200,6 +200,6 @@ The playbook was written for *Join the Points!* (Godot 4.7.2); §9–§10 were a
 | Both ABIs for the store | Not yet (`armeabi-v7a` only, for the A11). |
 | Landscape manifest declaration | To check when the store build is prepared. [Unverified] |
 | EN + ES texts with a translation test | Not yet: the only texts (`YOU WIN`/`YOU LOSE`) are hidden. |
-| Headless tests in `app/tests/` | Yes since Task 14: 12 tests (solver, end of game, reset, UI), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure; ≈ 41 s). Run before every release. |
+| Headless tests in `app/tests/` | Yes since Task 14: 15 tests since Task 18 (solver, end of game, reset, UI), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure; ≈ 46 s). Run before every release. |
 | AdMob, ads every 4 boards | Planned in `appStatus.md`; no code. |
 | Engine version | 4.5.1 here vs 4.7.2 in the playbook. |

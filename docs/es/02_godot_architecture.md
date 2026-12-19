@@ -47,7 +47,7 @@ La antigua señal `GuardianAnimationFinished` y el script `nimGuardian.gd` se el
 - `MAIN_SCENE` y `FINAL_SCENE` son constantes `PackedScene` cargadas con `preload`: ambas escenas se cargan una vez y permanecen en memoria. [Código]
 - `go_to_main()` / `go_to_finalScene()` llaman a `get_tree().change_scene_to_packed()`: Godot libera la escena actual e instancia la otra, así que cada visita ejecuta de nuevo su `_ready()`. Volver al juego tardó 29 ms en PC (2026-12-08). [Código] [Prueba]
 - `quit_app()` es la única salida de la app, conectada a `EventBus.Quit`. En Android llama a `AndroidRuntime.getActivity().moveTaskToBack(true)` (la app pasa a segundo plano, como con Inicio); en otras plataformas, `get_tree().quit()`. Motivo: la salida de Godot en Android hacía fallar la app anterior (playbook §3). Tras `moveTaskToBack` carga una escena principal nueva, así que al reabrir tras Salir o Atrás empieza una partida nueva; Inicio sigue reanudando (propietario, 2026-12-17, Tarea 15). [Código] [Prueba en el A11, 2026-12-08 y 2026-12-17]
-- `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)` → `quit_app()`: el botón Atrás de Android se comporta como el botón de salida (decisión del propietario 2026-12-08). [Código] [Prueba]
+- `_notification(NOTIFICATION_WM_GO_BACK_REQUEST)`: el botón Atrás de Android cierra primero una pantalla abierta del grupo `close_on_back` (`close_open_screen()`; la pantalla de ajustes, Tarea 18, opción A del propietario 2026-12-19); si no hay ninguna abierta llama a `quit_app()`, como el botón de salida (decisión del propietario 2026-12-08). [Código] [Prueba]
 - `_change_to(scene)` activa la entrada antes de cada cambio de escena: el bloqueo de entrada pertenece al viewport raíz, que sobrevive a las escenas, y el juego lo mantiene activo hasta la escena final (B5, Tarea 12). [Código] [Prueba]
 
 ## 3. Escenas y jerarquías de nodos
@@ -135,7 +135,8 @@ guardian (Node3D)
 | `light` (×3) | TextureRect `lightFrame.png`, modulate alfa 0 | hijos de los tres botones | el código nunca los cambia | [Código] |
 | `resultLabel` | Label, oculta | anclada en el centro | texto puesto por `main.gd`; las líneas que la mostraban están comentadas (propietario, D6) | [Código] |
 | `quitButton` | TextureButton, 75 × 75 | anclado arriba a la derecha, a 50 px de los bordes superior y derecho (Tarea 16) | `pressed` → `EventBus.Quit` | [Código] [Prueba] |
-| `settingButton` | TextureButton, interruptor | (2260, 50), `visible = false` | sin señal; queda oculto hasta que existan los ajustes (propietario, 2026-12-17, D8) | [Código] |
+| `settingButton` | TextureButton, 75 × 75 | anclado abajo a la derecha, a 50 px de los bordes inferior y derecho, simétrico a quit (Tarea 18, propietario 2026-12-19) | `pressed` → `UI._on_setting_button_pressed` abre `settingsPanel`; iluminado cuando se puede usar, oscuro mientras la entrada está bloqueada (`_set_input_locked`) | [Código] [Prueba] |
+| `settingsPanel` | ColorRect, negro 60 %, pantalla completa, oculto; grupo `close_on_back` | caja centrada 460 × 300: "Settings", "Coming soon", `closeButton` | provisional (Tarea 18); recibe todos los toques mientras está abierto; Close o el botón Atrás de Android lo ocultan | [Código] [Prueba] |
 
 ### 3.7 `finalScene.tscn` (raíz `finalScene`, `Control`, script `finalScene.gd`)
 
@@ -159,7 +160,7 @@ finalScene (Control, pantalla completa)
 | Script | Asociado a | Líneas | Resumen |
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 declaraciones de señales. |
-| `sceneManager.gd` | autoload | 54 | Escenas en caché, cambio de escena, salida única, botón Atrás de Android (sección 2.2). |
+| `sceneManager.gd` | autoload | 68 | Escenas en caché, cambio de escena, salida única, botón Atrás de Android (sección 2.2). |
 | `main.gd` | `main` | 347 | Controlador del juego (este documento y el documento 03). |
 | `vase.gd` | `vase` | 98 | Vasija: fuego, contorno, clic (sección 3.2). |
 | `UI.gd` | `UI`, `UI_finalScene` | 24 | Botones → señales de `EventBus`. |
@@ -177,7 +178,7 @@ Mapa de funciones de `main.gd`:
 | `_symbolsPlayerDelete` | 111–137 | `SymbolsPlayerDelete` | Aplica la jugada del jugador; si gana, espera el `fire_out` de la última vasija apagada y luego `_end_game("playerWin")`; si no, arranca `timerPlay`. |
 | `_play` | 141–196 | `timerPlay` (1,3 s) | El solver (documento 03): contorno rojo, fuegos apagados, luego `timerSymbolsOff`. |
 | `_end_game(c)` | 198–213 | victoria/derrota | Deja la entrada desactivada (B5), pone el texto de la etiqueta (la etiqueta sigue oculta), inicia la secuencia del Guardián. |
-| `_set_input_locked(locked)` | 215–224 | jugada, fin del turno del solver, fin de `playerLose` | Entrada raíz activada/desactivada; desactiva salir y reset a la vez para que se vean oscuros (Tarea 16). |
+| `_set_input_locked(locked)` | 215–224 | jugada, fin del turno del solver, fin de `playerLose` | Entrada raíz activada/desactivada; desactiva salir, reset y ajustes a la vez para que se vean oscuros (Tareas 16, 18). |
 | `_reset` | 226–282 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra), cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos, imprime la nim-suma. |
 | `_on_timer_play_timeout` | 286–290 | `timerPlay` | Llama a `_play()` mientras alguna fila no esté vacía (B12). |
 | `_on_timer_symbols_off_timeout(end)` | 292–295 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, conexión de un solo uso (B14). |
@@ -263,7 +264,7 @@ stateDiagram-v2
   EscenaFinal --> [*]: salir (Android: segundo plano)
 ```
 
-Bloqueo de la entrada: `_set_input_locked()` (Tarea 16) llama a `get_tree().get_root().set_disable_input()`, que bloquea **toda** la entrada, incluidos los botones de la UI, y a la vez desactiva salir y reset para que se vean oscuros; el botón Atrás de Android sigue funcionando (es una notificación, no un evento de entrada). Se activa cuando el jugador confirma una jugada. Vuelven a habilitar la entrada `_symbolsEmittingOff()` cuando la partida sigue (unos 2,6 s por turno del solver), `_guardianAnimationFinished()` cuando termina `playerLose`, y `SceneManager._change_to()` cuando empieza la escena final (que tiene sus propios botones). [Código] [Prueba]
+Bloqueo de la entrada: `_set_input_locked()` (Tarea 16) llama a `get_tree().get_root().set_disable_input()`, que bloquea **toda** la entrada, incluidos los botones de la UI, y a la vez desactiva salir, reset y ajustes (Tarea 18) para que se vean oscuros; el botón Atrás de Android sigue funcionando (es una notificación, no un evento de entrada). Se activa cuando el jugador confirma una jugada. Vuelven a habilitar la entrada `_symbolsEmittingOff()` cuando la partida sigue (unos 2,6 s por turno del solver), `_guardianAnimationFinished()` cuando termina `playerLose`, y `SceneManager._change_to()` cuando empieza la escena final (que tiene sus propios botones). [Código] [Prueba]
 
 B5 corregido (Tarea 12, 2026-12-17): como la entrada queda bloqueada durante toda la secuencia de fin de partida, un reset no puede solaparse con ella. El propietario comprobó en el editor que los botones no hacen nada durante las animaciones. [Código] [Prueba]
 

@@ -200,6 +200,6 @@ El playbook se escribió para *Join the Points!* (Godot 4.7.2); los §9–§10 s
 | Ambas ABI para la tienda | Aún no (solo `armeabi-v7a`, para el A11). |
 | Declaración de orientación horizontal en el manifiesto | A comprobar al preparar la compilación para la tienda. [No verificado] |
 | Textos EN + ES con prueba de traducción | Aún no: los únicos textos (`YOU WIN`/`YOU LOSE`) están ocultos. |
-| Pruebas headless en `app/tests/` | Sí desde la Tarea 14: 12 pruebas (solver, fin de partida, reset, UI), un único lanzador: `<godot> --headless --path app -s res://tests/run_tests.gd` (código de salida 1 si algo falla; ≈ 41 s). Se ejecutan antes de cada publicación. |
+| Pruebas headless en `app/tests/` | Sí desde la Tarea 14: 15 pruebas desde la Tarea 18 (solver, fin de partida, reset, UI), un único lanzador: `<godot> --headless --path app -s res://tests/run_tests.gd` (código de salida 1 si algo falla; ≈ 46 s). Se ejecutan antes de cada publicación. |
 | AdMob, anuncios cada 4 tableros | Previsto en `appStatus.md`; sin código. |
 | Versión del motor | 4.5.1 aquí frente a 4.7.2 en el playbook. |

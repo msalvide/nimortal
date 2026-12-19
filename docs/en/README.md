@@ -2,9 +2,9 @@
 
 Language: **English** · [Español](../es/README.md)
 
-Revision date: 2026-12-19 (Task 17) · Project state: version 0.1.1 in development, after Tasks 2–17 · Engine: Godot 4.5.1 (Compatibility renderer).
+Revision date: 2026-12-19 (Task 18) · Project state: version 0.1.1 in development, after Tasks 2–18 · Engine: Godot 4.5.1 (Compatibility renderer).
 
-This documentation describes the application **as it is implemented**. It was first written on 2026-12-05 (Task 1) from a read-only analysis. On 2026-12-17 it was revised after the changes of Tasks 2–10: Git, scene management, the first phone builds, the shader fire, the low-poly redesign without lights, the low-poly Guardian and the clean-up. The 2026-12-05 version is in the Git history (commit `ab9933b`). Where the preliminary descriptions (`CLAUDE.md`, `appStatus.md`) differed from the code, the difference and the owner's decision are recorded in [05 — Issues, discrepancies and recommendations](05_issues_and_recommendations.md). On 2026-12-19 documents 02, 03, 04 and 06 were updated for Task 16 (carved temple and cliff card, zoomed camera, button column on the right, 3D at 75 %, soft fire edge), and 02 and 04 for Task 17 (bronze doors, symbol removed from the wall).
+This documentation describes the application **as it is implemented**. It was first written on 2026-12-05 (Task 1) from a read-only analysis. On 2026-12-17 it was revised after the changes of Tasks 2–10: Git, scene management, the first phone builds, the shader fire, the low-poly redesign without lights, the low-poly Guardian and the clean-up. The 2026-12-05 version is in the Git history (commit `ab9933b`). Where the preliminary descriptions (`CLAUDE.md`, `appStatus.md`) differed from the code, the difference and the owner's decision are recorded in [05 — Issues, discrepancies and recommendations](05_issues_and_recommendations.md). On 2026-12-19 documents 02, 03, 04 and 06 were updated for Task 16 (carved temple and cliff card, zoomed camera, button column on the right, 3D at 75 %, soft fire edge), and 02 and 04 for Task 17 (bronze doors, symbol removed from the wall), and 02, 04 and 05 for Task 18 (Settings button and placeholder, Back closes it).
 
 ## Contents
 

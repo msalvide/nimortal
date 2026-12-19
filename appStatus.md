@@ -107,3 +107,9 @@ The entire app is subject to review and potential complete restructuring. The fo
 - The temple doors are dark bronze with the temple symbol in gold relief, split down the middle so it parts when the doors open at the end of a won game. The symbol was removed from the wall above the Guardian, since it now appears on the doors. Checked by the owner on the Galaxy A11.
 - Once, on the test phone, the Guardian's face was missing (only his helmet and collar showed). It could not be reproduced; it is kept as a watch item.
 - Next, by the owner: inscriptions or figures on the side walls of the temple, tried on a copy of the Blender file, to be discussed.
+
+### Update 19/12/2026 (Task 18)
+
+- A Settings button now sits in the bottom-right corner, mirroring Exit. Like Exit and Reset it is lit when it can be tapped and dark while the game ignores taps.
+- Tapping it opens a placeholder screen ("Settings", "Coming soon", Close). The game behind it cannot be played while it is open; Close or the Android Back button closes it (Back with nothing open still leaves the app, as before).
+- What the settings screen will offer is still to be decided by the owner.

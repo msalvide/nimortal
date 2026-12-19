@@ -17,11 +17,22 @@ func _ready() -> void:
 	EventBus.Quit.connect(quit_app)
 
 
-## Android Back (project setting quit_on_go_back = false) acts like the quit
+## Android Back (project setting quit_on_go_back = false) first closes an open
+## screen of the group "close_on_back" (the settings screen, Task 18,
+## 2026-12-19); with none open it acts like the quit
 ## button (decision of 2026-12-08).
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not close_open_screen():
 		quit_app()
+
+
+## Hides the first visible node of the group "close_on_back"; false if none is open.
+func close_open_screen() -> bool:
+	for n in get_tree().get_nodes_in_group("close_on_back"):
+		if n.visible:
+			n.visible = false
+			return true
+	return false
 
 
 func go_to_main() -> void:

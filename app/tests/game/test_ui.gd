@@ -144,3 +144,16 @@ func test_settings_placeholder() -> void:
 	await _tap(p)
 	await wait(0.2)
 	check(vase.get_meta("selected", false), "a tap on vessel %s did not select it after closing the settings screen" % vase.name)
+
+
+## Task 18 (2026-12-19, user option A): Android Back closes the settings screen
+## first; with nothing open it falls through to quitting (not called here).
+func test_back_closes_settings() -> void:
+	var main = await load_main()
+	var ui: Control = main.get_node("CanvasLayer").get_child(0)
+	var panel: Control = ui.get_node("settingsPanel")
+	check(not scene_manager().close_open_screen(), "Back would close a screen although none is open")
+	panel.visible = true
+	check(scene_manager().close_open_screen(), "Back did not find the open settings screen")
+	check(not panel.visible, "settings screen still open after Back")
+	check(tree.current_scene == main, "Back left the game scene")

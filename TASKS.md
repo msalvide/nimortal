@@ -916,7 +916,7 @@ Reading:
 
 ---
 
-# Task 18: Settings button with a placeholder screen — In progress (2026-12-19)
+# Task 18: Settings button with a placeholder screen — Completed [x] (2026-12-19, 0.1.1 in development)
 
 ## Origin
 
@@ -934,5 +934,9 @@ Reading:
 - [x] Placeholder (2026-12-19): `settingsPanel` in `UI.tscn`: full-screen black at 60 % (takes every tap), centred box 460 × 300 with "Settings", "Coming soon" and a Close button; `UI.gd` opens and closes it. Not done: Android Back closes the app even while the screen is open (it quits as before).
 - [x] Tests (2026-12-19): layout test checks the corner position and that no vessel is under it; lock test includes settings; new `test_settings_placeholder` (opens, blocks a tap on a lit vessel outside the box, closes, tap works again). 14 pass. Mutation checks: lock line removed → lock test fails; background made click-through → placeholder test fails (first version tapped a vessel under the box and could not fail; fixed). Screenshots checked by Claude. `build/nimortal-task18.apk` (58.7 MB) installed and running on the A11.
 - [x] User check on the A11 (2026-12-19): position and look correct; darkens correctly; placeholder looks good and closes correctly.
-- [ ] Android Back while the placeholder is open: decision pending (user).
-- [ ] Docs EN/ES, `appStatus.md`; commit, push.
+- [x] Android Back (user, option A, 2026-12-19): Back first closes an open screen of the group `close_on_back` (`SceneManager.close_open_screen()`; `settingsPanel` is in it); with none open it leaves the app as before. New test `test_back_closes_settings` (mutation: group removed → fails). 15 tests pass. A11 (`nimortal-task18b.apk`), checked by Claude with adb: settings open → Back → screen closed, app still in front; Back again → app to background; reopened fine.
+- [x] Docs EN/ES (README, 02, 04, 05: D8 updated), `appStatus.md`; commit, push.
+
+## Result
+
+Settings button in the bottom-right corner, following the input lock; placeholder screen that blocks the game and closes with Close or Android Back. 15 tests pass. Checked by the user on the A11 (button, darkening, placeholder, Close); Back behaviour checked by Claude on the A11 via adb, not by the user. Next: settings content (owner).

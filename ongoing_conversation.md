@@ -629,3 +629,7 @@ Task 18: user check on the A11 (button place, placeholder; Back behaviour to dec
 
 **Resume point**
 Task 18: user decides Android Back with the placeholder open (close screen vs leave app); then docs, close, push.
+- Decision (user, 2026-12-19): option A, Android Back closes the settings screen first. Done (`close_on_back` group in `SceneManager`), 15 tests pass, checked on the A11 via adb. Docs EN/ES and `appStatus.md` updated. Task 18 completed and pushed.
+
+**Resume point**
+Tasks 1–18 done. Next options: side-wall inscriptions (user preparing the file), settings content, or an item from the "Set aside for later" list in `TASKS.md` (Task 16).
