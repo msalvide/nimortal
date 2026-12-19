@@ -557,3 +557,8 @@ User check of the button states; then the three pending decisions.
 - A11 probe (phone 35.0 → 35.6 °C): full scene 47.6 fps (75 %); 100 % 37.1; 85 % 40.2; 50 % 60.2; no MSAA (at 75 %) 58.6; Guardian close-up 60. Zoom raised the cost (more screen covered by vessels and flames): 75 % now gives 47.6, not 53.
 - Game build `build/nimortal-task16b.apk` installed on the A11.
 - User question: the fire's outer side edge looks too abrupt against the glow; mute it or make it thinner? Discussed below.
+- Decision (user, 2026-12-19): fire edge option A (bright colour to the edge, soft opacity fade).
+- Shader `quadMeshShader.gdshader`: new uniforms `edge_brightness` and `edge_fade` (both 0 = original look; the vessels still use 0, so the game is unchanged). Versions rendered (brightness / fade): 1 slight 0.5 / 0.3, 2 medium 1.0 / 0.5, 3 strong 1.0 / 0.8. Comparison scratchpad `fire/entry_sheet.png`, `fire/game_sheet.png` (top left now, top right 1, bottom left 2, bottom right 3). Seen by Claude: dark rim gone in all three; the violet tint of the edge goes with it (flames turn white); 3 is the softest and narrowest-looking.
+
+**Resume point**
+User picks fire version 1–3; then set it in `vase.tscn`, tests, A11 build.

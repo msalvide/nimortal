@@ -30,6 +30,14 @@ uniform float fade_random : hint_range(0.0, 1.0) = 0.0;
 uniform float fade_noise_scale : hint_range(0.25, 4.0) = 1.5;
 uniform vec2 fade_seed = vec2(0.0);
 
+// Soft side edge (Task 16, 2026-12-19, user option A). The colour used to be
+// darkened by the mask towards the sides while the opacity stayed near full,
+// which drew a dark rim. edge_brightness keeps the colour bright up to the
+// edge (0 = original darkening, 1 = none); edge_fade fades the opacity over
+// that part of the mask (0 = original, larger = wider soft edge).
+uniform float edge_brightness : hint_range(0.0, 1.0) = 0.0;
+uniform float edge_fade : hint_range(0.0, 1.0) = 0.0;
+
 void vertex() {
 	// Billboard around the vertical axis (decision of 2026-12-08, B24): the
 	// flame keeps the vessel's position and scale but not its rotation, so the
@@ -65,7 +73,7 @@ void fragment() {
 	float noise = (fire_noise * (fire_filter + flame_shape_y) - fire_filter) * flame_shape_y * fire_power * mask;
     
 	vec4 fire_color = mix(edge_color, base_color, fire_noise);
-	ALBEDO = fire_color.rgb * mask;
+	ALBEDO = fire_color.rgb * mix(mask, 1.0, edge_brightness);
 
 // --- 2. EJE DE CORTE DEL DISSOLVE (SÍ SE INVIERTE) ---
 	float noise_d = texture(noise_texture, UV * 2.0 + TIME * 0.5).r;
@@ -96,5 +104,6 @@ void fragment() {
 	float dissolve_mask = smoothstep(threshold, threshold + dissolve_softness, height_control);
 	
 
-	ALPHA = fire_alpha * clamp(noise, 0.0, 1.0) * dissolve_mask;
+	float edge = edge_fade > 0.0 ? smoothstep(0.0, edge_fade, mask) : 1.0;
+	ALPHA = fire_alpha * clamp(noise, 0.0, 1.0) * dissolve_mask * edge;
 }
