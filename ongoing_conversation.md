@@ -422,3 +422,19 @@ Bake step 2 (silhouette check); Blender closed before any script.
 
 **Resume point**
 User decision on the dark wedges; then wire the card and temple into Godot.
+
+**Update (2026-12-19, bake steps 3–4: Godot)**
+- Decision (user, 2026-12-19): accept the dark wedges for now (option A); judge them in the game on the phone.
+- Meshes used as OBJ directly (Godot imports `.obj` as Mesh); no `.glb` step.
+- `main.tscn`: `mountain` node → `res://meshes/carved/mountain_card.obj`, identity transform (old QuadMesh removed). `temple.tscn`: temple mesh → `res://meshes/carved/temple_carved.obj` (old ArrayMesh and shadow mesh removed); doors, materials and texture paths unchanged.
+- Found and fixed: the door opening was half covered by a white triangle. Cause: the front face of the temple is one concave n-gon around the door hole, and Godot's OBJ importer fans it into wrong triangles. Fix: OBJ re-exported triangulated by Blender (same 487 tris); `bake_carved.py` now exports triangulated.
+- Checked by Claude in Godot (screenshots from the game, Guardian, entry and entryGo cameras, doors closed and open): door opening shows the doors; open doors show the black passage and entry light. 12 tests pass.
+- Godot editor not used; scene backups in scratchpad `scenes_backup/`.
+
+**Open items**
+1. User: open the project in the Godot editor and play a game to the win sequence.
+2. Then bake step 5: A11 export, perf probe (≥ 45 fps), cold start, APK size; docs.
+3. Later: dark wedges in the entry view; temple texture packing.
+
+**Resume point**
+User check in the editor; then A11 build and probe.

@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://cuiuhid4mck2y" path="res://textures/mountainMaterial.png" id="6_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://dgvu2j0yvu3mp" path="res://scenes/temple.tscn" id="6_tefeu"]
 [ext_resource type="PackedScene" uid="uid://ce8awn1pl1i3h" path="res://scenes/guardian.tscn" id="7_o6xl0"]
+[ext_resource type="ArrayMesh" uid="uid://bjpt54wfou633" path="res://meshes/carved/mountain_card.obj" id="9_card"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ya4ey"]
 render_priority = 0
@@ -119,8 +120,6 @@ _data = {
 &"fade_out": SubResource("Animation_f5bbt")
 }
 
-[sub_resource type="QuadMesh" id="QuadMesh_tbgi4"]
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tefeu"]
 shading_mode = 0
 albedo_texture = ExtResource("6_o6xl0")
@@ -169,8 +168,8 @@ offset_bottom = 1440.0
 color = Color(0, 0, 0, 1)
 
 [node name="mountain" type="MeshInstance3D" parent="."]
-transform = Transform3D(-1.6522904e-06, 0, 1, 0, 28, 0, -37.8, 0, -4.371139e-08, 4.531669, 2.606367, 0)
-mesh = SubResource("QuadMesh_tbgi4")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("9_card")
 surface_material_override/0 = SubResource("StandardMaterial3D_tefeu")
 
 [node name="temple" parent="." instance=ExtResource("6_tefeu")]

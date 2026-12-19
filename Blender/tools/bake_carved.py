@@ -108,6 +108,7 @@ def export_obj(obj, path):
     bpy.context.view_layer.objects.active = obj
     bpy.ops.wm.obj_export(filepath=path, export_selected_objects=True, export_uv=True,
                           export_normals=True, export_materials=False,
+                          export_triangulated_mesh=True,   # Godot fans concave n-gons (door hole)
                           forward_axis="NEGATIVE_Z", up_axis="Y")
     print("WROTE", path, tris(obj.data), "tris")
 
