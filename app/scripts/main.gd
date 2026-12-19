@@ -110,7 +110,7 @@ func _symbolSelected(symbol) -> void:
 
 func _symbolsPlayerDelete(button):
 	deleteButton.disabled = true
-	get_tree().get_root().set_disable_input(true)
+	_set_input_locked(true)
 	var lastPutOut: Node = null
 	for item in $symbols.get_children():
 		if(item.get_meta("selected")):
@@ -212,6 +212,17 @@ func _end_game(c):
 		guardianAnimation = "playerWin"
 	_activeGuardianAnimation(guardianAnimation)
 
+## Taps on or off for the whole game (root viewport flag). Exit and reset show it:
+## lit when a tap works, dark while taps are ignored (user decision, Task 16,
+## 2026-12-19). Locked from the player's move until the solver's fires are out,
+## and during the end sequence.
+func _set_input_locked(locked: bool) -> void:
+	get_tree().get_root().set_disable_input(locked)
+	resetButton.disabled = locked
+	quitButton.disabled = locked
+	resetButton.modulate = Color.WHITE  # a press cut short by the lock leaves no dark tint
+	quitButton.modulate = Color.WHITE
+
 func _reset():
 	resultLabel.visible = false
 	deleteButton.disabled = true
@@ -289,7 +300,7 @@ func _symbolsEmittingOff(symbolsOff, end: bool) -> void:
 		if target_node != null and target_node.has_method("set_outline_enabled"):
 			target_node.set_outline_enabled(false)
 	if not end:
-		get_tree().get_root().set_disable_input(false)
+		_set_input_locked(false)
 	
 func _activeGuardianAnimation(p):
 	var tweenCamera = create_tween()
@@ -307,7 +318,7 @@ func _activeGuardianAnimation(p):
 	
 func _guardianAnimationFinished(animationName):
 	if(animationName != "playerWin"):
-		get_tree().get_root().set_disable_input(false)  # loss: reset and quit work again (B5)
+		_set_input_locked(false)  # loss: reset and quit work again (B5)
 	else:
 		_tweendoors()
 	

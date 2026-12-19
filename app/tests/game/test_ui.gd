@@ -1,5 +1,5 @@
 extends "res://tests/game_test.gd"
-## UI (Task 13; layout updated Task 16): layout on wide screens, taps reach the vessels, final-scene video.
+## UI (Task 13; layout and button states updated Task 16): layout on wide screens, taps reach the vessels, final-scene video, exit/reset follow the input lock.
 
 const SIZES := [Vector2i(1280, 720), Vector2i(1560, 720), Vector2i(1600, 720)]
 
@@ -64,3 +64,27 @@ func test_final_video_covers_screen() -> void:
 		var reset_row: Rect2 = final.get_node("CanvasLayer").get_child(0).get_node("HBoxContainer").get_global_rect()
 		check(absf(reset_row.get_center().x - size.x / 2.0) < 1.0, "%s: final reset button not centred" % [size])
 	await _resize(SIZES[0])
+
+
+## Task 16 (2026-12-19): exit and reset are dark (disabled) exactly while taps are
+## ignored: from the player's move until the solver's turn is over.
+func test_exit_reset_follow_input_lock() -> void:
+	var main = await load_main()
+	set_board(main, [[1, 2, 3], [9, 10], [], []])
+	check(not main.resetButton.disabled and not main.quitButton.disabled, "exit/reset disabled at the start of a game")
+	main.get_node("symbols/1").set_meta("selected", true)
+	var t0 := Time.get_ticks_msec() / 1000.0
+	main._symbolsPlayerDelete(null)
+	var mismatch := false
+	var t_unlock := -1.0
+	while Time.get_ticks_msec() / 1000.0 - t0 < 8.0:
+		await tree.process_frame
+		var locked := input_disabled()
+		if main.resetButton.disabled != locked or main.quitButton.disabled != locked:
+			mismatch = true
+		if not locked:
+			t_unlock = Time.get_ticks_msec() / 1000.0 - t0
+			break
+	check(not mismatch, "exit/reset enabled state differs from the input lock")
+	check(t_unlock > 0, "input not enabled again within 8 s after the move")
+	check(not main.resetButton.disabled and not main.quitButton.disabled, "exit/reset still disabled after the solver's turn")

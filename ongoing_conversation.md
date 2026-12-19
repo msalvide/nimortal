@@ -539,3 +539,12 @@ User judges the column + exit build on the A11; then make the layout real (UI.ts
 - Applied: `UI.tscn` buttons in a VBoxContainer (node name kept `HBoxContainer`, scripts use the path) anchored right-centre, 50 px from the edge; `quitButton` anchored top-right (50 px). `main.tscn` camera fov 12 → 10.01, pitch −10 → −9.48° (zoom 1.2). Final scene has its own UI (`UI_finalScene.tscn`), unchanged. 3D resolution not set yet (still 100 %).
 - `test_ui.gd` layout test rewritten for the column, the exit corner, and a new check that no vessel sits under a button or off screen; mutation check: fails with the old UI. 12 tests pass.
 - New user request: exit and reset buttons should look lit when enabled and dark when disabled (as delete and random do). Found: the "lit" look is the button pictures (`*Normal` dark, `*Pressed` light); the `light` TextureRect children are never shown (no script uses them).
+- Decision (user, 2026-12-19): exit and reset dark whenever taps are ignored (option A), lit otherwise; install on the A11.
+- Done: `UI.tscn` exit/reset normal picture = the light one, disabled = the dark one (`exitDisabled.png` no longer used in UI.tscn); `UI_finalScene.tscn` reset/exit use the light picture too. `UI.gd`: exit/reset darken to 75 % while held. `main.gd`: `_set_input_locked()` sets the root input flag and disables exit/reset together (replaces the three `set_disable_input` calls; also clears a held tint). New test `test_exit_reset_follow_input_lock` (mutation check: fails without the `disabled` lines). 13 tests pass. Screenshot of the three states scratchpad `btn/states.png`. Build `build/nimortal-task16-ui.apk` (100 % 3D resolution) installed on the A11.
+
+**Open items**
+1. User: check the button states on the A11.
+2. Then: cliff re-bake at 2048 px for the new camera; Guardian lowered 17 cm; 3D resolution (75 / 85 %).
+
+**Resume point**
+User check of the button states; then the three pending decisions.
