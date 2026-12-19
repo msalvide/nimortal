@@ -580,3 +580,10 @@ User check of the fire on the A11; then Task 16 close-out.
 
 **Resume point**
 User answer: close Task 16 (TASKS.md result, docs EN/ES, appStatus) and push.
+- Decision (user, 2026-12-19): close Task 16 and push. Added to the "later" list (user): review the Guardian's texture.
+- Task 16 closed: `TASKS.md` (bake steps 5–6, result, "Set aside for later" list), docs EN/ES (README, 02, 03, 04, 06; `main.gd` line map refreshed), `appStatus.md` entry. Version name still 0.1.1 (not bumped; no new number from the user).
+
+**Open items (later)** — see `TASKS.md` Task 16 "Set aside for later": temple doors texture, Guardian texture review, dark wedges, temple texture packing, stair textures and inscriptions (user), first-launch introduction, settings screen, untraced frame-rate drop.
+
+**Resume point**
+Task 16 done and pushed. Next: user picks the next task (from the "later" list or new).

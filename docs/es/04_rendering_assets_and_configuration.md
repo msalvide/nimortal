@@ -10,6 +10,7 @@ Idioma: [English](../en/04_rendering_assets_and_configuration.md) · **Español*
 | `renderer/rendering_method.mobile` | `gl_compatibility` | Necesario: sin él, los teléfonos usarían el renderizador `mobile` por defecto. | [Código] |
 | `textures/vram_compression/import_etc2_astc` | `true` | Compresión de texturas ETC2/ASTC, necesaria para exportar a Android (Tarea 4). | [Código] |
 | `anti_aliasing/quality/msaa_3d` | `2` | MSAA 4× para 3D (el valor 2 = 4×; las notas de la Tarea 7 dicen "2×" por error). Sin coste medible en el A11. | [Código] [Prueba] |
+| `scaling_3d/scale` | `0.75` | 3D dibujado al 75 % de la resolución y escalado (Tarea 16, propietario 2026-12-19): vista principal en el A11 37,1 fps al 100 %, 47,6 fps al 75 %. La UI sigue a resolución completa. | [Código] [Prueba] |
 | `lights_and_shadows/use_physical_light_units` | `true` | Ya no tiene efecto visible: no hay luces y todos los materiales son sin sombreado. | [Código] / [Inferido] |
 | `anti_aliasing/screen_space_roughness_limiter/*` | amount 4.0, limit 1.0 | No tiene efecto en materiales sin sombreado. | [Código] / [Inferido] |
 | `textures/default_filters/anisotropic_filtering_level` | `3` | Filtrado anisótropo 8× (ayuda a la textura de la escalinata vista en ángulo bajo). | [Código] |
@@ -19,7 +20,7 @@ Idioma: [English](../en/04_rendering_assets_and_configuration.md) · **Español*
 
 El FXAA (`screen_space_aa`) se eliminó en la Tarea 7: el renderizador Compatibility no lo admite y solo registraba un aviso. [Código]
 
-Pantalla: viewport base de 1280 × 720, `stretch/mode = "viewport"`, aspecto `expand`, horizontal. Las pantallas más anchas muestran más escena a los lados en lugar de barras negras; la UI está anclada y el fondo de montaña basta para 20:9 en todas las posiciones de cámara (Tarea 13, B25). [Código] [Prueba]
+Pantalla: viewport base de 1280 × 720, `stretch/mode = "viewport"`, aspecto `expand`, horizontal. Las pantallas más anchas muestran más escena a los lados en lugar de barras negras; la UI está anclada (salir arriba a la derecha, los tres botones de acción en columna a la derecha, Tarea 16) y la tarjeta del acantilado cubre 20:9 en todas las posiciones de cámara (Tareas 13 y 16, B25). [Código] [Prueba]
 
 ## 2. Entorno e iluminación
 
@@ -29,7 +30,7 @@ Pantalla: viewport base de 1280 × 720, `stretch/mode = "viewport"`, aspecto `ex
 
 ## 3. Cámara
 
-`Camera3D` en (71, 14, 0), mirando a lo largo de −X y unos 10° hacia abajo, **FOV 12°** (aspecto de teleobjetivo, poca distorsión de perspectiva). Posiciones que usan los tweens de `main.gd`: [Código]
+`Camera3D` en (71, 14, 0), mirando a lo largo de −X y 9,48° hacia abajo, **FOV 10,01°** (aspecto de teleobjetivo, poca distorsión de perspectiva). La Tarea 16 (propietario, 2026-12-19) acercó la cámara 1,2× (antes 12° y 10° hacia abajo): las vasijas ocupan el 61 % del ancho en lugar del 51 %, la parte superior del Guardián queda 20 px por debajo del borde superior y los botones pasaron al lado derecho para dejar sitio. El zoom vale para todas las posiciones de cámara de abajo. Posiciones que usan los tweens de `main.gd`: [Código] [Prueba]
 
 | Nombre | Posición | Uso |
 |---|---|---|
@@ -45,10 +46,10 @@ Pantalla: viewport base de 1280 × 720, `stretch/mode = "viewport"`, aspecto `ex
 | Propietario | Material | Textura | Etiqueta |
 |---|---|---|---|
 | Vasija (`vase.tscn`) | `StandardMaterial3D`, sin sombreado, **local a la escena** | `vaseMaterial.png` 1024² | [Código] |
-| Templo (`temple.tscn`) | sin sombreado | `templeMaterial.png` 1024² | [Código] |
+| Templo (`temple.tscn`) | sin sombreado | `templeMaterial.png` 1024² (horneado con Cycles, iluminación incluida; Tarea 16) | [Código] |
 | Puertas del templo (`templeDoor.tscn`) | sin sombreado, solo color (gris claro) | — | [Código] |
 | Escalinata | sin sombreado | `stairsMaterial.png` 1024² | [Código] |
-| Montaña (en `main.tscn`) | sin sombreado | `mountainMaterial.png` 768² | [Código] |
+| Tarjeta de la montaña (en `main.tscn`) | sin sombreado | `mountainMaterial.png` 2048² (render desde la cámara de juego; Tarea 16) | [Código] |
 | Cabeza, casco y collar del Guardián | sin sombreado | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 512² cada una | [Código] |
 | `mountainEntry` / `entryLight` | negro sin sombreado / blanco sin sombreado | — | [Código] |
 
@@ -68,7 +69,7 @@ El alfa de `outline_color` (0,49) no se usa: el shader solo escribe `ALBEDO`, as
 Un shader `spatial`, `unshaded`, en un quad por vasija (`fatuo`), con un `ShaderMaterial` **local** por vasija (Tarea 6). [Código]
 
 - **Billboard alrededor del eje vertical** (Tarea 6, B24): `MODELVIEW_MATRIX` se reconstruye solo a partir de la posición y la escala del modelo, como el "Y-Billboard" de Godot. Por eso la rotación aleatoria de la vasija no gira la llama, y la llama se mantiene vertical. [Código] [Prueba]
-- **Llama:** una textura de ruido desplazada con `fire_time` (que controla `vase.gd`), con forma dada por una curva de máscara y `fire_filter`/`fire_power`, coloreada entre `edge_color` y `base_color`. Desde la Tarea 15 el contorno es cónico: `cone_base_width` 1.3 en la base, `cone_top_width` 0.6 en la punta (propietario, 2026-12-17). [Código] [Prueba]
+- **Llama:** una textura de ruido desplazada con `fire_time` (que controla `vase.gd`), con forma dada por una curva de máscara y `fire_filter`/`fire_power`, coloreada entre `edge_color` y `base_color`. Desde la Tarea 15 el contorno es cónico: `cone_base_width` 1.3 en la base, `cone_top_width` 0.6 en la punta (propietario, 2026-12-17). [Código] [Prueba] Desde la Tarea 16 el borde lateral es suave (propietario, 2026-12-19, versión 2 de 3): `edge_brightness` 1.0 mantiene el color brillante hasta el borde (la máscara lo oscurecía mientras la opacidad seguía casi completa, lo que dibujaba un borde violeta oscuro) y `edge_fade` 0.5 desvanece la opacidad en la mitad exterior de la máscara. Ambos valen 0 por defecto (el aspecto anterior). Sin coste medible en el A11 (47,6 → 47,3 fps). [Código] [Prueba]
 - **Disolución:** `dissolve_amount` 0 = fuego completo, 1 = sin fuego; `dissolve_invert` elige el sentido (encender o apagar). Desde la Tarea 15 el corte de abajo arriba se mezcla con un patrón aleatorio fijo por vasija (`fade_random` 0.5, `fade_noise_scale` 1.5, `fade_seed` puesto por `vase.gd`) con bordes suaves (`dissolve_softness` 0.3), así que desaparecen manchas suaves mientras el apagado sube. `vase.gd` lo mueve durante 1,0 s (antes 1,5 s) y frena la llama a medida que se desvanece. Todos los valores los eligió el propietario el 2026-12-17 a partir de imágenes comparativas. [Código] [Prueba]
 
 ## 5. Fuego (historia)
@@ -77,18 +78,18 @@ El fuego de partículas (`GPUParticles3D`, 400 partículas por vasija) se abando
 
 ## 6. Mallas y tamaños de los archivos de escena
 
-Las mallas están incrustadas en los `.tscn`. Los triángulos se leen de los archivos de escena (`index_count / 3`, solo la malla de render). [Código]
+Las mallas están incrustadas en los `.tscn`, salvo el templo tallado y la tarjeta del acantilado (Tarea 16), que son archivos OBJ en `app/meshes/carved/` creados por `Blender/tools/bake_carved.py`. Los triángulos se leen de los archivos de escena y OBJ (solo la malla de render). [Código]
 
 | Elemento | Archivo (tamaño) | Triángulos | Instancias | Total |
 |---|---|---|---|---|
 | Vasija | `vase.tscn` (129 KB) | 2.176 + quad del fuego 2 | 34 | 74.052 |
 | Cabeza del Guardián | `guardian.tscn` (8,3 MB) | 20.000 (12.352 vértices, 20 blend shapes) | 1 | 20.000 |
 | Casco / collar del Guardián | `guardian.tscn` | 6.320 / 6.100 | 1 | 12.420 |
-| Templo | `temple.tscn` (85 KB) | 776 | 1 | 776 |
+| Templo | `meshes/carved/temple_carved.obj` (40 KB) | 487 | 1 | 487 |
 | Puertas del templo | `templeDoor.tscn` (2 KB) | 12 | 2 | 24 |
 | Escalinata | `stairs.tscn` (23 KB) | 390 | 1 | 390 |
-| Montaña, entrada, luz | `main.tscn` | 2 + 32 + 2 | 1 | 36 |
-| **Escena** | | | | **≈ 108 k** |
+| Tarjeta de la montaña, entrada, luz | `meshes/carved/mountain_card.obj` (316 KB), `main.tscn` | 3.584 + 32 + 2 | 1 | 3.618 |
+| **Escena** | | | | **≈ 111 k** |
 
 El 2026-12-05 la escena tenía ≈ 3,5 M de triángulos y ≈ 309 MB de escenas de texto. [Código]
 
@@ -139,14 +140,17 @@ Teléfono de referencia: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 5
 | 2026-12-17 (Tarea 9) | Guardián low-poly | 60 fps (límite) | 5,5 / 5,6 / 5,4 s | 93 MB |
 | 2026-12-17 (Tarea 10) | Archivos sin uso eliminados | 60 fps (límite) | 5,5 / 5,5 / 5,3 s | 78 MB |
 | 2026-12-17 (Tarea 13) | Imágenes de UI importadas a 256 px | no medido | no medido | 57 MB |
+| 2026-12-19 (Tarea 16) | Templo tallado, tarjeta del acantilado 2048², cámara acercada, 3D al 75 %, borde suave del fuego | 47,3 fps (escena completa) | ≈ 5,1 s (5,23 / 5,23 / 4,84) | 58,4 MB |
 
-Arranque en frío = desde la línea "Start proc" hasta la primera línea "reset" de Godot en `logcat`. Ese `print` se eliminó en la Tarea 14 (B18): una nueva medición necesita otra marca (pendiente). El renderizador Mobile era aproximadamente la mitad de rápido y arrancaba en 16,8 s (Tarea 4). [Prueba]
+Arranque en frío = desde la línea "Start proc" hasta la primera línea "reset" de Godot en `logcat` (hasta la Tarea 10). Ese `print` se eliminó en la Tarea 14 (B18); desde la Tarea 16 la marca final es `OnGodotMainLoopStarted` (`logcat -v epoch`), que llega un poco antes, así que las dos series son parecidas pero no idénticas. El renderizador Mobile era aproximadamente la mitad de rápido y arrancaba en 16,8 s (Tarea 4). [Prueba]
 
 ### 9.2 Perf probe
 
 `app/tests/perf_probe/` ejecuta el `main.tscn` real y mide cada configuración durante 5 s tras 2 s de estabilización. Escribe una línea por configuración y un resumen en el registro (`adb logcat -s godot`). Se compila con el preset "Android perf probe" (etiqueta `perfprobe`). Configuraciones desde la Tarea 10: escena completa; sin Guardián; sin templo; sin montaña; sin escalinata; sin vasijas; vasijas sin fuego; sin MSAA; 3D al 50 % de resolución; solo vasijas + fuego; solo vasijas, sin fuego; nada (solo cámara); primer plano del Guardián con su animación en marcha. [Código]
 
 Resultado en el A11, 2026-12-17: todas las configuraciones al límite de 60 fps (escena completa 58,6 fps, peor fotograma 19 ms; primer plano del Guardián con animación 59,8 fps, un fotograma de 40 ms). La medición de la escena densa de la Tarea 5 (417 ms por fotograma) está en `TASKS.md` y en el documento 06. [Prueba]
+
+Resultado en el A11, 2026-12-19 (Tarea 16, 3D al 75 %, cámara acercada, borde suave del fuego): escena completa 47,3 fps; solo vasijas y fuego 60; primer plano del Guardián con animación 60. El mismo build con el 3D al 100 % / 85 % / 50 %: 37,1 / 40,2 / 60,2 fps; sin MSAA 58,6. La escena ya iba a ≈ 45 fps antes de montar la escena tallada (commit `39754f8`, 45,4 fps): la caída desde 58,6 (Tarea 10) ocurrió entre las Tareas 10 y 16 y no se rastreó. [Prueba]
 
 ### 9.3 Puntos de tamaño pendientes
 

@@ -93,3 +93,11 @@ The entire app is subject to review and potential complete restructuring. The fo
 - Blender proof of concept advanced: the temple symbol is part of the build script again; a render-only ground (sand, stones, dry shrubs) for future help or presentation images (it is not in the game); a saved front camera for those renders; warmer cliff with finer detail; fainter joints on the temple.
 - First bake for the game: the cliff becomes one low-poly card (3,584 triangles instead of 57,200) with a texture rendered from the game camera; the temple 487 triangles with lighting baked into one texture. Not yet in the game scenes.
 - Idea for later (owner): an introduction on the first launch only, telling the legend of the Nim civilization and the fountain of eternal life.
+
+### Update 19/12/2026 (Task 16, completed)
+
+- The new look is in the game: the temple is carved into a warm sandstone cliff, with its lighting baked in Blender. The cliff is a single light shape with a detailed picture, so the phone does little extra work.
+- The play view is closer (vessels larger on screen); the three action buttons are in a column on the right and the exit button in the top-right corner. Exit and reset are lit when they can be used and dark while the game ignores taps (during the solver's turn and the Guardian's animation).
+- The Guardian rests on the lintel; the stairs are sandstone coloured; the flames have a softer side edge.
+- The 3D is drawn at 75 % resolution to keep the game smooth on the test phone (47 fps in play, 60 in the Guardian close-up). Checked by the owner on the Galaxy A11.
+- Set aside for later: a texture for the temple doors, a review of the Guardian's texture, the dark wedges beside the top stair seen from the entrance, the temple texture layout, stair textures and wall inscriptions (owner's experiments), the first-launch introduction, the settings screen.

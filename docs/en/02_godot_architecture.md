@@ -62,13 +62,13 @@ main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outli
 ├── timerPlay (Timer, 1.3 s, one-shot)    → main._on_timer_play_timeout
 ├── timerSymbolsOff (Timer, 1.3 s, one-shot; connected in code every solver turn with `CONNECT_ONE_SHOT`)
 ├── CanvasLayer                           ← UI.tscn is added here at runtime
-├── Camera3D (current, FOV 12°, at (71, 14, 0), looking towards −X and 10° down)
+├── Camera3D (current, FOV 10.01°, at (71, 14, 0), looking towards −X and 9.48° down; zoom 1.2 since Task 16, was 12° / 10°)
 ├── transition (AnimationPlayer: RESET, fade_in, fade_out) → main._on_transition_animation_finished
 │   └── ColorRect (black, 2550×1440, hidden)
-├── mountain (MeshInstance3D, QuadMesh scaled 37.8 wide × 28 high at (4.53, 2.61, 0), unshaded, mountainMaterial.png; widened 1.35× for wide screens, Task 13)
+├── mountain (MeshInstance3D, low-poly card `meshes/carved/mountain_card.obj` in world space (identity transform), unshaded, mountainMaterial.png 2048²; baked by `Blender/tools/bake_carved.py`, Task 16)
 ├── temple (instance of temple.tscn, scale 1.3, at (6.30, 4.86, 0))
 ├── stairs (instance of stairs.tscn, at (8.88, 0.07, 0))
-└── guardian (instance of guardian.tscn, at (7.09, 7.85, 0))
+└── guardian (instance of guardian.tscn, at (7.09, 7.61, 0); lowered in Task 16 so the bust rests on the lintel)
 ```
 
 [Code] There are no lights and no `WorldEnvironment`: every material is unshaded, and the lighting is baked into the textures (owner's redesign, 2026-12-17). The extra vessel of 2026-12-05 and the `floor` were removed.
@@ -114,27 +114,27 @@ guardian (Node3D)
 
 ### 3.4 `temple.tscn` and `templeDoor.tscn`
 
-`temple` (`Node3D`, scale 1.3) → `temple` (`MeshInstance3D`, 776 triangles, unshaded, `templeMaterial.png`) with two children `templeDL` and `templeDR`, instances of `templeDoor.tscn` (a box of 12 triangles, unshaded light grey). `main.gd` slides the doors 0.3 units along Z to open them and back on reset. [Code]
+`temple` (`Node3D`, scale 1.3) → `temple` (`MeshInstance3D`, carved temple `meshes/carved/temple_carved.obj`, 487 triangles, unshaded, `templeMaterial.png`; Task 16) with two children `templeDL` and `templeDR`, instances of `templeDoor.tscn` (a box of 12 triangles, unshaded light grey). `main.gd` slides the doors 0.3 units along Z to open them and back on reset. The OBJ is exported triangulated: Godot's OBJ importer splits a concave face wrongly (it covered half the door opening). [Code]
 
 ### 3.5 Other scenery
 
 | Element | Content | Material | Label |
 |---|---|---|---|
 | `stairs.tscn` | `stairs` mesh, 390 triangles | unshaded, `stairsMaterial.png` | [Code] |
-| `mountain` (in `main.tscn`) | one quad, 2 triangles | unshaded, `mountainMaterial.png` (768²) | [Code] |
+| `mountain` (in `main.tscn`) | camera-facing card, 3,584 triangles (`meshes/carved/mountain_card.obj`) | unshaded, `mountainMaterial.png` (2048²) | [Code] |
 | `mountainEntry` / `entryLight` (in `main.tscn`) | quads | unshaded black / unshaded white | [Code] |
 
 ### 3.6 `UI.tscn` (root `UI`, `Control`, script `UI.gd`)
 
 | Node | Type | Position (px; height 720, width follows the screen) | Behaviour | Label |
 |---|---|---|---|---|
-| `HBoxContainer` | HBoxContainer, separation 20 | anchored bottom-centre, 265 × 75, 25 px above the bottom | holds the three bottom buttons | [Code] [Test] |
+| `HBoxContainer` | VBoxContainer since Task 16 (name kept: scripts use the path), separation 20 | anchored right-centre, 75 × 265, 50 px from the right edge | holds the three action buttons | [Code] [Test] |
 | `randomButton` | TextureButton, **toggle** | in HBox | `pressed` → `EventBus.RandomButton` | [Code] |
 | `deleteButton` | TextureButton, starts disabled | in HBox | `pressed` → `EventBus.SymbolsPlayerDelete` | [Code] |
 | `resetButton` | TextureButton | in HBox | `pressed` → `EventBus.Reset` | [Code] |
 | `light` (×3) | TextureRect `lightFrame.png`, modulate alpha 0 | children of the three buttons | never changed by code | [Code] |
 | `resultLabel` | Label, hidden | anchored at the centre | text set by `main.gd`; the lines that showed it are commented out (owner, D6) | [Code] |
-| `quitButton` | TextureButton, 75 × 75 | (50, 50) | `pressed` → `EventBus.Quit` | [Code] |
+| `quitButton` | TextureButton, 75 × 75 | anchored top-right, 50 px from the top and right edges (Task 16) | `pressed` → `EventBus.Quit` | [Code] [Test] |
 | `settingButton` | TextureButton, toggle | (2260, 50), `visible = false` | no signal; kept hidden until settings exist (owner, 2026-12-17, D8) | [Code] |
 
 ### 3.7 `finalScene.tscn` (root `finalScene`, `Control`, script `finalScene.gd`)
@@ -149,7 +149,8 @@ finalScene (Control, full screen)
 └── CanvasLayer           ← UI_finalScene.tscn is added here at runtime
 ```
 
-- `UI_finalScene.tscn` reuses `UI.gd` and has only `resetButton` (returns to the game, anchored bottom-centre) and `quitButton` (leaves the app) — owner's decision 2026-12-08. [Code] [Test]
+- `UI_finalScene.tscn` reuses `UI.gd` and has only `resetButton` (returns to the game, anchored bottom-centre) and `quitButton` (leaves the app) — owner's decision 2026-12-08. Since Task 16 both show their lit picture. [Code] [Test]
+- Button pictures (Task 16, owner 2026-12-19): exit and reset show the lit picture (`*Pressed.png`) whenever a tap works and the dark one (`*Normal.png`) while disabled; `UI.gd` darkens them to 75 % while held. Delete is lit when something is selected; random is a toggle (lit when on). The `light` TextureRect children are never shown. [Code] [Test]
 - The UI roots are full screen; the game's `UI` root ignores the mouse (`mouse_filter = ignore`) so taps still reach the vessels (Task 13, checked with a real click). [Code] [Test]
 - The video (10 s) is paused at 8 s on purpose (owner, 2026-12-08). [Code]
 
@@ -159,9 +160,9 @@ finalScene (Control, full screen)
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 signal declarations. |
 | `sceneManager.gd` | autoload | 54 | Cached scenes, scene change, single quit, Android Back (section 2.2). |
-| `main.gd` | `main` | 336 | Game controller (this document and document 03). |
+| `main.gd` | `main` | 347 | Game controller (this document and document 03). |
 | `vase.gd` | `vase` | 98 | Vessel: fire, outline, click (section 3.2). |
-| `UI.gd` | `UI`, `UI_finalScene` | 13 | Buttons → `EventBus` signals. |
+| `UI.gd` | `UI`, `UI_finalScene` | 24 | Buttons → `EventBus` signals. |
 | `finalScene.gd` | `finalScene` | 28 | Builds the UI, fade-in, 8 s timer, reset → `SceneManager.go_to_main()`. |
 | `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Frame-rate test (document 04 §9); not part of the game build. |
 | `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (run with `-s`) | — | Project tests (Task 14): runner, shared helpers, 12 tests in 4 files. Not part of the game build. |
@@ -176,16 +177,17 @@ finalScene (Control, full screen)
 | `_symbolsPlayerDelete` | 111–137 | `SymbolsPlayerDelete` | Applies the player's move; on a win, waits for `fire_out` of the last vessel put out, then `_end_game("playerWin")`; otherwise starts `timerPlay`. |
 | `_play` | 141–196 | `timerPlay` (1.3 s) | The solver (document 03): red outline, fires put out, then `timerSymbolsOff`. |
 | `_end_game(c)` | 198–213 | win/lose | Leaves input disabled (B5), sets the label text (label stays hidden), starts the Guardian sequence. |
-| `_reset` | 215–271 | start, `Reset` | Clears data, stops the Guardian (neutral face), closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires, prints the nim-sum. |
-| `_on_timer_play_timeout` | 275–279 | `timerPlay` | Calls `_play()` while a row is not empty (B12). |
-| `_on_timer_symbols_off_timeout(end)` | 281–284 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, one-shot connection (B14). |
-| `_symbolsEmittingOff` | 286–292 | above | Removes the solver’s outlines; re-enables input unless the game has ended. |
-| `_activeGuardianAnimation(p)` | 294–306 | `_end_game` | Camera tween to the Guardian (1 s), then plays `playerWin`/`playerLose`. |
-| `_guardianAnimationFinished(name)` | 308–312 | Guardian `animation_finished` | If `playerWin`: `_tweendoors()`; if `playerLose`: re-enables input. |
-| `_tweendoors` | 315–332 | above | Camera to the entrance (2 s) → doors open (2 s) and `fade_out` (5 s) → camera moves inside (3 s, after the doors). |
+| `_set_input_locked(locked)` | 215–224 | move, end of the solver's turn, end of `playerLose` | Root input on/off; disables exit and reset at the same time so they look dark (Task 16). |
+| `_reset` | 226–282 | start, `Reset` | Clears data, stops the Guardian (neutral face), closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires, prints the nim-sum. |
+| `_on_timer_play_timeout` | 286–290 | `timerPlay` | Calls `_play()` while a row is not empty (B12). |
+| `_on_timer_symbols_off_timeout(end)` | 292–295 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, one-shot connection (B14). |
+| `_symbolsEmittingOff` | 297–303 | above | Removes the solver’s outlines; re-enables input unless the game has ended. |
+| `_activeGuardianAnimation(p)` | 305–317 | `_end_game` | Camera tween to the Guardian (1 s), then plays `playerWin`/`playerLose`. |
+| `_guardianAnimationFinished(name)` | 319–323 | Guardian `animation_finished` | If `playerWin`: `_tweendoors()`; if `playerLose`: re-enables input. |
+| `_tweendoors` | 326–343 | above | Camera to the entrance (2 s) → doors open (2 s) and `fade_out` (5 s) → camera moves inside (3 s, after the doors). |
 | `_on_transition_animation_finished` | 334–336 | `transition.animation_finished` | Rewinds `transition`, calls `SceneManager.go_to_finalScene()`. |
 
-Unused declarations remaining in `main.gd` after Task 14: `quitButton` (assigned, never used), `symbolsInRow`/`isymbol` in `_addVases`. No debug `print`s are left. [Code] (B18)
+Unused declarations remaining in `main.gd`: `symbolsInRow`/`isymbol` in `_addVases` (`quitButton` is used since Task 16 by `_set_input_locked`). No debug `print`s are left. [Code] (B18)
 
 ## 5. Signals and event connections
 
@@ -261,7 +263,7 @@ stateDiagram-v2
   FinalScene --> [*]: quit (Android: background)
 ```
 
-Input locking: `get_tree().get_root().set_disable_input(true)` blocks **all** input, including the UI buttons; Android Back still works (it is a notification, not an input event). It is set when the player commits a move. It is enabled again by `_symbolsEmittingOff()` when the game goes on (about 2.6 s per solver turn), by `_guardianAnimationFinished()` when `playerLose` ends, and by `SceneManager._change_to()` when the final scene starts. [Code] [Test]
+Input locking: `_set_input_locked()` (Task 16) sets `get_tree().get_root().set_disable_input()`, which blocks **all** input including the UI buttons, and disables exit and reset at the same time so they look dark; Android Back still works (it is a notification, not an input event). It is set when the player commits a move. It is enabled again by `_symbolsEmittingOff()` when the game goes on (about 2.6 s per solver turn), by `_guardianAnimationFinished()` when `playerLose` ends, and by `SceneManager._change_to()` when the final scene starts (the final scene has its own buttons). [Code] [Test]
 
 B5 fixed (Task 12, 2026-12-17): because input stays locked during the whole end-of-game sequence, a reset cannot overlap it. The owner checked in the editor that the buttons do nothing during the animations. [Code] [Test]
 

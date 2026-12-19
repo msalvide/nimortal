@@ -62,13 +62,13 @@ main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outli
 ├── timerPlay (Timer, 1,3 s, one-shot)    → main._on_timer_play_timeout
 ├── timerSymbolsOff (Timer, 1,3 s, one-shot; conectado por código en cada turno del solver con `CONNECT_ONE_SHOT`)
 ├── CanvasLayer                           ← UI.tscn se añade aquí en ejecución
-├── Camera3D (actual, FOV 12°, en (71, 14, 0), mirando hacia −X y 10° hacia abajo)
+├── Camera3D (actual, FOV 10.01°, en (71, 14, 0), mirando hacia −X y 9,48° hacia abajo; zoom 1,2 desde la Tarea 16, antes 12° / 10°)
 ├── transition (AnimationPlayer: RESET, fade_in, fade_out) → main._on_transition_animation_finished
 │   └── ColorRect (negro, 2550×1440, oculto)
-├── mountain (MeshInstance3D, QuadMesh escalado 37.8 de ancho × 28 de alto en (4.53, 2.61, 0), sin sombreado, mountainMaterial.png; ensanchado 1,35× para pantallas anchas, Tarea 13)
+├── mountain (MeshInstance3D, tarjeta low-poly `meshes/carved/mountain_card.obj` en espacio de mundo (transformación identidad), sin sombreado, mountainMaterial.png 2048²; horneada por `Blender/tools/bake_carved.py`, Tarea 16)
 ├── temple (instancia de temple.tscn, escala 1.3, en (6.30, 4.86, 0))
 ├── stairs (instancia de stairs.tscn, en (8.88, 0.07, 0))
-└── guardian (instancia de guardian.tscn, en (7.09, 7.85, 0))
+└── guardian (instancia de guardian.tscn, en (7.09, 7.61, 0); bajado en la Tarea 16 para que el busto apoye en el dintel)
 ```
 
 [Código] No hay luces ni `WorldEnvironment`: todos los materiales son sin sombreado y la iluminación está horneada en las texturas (rediseño del propietario, 2026-12-17). Se eliminaron la vasija extra del 2026-12-05 y el `floor`.
@@ -114,27 +114,27 @@ guardian (Node3D)
 
 ### 3.4 `temple.tscn` y `templeDoor.tscn`
 
-`temple` (`Node3D`, escala 1.3) → `temple` (`MeshInstance3D`, 776 triángulos, sin sombreado, `templeMaterial.png`) con dos hijos `templeDL` y `templeDR`, instancias de `templeDoor.tscn` (una caja de 12 triángulos, gris claro sin sombreado). `main.gd` desliza las puertas 0,3 unidades en Z para abrirlas y las devuelve en el reset. [Código]
+`temple` (`Node3D`, escala 1.3) → `temple` (`MeshInstance3D`, templo tallado `meshes/carved/temple_carved.obj`, 487 triángulos, sin sombreado, `templeMaterial.png`; Tarea 16) con dos hijos `templeDL` y `templeDR`, instancias de `templeDoor.tscn` (una caja de 12 triángulos, gris claro sin sombreado). `main.gd` desliza las puertas 0,3 unidades en Z para abrirlas y las devuelve en el reset. El OBJ se exporta triangulado: el importador OBJ de Godot divide mal una cara cóncava (tapaba media abertura de la puerta). [Código]
 
 ### 3.5 Resto del escenario
 
 | Elemento | Contenido | Material | Etiqueta |
 |---|---|---|---|
 | `stairs.tscn` | malla `stairs`, 390 triángulos | sin sombreado, `stairsMaterial.png` | [Código] |
-| `mountain` (en `main.tscn`) | un quad, 2 triángulos | sin sombreado, `mountainMaterial.png` (768²) | [Código] |
+| `mountain` (en `main.tscn`) | tarjeta orientada a la cámara, 3.584 triángulos (`meshes/carved/mountain_card.obj`) | sin sombreado, `mountainMaterial.png` (2048²) | [Código] |
 | `mountainEntry` / `entryLight` (en `main.tscn`) | quads | negro sin sombreado / blanco sin sombreado | [Código] |
 
 ### 3.6 `UI.tscn` (raíz `UI`, `Control`, script `UI.gd`)
 
 | Nodo | Tipo | Posición (px; altura 720, el ancho sigue a la pantalla) | Comportamiento | Etiqueta |
 |---|---|---|---|---|
-| `HBoxContainer` | HBoxContainer, separación 20 | anclado abajo al centro, 265 × 75, 25 px sobre el borde inferior | contiene los tres botones inferiores | [Código] [Prueba] |
+| `HBoxContainer` | VBoxContainer desde la Tarea 16 (se mantiene el nombre: los scripts usan la ruta), separación 20 | anclado a la derecha y centrado en vertical, 75 × 265, a 50 px del borde derecho | contiene los tres botones de acción | [Código] [Prueba] |
 | `randomButton` | TextureButton, **interruptor** | en el HBox | `pressed` → `EventBus.RandomButton` | [Código] |
 | `deleteButton` | TextureButton, empieza desactivado | en el HBox | `pressed` → `EventBus.SymbolsPlayerDelete` | [Código] |
 | `resetButton` | TextureButton | en el HBox | `pressed` → `EventBus.Reset` | [Código] |
 | `light` (×3) | TextureRect `lightFrame.png`, modulate alfa 0 | hijos de los tres botones | el código nunca los cambia | [Código] |
 | `resultLabel` | Label, oculta | anclada en el centro | texto puesto por `main.gd`; las líneas que la mostraban están comentadas (propietario, D6) | [Código] |
-| `quitButton` | TextureButton, 75 × 75 | (50, 50) | `pressed` → `EventBus.Quit` | [Código] |
+| `quitButton` | TextureButton, 75 × 75 | anclado arriba a la derecha, a 50 px de los bordes superior y derecho (Tarea 16) | `pressed` → `EventBus.Quit` | [Código] [Prueba] |
 | `settingButton` | TextureButton, interruptor | (2260, 50), `visible = false` | sin señal; queda oculto hasta que existan los ajustes (propietario, 2026-12-17, D8) | [Código] |
 
 ### 3.7 `finalScene.tscn` (raíz `finalScene`, `Control`, script `finalScene.gd`)
@@ -149,7 +149,8 @@ finalScene (Control, pantalla completa)
 └── CanvasLayer           ← UI_finalScene.tscn se añade aquí en ejecución
 ```
 
-- `UI_finalScene.tscn` reutiliza `UI.gd` y solo tiene `resetButton` (vuelve al juego, anclado abajo al centro) y `quitButton` (sale de la app) — decisión del propietario 2026-12-08. [Código] [Prueba]
+- `UI_finalScene.tscn` reutiliza `UI.gd` y solo tiene `resetButton` (vuelve al juego, anclado abajo al centro) y `quitButton` (sale de la app) — decisión del propietario 2026-12-08. Desde la Tarea 16 ambos muestran su imagen iluminada. [Código] [Prueba]
+- Imágenes de los botones (Tarea 16, propietario 2026-12-19): salir y reset muestran la imagen iluminada (`*Pressed.png`) cuando un toque funciona y la oscura (`*Normal.png`) mientras están desactivados; `UI.gd` los oscurece al 75 % mientras se mantienen pulsados. Delete se ilumina cuando hay algo seleccionado; random es un interruptor (iluminado cuando está activo). Los hijos `light` (TextureRect) nunca se muestran. [Código] [Prueba]
 - Las raíces de la UI ocupan toda la pantalla; la raíz `UI` del juego ignora el ratón (`mouse_filter = ignore`), así que los toques siguen llegando a las vasijas (Tarea 13, comprobado con un clic real). [Código] [Prueba]
 - El vídeo (10 s) se pausa a los 8 s a propósito (propietario, 2026-12-08). [Código]
 
@@ -159,9 +160,9 @@ finalScene (Control, pantalla completa)
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 declaraciones de señales. |
 | `sceneManager.gd` | autoload | 54 | Escenas en caché, cambio de escena, salida única, botón Atrás de Android (sección 2.2). |
-| `main.gd` | `main` | 336 | Controlador del juego (este documento y el documento 03). |
+| `main.gd` | `main` | 347 | Controlador del juego (este documento y el documento 03). |
 | `vase.gd` | `vase` | 98 | Vasija: fuego, contorno, clic (sección 3.2). |
-| `UI.gd` | `UI`, `UI_finalScene` | 13 | Botones → señales de `EventBus`. |
+| `UI.gd` | `UI`, `UI_finalScene` | 24 | Botones → señales de `EventBus`. |
 | `finalScene.gd` | `finalScene` | 28 | Crea la UI, fundido de entrada, temporizador de 8 s, reset → `SceneManager.go_to_main()`. |
 | `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Prueba de fps (documento 04 §9); no forma parte de la compilación del juego. |
 | `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (se ejecutan con `-s`) | — | Pruebas del proyecto (Tarea 14): lanzador, utilidades comunes, 12 pruebas en 4 archivos. No forman parte de la compilación del juego. |
@@ -176,16 +177,17 @@ Mapa de funciones de `main.gd`:
 | `_symbolsPlayerDelete` | 111–137 | `SymbolsPlayerDelete` | Aplica la jugada del jugador; si gana, espera el `fire_out` de la última vasija apagada y luego `_end_game("playerWin")`; si no, arranca `timerPlay`. |
 | `_play` | 141–196 | `timerPlay` (1,3 s) | El solver (documento 03): contorno rojo, fuegos apagados, luego `timerSymbolsOff`. |
 | `_end_game(c)` | 198–213 | victoria/derrota | Deja la entrada desactivada (B5), pone el texto de la etiqueta (la etiqueta sigue oculta), inicia la secuencia del Guardián. |
-| `_reset` | 215–271 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra), cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos, imprime la nim-suma. |
-| `_on_timer_play_timeout` | 275–279 | `timerPlay` | Llama a `_play()` mientras alguna fila no esté vacía (B12). |
-| `_on_timer_symbols_off_timeout(end)` | 281–284 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, conexión de un solo uso (B14). |
-| `_symbolsEmittingOff` | 286–292 | anterior | Quita los contornos del solver; reactiva la entrada salvo si la partida ha terminado. |
-| `_activeGuardianAnimation(p)` | 294–306 | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce `playerWin`/`playerLose`. |
-| `_guardianAnimationFinished(name)` | 308–312 | `animation_finished` del Guardián | Si `playerWin`: `_tweendoors()`; si `playerLose`: reactiva la entrada. |
-| `_tweendoors` | 315–332 | anterior | Cámara a la entrada (2 s) → apertura de puertas (2 s) y `fade_out` (5 s) → la cámara entra (3 s, tras las puertas). |
+| `_set_input_locked(locked)` | 215–224 | jugada, fin del turno del solver, fin de `playerLose` | Entrada raíz activada/desactivada; desactiva salir y reset a la vez para que se vean oscuros (Tarea 16). |
+| `_reset` | 226–282 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra), cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos, imprime la nim-suma. |
+| `_on_timer_play_timeout` | 286–290 | `timerPlay` | Llama a `_play()` mientras alguna fila no esté vacía (B12). |
+| `_on_timer_symbols_off_timeout(end)` | 292–295 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, conexión de un solo uso (B14). |
+| `_symbolsEmittingOff` | 297–303 | anterior | Quita los contornos del solver; reactiva la entrada salvo si la partida ha terminado. |
+| `_activeGuardianAnimation(p)` | 305–317 | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce `playerWin`/`playerLose`. |
+| `_guardianAnimationFinished(name)` | 319–323 | `animation_finished` del Guardián | Si `playerWin`: `_tweendoors()`; si `playerLose`: reactiva la entrada. |
+| `_tweendoors` | 326–343 | anterior | Cámara a la entrada (2 s) → apertura de puertas (2 s) y `fade_out` (5 s) → la cámara entra (3 s, tras las puertas). |
 | `_on_transition_animation_finished` | 334–336 | `transition.animation_finished` | Rebobina `transition`, llama a `SceneManager.go_to_finalScene()`. |
 
-Declaraciones sin uso que quedan en `main.gd` tras la Tarea 14: `quitButton` (asignada, nunca usada), `symbolsInRow`/`isymbol` en `_addVases`. Ya no quedan `print` de depuración. [Código] (B18)
+Declaraciones sin uso que quedan en `main.gd`: `symbolsInRow`/`isymbol` en `_addVases` (`quitButton` se usa desde la Tarea 16 en `_set_input_locked`). Ya no quedan `print` de depuración. [Código] (B18)
 
 ## 5. Señales y conexiones de eventos
 
@@ -261,7 +263,7 @@ stateDiagram-v2
   EscenaFinal --> [*]: salir (Android: segundo plano)
 ```
 
-Bloqueo de la entrada: `get_tree().get_root().set_disable_input(true)` bloquea **toda** la entrada, incluidos los botones de la UI; el botón Atrás de Android sigue funcionando (es una notificación, no un evento de entrada). Se activa cuando el jugador confirma una jugada. Vuelven a habilitar la entrada `_symbolsEmittingOff()` cuando la partida sigue (unos 2,6 s por turno del solver), `_guardianAnimationFinished()` cuando termina `playerLose`, y `SceneManager._change_to()` cuando empieza la escena final. [Código] [Prueba]
+Bloqueo de la entrada: `_set_input_locked()` (Tarea 16) llama a `get_tree().get_root().set_disable_input()`, que bloquea **toda** la entrada, incluidos los botones de la UI, y a la vez desactiva salir y reset para que se vean oscuros; el botón Atrás de Android sigue funcionando (es una notificación, no un evento de entrada). Se activa cuando el jugador confirma una jugada. Vuelven a habilitar la entrada `_symbolsEmittingOff()` cuando la partida sigue (unos 2,6 s por turno del solver), `_guardianAnimationFinished()` cuando termina `playerLose`, y `SceneManager._change_to()` cuando empieza la escena final (que tiene sus propios botones). [Código] [Prueba]
 
 B5 corregido (Tarea 12, 2026-12-17): como la entrada queda bloqueada durante toda la secuencia de fin de partida, un reset no puede solaparse con ella. El propietario comprobó en el editor que los botones no hacen nada durante las animaciones. [Código] [Prueba]
 

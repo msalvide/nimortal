@@ -23,7 +23,7 @@ La escena densa tardaba 417 ms por fotograma. El coste era sobre todo **por píx
 | Templo, montaña | ≈ 5–15 k triángulos cada uno; las puertas y el brillo pueden ser cajas | solo siluetas |
 | Vasija | 4.352 triángulos está bien; menos es bienvenido | 34 copias |
 | Texturas | 1024 × 1024 como máximo; 512 para objetos pequeños; un juego de texturas (atlas) por objeto si es posible | memoria, arranque, tamaño del APK |
-| Resolución 3D | 100 %; 75 % disponible como alternativa (`scaling_3d_scale`) | apenas se nota en un teléfono |
+| Resolución 3D | 100 %; 75 % disponible como alternativa (`scaling_3d_scale`); 75 % en uso desde la Tarea 16 | apenas se nota en un teléfono |
 
 ## Cómo se comprueba cada recurso nuevo
 
@@ -39,13 +39,15 @@ El rediseño del propietario (sin luces, texturas horneadas sin sombreado, escen
 |---|---|---|---|
 | Luces / sombras | ≤ 1 / ninguna | 0 / ninguna | sí |
 | Iluminación | horneada | pintada en las texturas en Blender; todos los materiales sin sombreado | sí |
-| Superficies grandes | material sencillo | sin sombreado, una textura cada una (la montaña es un solo quad) | sí |
+| Superficies grandes | material sencillo | sin sombreado, una textura cada una (el acantilado es una tarjeta low-poly, Tarea 16) | sí |
 | Superficies transparentes | fuego y brillo de la puerta | quads del fuego (ocultos cuando están apagados); el brillo es opaco | sí |
-| Escena completa | ≈ 150 k (≈ 50 k sin vasijas) | ≈ 108 k (≈ 34 k sin vasijas) | sí |
+| Escena completa | ≈ 150 k (≈ 50 k sin vasijas) | ≈ 111 k (≈ 37 k sin vasijas) | sí |
 | Guardián | ≈ 10–20 k | cabeza 20.000 + casco 6.320 + collar 6.100 = 32.420 | la cabeza sí; el Guardián completo lo supera (aceptado: 60 fps en el primer plano) |
-| Templo, montaña | ≈ 5–15 k cada uno | templo 776 (+ 2 puertas × 12), montaña 2 | sí |
+| Templo, montaña | ≈ 5–15 k cada uno | templo 487 (+ 2 puertas × 12), tarjeta del acantilado 3.584 (Tarea 16) | sí |
 | Vasija | ≤ 4.352 | 2.176 | sí |
-| Texturas 3D | ≤ 1024²; 512² para objetos pequeños | 512²–1024²; la vasija usa 1024² | casi (la textura de la vasija podría ser de 512²) |
+| Texturas 3D | ≤ 1024²; 512² para objetos pequeños | 512²–1024²; la vasija usa 1024²; la tarjeta del acantilado 2048² (Tarea 16: a 1024² sus bordes se veían dentados con la cámara acercada) | casi (acantilado por encima, aceptado por el propietario; la vasija podría ser de 512²) |
 | Texturas de UI | (fuera de este presupuesto) | originales de 2048², importadas a 256² (Tarea 13) | ver documento 05, B26 |
 
 Perf probe en el A11 (2026-12-17): todas las configuraciones al límite de 60 fps. La escena completa funcionó a 58,6 fps, con un peor fotograma de 19 ms. El primer plano del Guardián con su animación funcionó a 59,8 fps, con un fotograma de 40 ms. Aceptación (≥ 45 fps) cumplida con amplio margen. Arranque en frío ≈ 5,4 s, APK de depuración 78 MB (documento 04 §9). [Prueba]
+
+Perf probe en el A11 (2026-12-19, Tarea 16: templo tallado, tarjeta del acantilado, cámara acercada, 3D al 75 %): escena completa 47,3 fps; primer plano del Guardián 60. Por debajo del límite de 60 fps pero aceptado por el propietario tras verlo en el teléfono; al 100 % la escena completa iba a 37,1 fps. [Prueba]

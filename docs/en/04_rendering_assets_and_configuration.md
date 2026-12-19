@@ -10,6 +10,7 @@ Language: **English** · [Español](../es/04_rendering_assets_and_configuration.
 | `renderer/rendering_method.mobile` | `gl_compatibility` | Needed: without it, phones would use the default `mobile` renderer. | [Code] |
 | `textures/vram_compression/import_etc2_astc` | `true` | ETC2/ASTC texture compression, required for the Android export (Task 4). | [Code] |
 | `anti_aliasing/quality/msaa_3d` | `2` | 4× MSAA for 3D (value 2 = 4×; the Task 7 notes say "2×" by mistake). No measurable cost on the A11. | [Code] [Test] |
+| `scaling_3d/scale` | `0.75` | 3D drawn at 75 % resolution, scaled up (Task 16, owner 2026-12-19): main view on the A11 37.1 fps at 100 %, 47.6 fps at 75 %. The UI stays at full resolution. | [Code] [Test] |
 | `lights_and_shadows/use_physical_light_units` | `true` | Has no visible effect now: there are no lights and all materials are unshaded. | [Code] / [Inferred] |
 | `anti_aliasing/screen_space_roughness_limiter/*` | amount 4.0, limit 1.0 | Has no effect on unshaded materials. | [Code] / [Inferred] |
 | `textures/default_filters/anisotropic_filtering_level` | `3` | 8× anisotropic filtering (helps the stairs texture seen at a low angle). | [Code] |
@@ -19,7 +20,7 @@ Language: **English** · [Español](../es/04_rendering_assets_and_configuration.
 
 FXAA (`screen_space_aa`) was removed in Task 7: the Compatibility renderer does not support it and only logged a warning. [Code]
 
-Display: 1280 × 720 base viewport, `stretch/mode = "viewport"`, aspect `expand`, landscape. Wider screens show more of the scene at the sides instead of black bars; the UI is anchored, and the mountain backdrop is wide enough for 20:9 at every camera position (Task 13, B25). [Code] [Test]
+Display: 1280 × 720 base viewport, `stretch/mode = "viewport"`, aspect `expand`, landscape. Wider screens show more of the scene at the sides instead of black bars; the UI is anchored (exit top-right, the three action buttons in a column on the right, Task 16), and the cliff card covers 20:9 at every camera position (Tasks 13 and 16, B25). [Code] [Test]
 
 ## 2. Environment and lighting
 
@@ -29,7 +30,7 @@ Display: 1280 × 720 base viewport, `stretch/mode = "viewport"`, aspect `expand`
 
 ## 3. Camera
 
-`Camera3D` at (71, 14, 0), looking along −X and about 10° downwards, **FOV 12°** (telephoto look, low perspective distortion). Positions used by tweens in `main.gd`: [Code]
+`Camera3D` at (71, 14, 0), looking along −X and 9.48° downwards, **FOV 10.01°** (telephoto look, low perspective distortion). Task 16 (owner, 2026-12-19) zoomed in 1.2× (was 12° and 10° down): the vessels fill 61 % of the width instead of 51 %, the Guardian's top stays 20 px below the screen top, and the buttons moved to the right side to make room. The zoom applies to every camera position below. Positions used by tweens in `main.gd`: [Code] [Test]
 
 | Name | Position | Use |
 |---|---|---|
@@ -45,10 +46,10 @@ Display: 1280 × 720 base viewport, `stretch/mode = "viewport"`, aspect `expand`
 | Owner | Material | Texture | Label |
 |---|---|---|---|
 | Vessel (`vase.tscn`) | `StandardMaterial3D`, unshaded, **local to scene** | `vaseMaterial.png` 1024² | [Code] |
-| Temple (`temple.tscn`) | unshaded | `templeMaterial.png` 1024² | [Code] |
+| Temple (`temple.tscn`) | unshaded | `templeMaterial.png` 1024² (Cycles bake, lighting included; Task 16) | [Code] |
 | Temple doors (`templeDoor.tscn`) | unshaded, colour only (light grey) | — | [Code] |
 | Stairs | unshaded | `stairsMaterial.png` 1024² | [Code] |
-| Mountain (in `main.tscn`) | unshaded | `mountainMaterial.png` 768² | [Code] |
+| Mountain card (in `main.tscn`) | unshaded | `mountainMaterial.png` 2048² (render from the game camera; Task 16) | [Code] |
 | Guardian head, helmet, neck dress | unshaded | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 512² each | [Code] |
 | `mountainEntry` / `entryLight` | unshaded black / unshaded white | — | [Code] |
 
@@ -68,7 +69,7 @@ The alpha of `outline_color` (0.49) is not used: the shader writes `ALBEDO` only
 A `spatial`, `unshaded` shader on one quad per vessel (`fatuo`), with a **local** `ShaderMaterial` per vessel (Task 6). [Code]
 
 - **Billboard around the vertical axis** (Task 6, B24): `MODELVIEW_MATRIX` is rebuilt from the model position and scale only, like Godot's "Y-Billboard". The vessel's random rotation therefore does not turn the flame, and the flame stays upright. [Code] [Test]
-- **Flame:** a noise texture scrolled by `fire_time` (driven by `vase.gd`), shaped by a mask curve and `fire_filter`/`fire_power`, coloured between `edge_color` and `base_color`. Since Task 15 the outline is conical: `cone_base_width` 1.3 at the base, `cone_top_width` 0.6 at the top (owner, 2026-12-17). [Code] [Test]
+- **Flame:** a noise texture scrolled by `fire_time` (driven by `vase.gd`), shaped by a mask curve and `fire_filter`/`fire_power`, coloured between `edge_color` and `base_color`. Since Task 15 the outline is conical: `cone_base_width` 1.3 at the base, `cone_top_width` 0.6 at the top (owner, 2026-12-17). [Code] [Test] Since Task 16 the side edge is soft (owner, 2026-12-19, version 2 of 3): `edge_brightness` 1.0 keeps the colour bright up to the edge (it was darkened by the mask while the opacity stayed near full, which drew a dark violet rim) and `edge_fade` 0.5 fades the opacity over the outer half of the mask. Both default to 0 (the old look). No measurable cost on the A11 (47.6 → 47.3 fps). [Code] [Test]
 - **Dissolve:** `dissolve_amount` 0 = full fire, 1 = no fire; `dissolve_invert` chooses the direction (lighting vs going out). Since Task 15 the bottom-to-top cut is mixed with a static random pattern per vessel (`fade_random` 0.5, `fade_noise_scale` 1.5, `fade_seed` set by `vase.gd`) with soft edges (`dissolve_softness` 0.3), so soft patches vanish while the fade rises. `vase.gd` moves it over 1.0 s (was 1.5 s) and slows the flame down as it fades. All values chosen by the owner on 2026-12-17 from comparison renders. [Code] [Test]
 
 ## 5. Fire (history)
@@ -77,18 +78,18 @@ The particle fire (`GPUParticles3D`, 400 particles per vessel) was dropped in Ta
 
 ## 6. Meshes and scene file sizes
 
-Meshes are embedded in the `.tscn` files. Triangle counts are read from the scene files (`index_count / 3`, render mesh only). [Code]
+Meshes are embedded in the `.tscn` files, except the carved temple and the cliff card (Task 16), which are OBJ files in `app/meshes/carved/` made by `Blender/tools/bake_carved.py`. Triangle counts are read from the scene and OBJ files (render mesh only). [Code]
 
 | Element | File (size) | Triangles | Instances | Total |
 |---|---|---|---|---|
 | Vessel | `vase.tscn` (129 KB) | 2,176 + fire quad 2 | 34 | 74,052 |
 | Guardian head | `guardian.tscn` (8.3 MB) | 20,000 (12,352 vertices, 20 blend shapes) | 1 | 20,000 |
 | Guardian helmet / neck dress | `guardian.tscn` | 6,320 / 6,100 | 1 | 12,420 |
-| Temple | `temple.tscn` (85 KB) | 776 | 1 | 776 |
+| Temple | `meshes/carved/temple_carved.obj` (40 KB) | 487 | 1 | 487 |
 | Temple doors | `templeDoor.tscn` (2 KB) | 12 | 2 | 24 |
 | Stairs | `stairs.tscn` (23 KB) | 390 | 1 | 390 |
-| Mountain, entry, light | `main.tscn` | 2 + 32 + 2 | 1 | 36 |
-| **Scene** | | | | **≈ 108 k** |
+| Mountain card, entry, light | `meshes/carved/mountain_card.obj` (316 KB), `main.tscn` | 3,584 + 32 + 2 | 1 | 3,618 |
+| **Scene** | | | | **≈ 111 k** |
 
 On 2026-12-05 the scene had ≈ 3.5 M triangles and ≈ 309 MB of text scenes. [Code]
 
@@ -139,14 +140,17 @@ Reference phone: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 506, 2.9 
 | 2026-12-17 (Task 9) | Low-poly Guardian | 60 fps (cap) | 5.5 / 5.6 / 5.4 s | 93 MB |
 | 2026-12-17 (Task 10) | Unused files removed | 60 fps (cap) | 5.5 / 5.5 / 5.3 s | 78 MB |
 | 2026-12-17 (Task 13) | UI images imported at 256 px | not measured | not measured | 57 MB |
+| 2026-12-19 (Task 16) | Carved temple, cliff card 2048², zoomed camera, 3D at 75 %, soft fire edge | 47.3 fps (full scene) | ≈ 5.1 s (5.23 / 5.23 / 4.84) | 58.4 MB |
 
-Cold start = from the "Start proc" line to Godot's first "reset" line in `logcat`. That `print` was removed in Task 14 (B18): a new measurement needs another marker (open item). The Mobile renderer was about half as fast and started in 16.8 s (Task 4). [Test]
+Cold start = from the "Start proc" line to Godot's first "reset" line in `logcat` (up to Task 10). That `print` was removed in Task 14 (B18); since Task 16 the end marker is `OnGodotMainLoopStarted` (`logcat -v epoch`), which comes slightly earlier, so the two series are close but not identical. The Mobile renderer was about half as fast and started in 16.8 s (Task 4). [Test]
 
 ### 9.2 Perf probe
 
 `app/tests/perf_probe/` runs the real `main.tscn` and measures each configuration for 5 s after 2 s of settling. It writes one line per configuration and a summary to the log (`adb logcat -s godot`). It is built with the preset "Android perf probe" (feature tag `perfprobe`). Configurations since Task 10: full scene; no Guardian; no temple; no mountain; no stairs; no vessels; vessels without fire; no MSAA; 3D at 50 % resolution; vessels + fire only; vessels only, no fire; nothing (camera only); Guardian close-up with its animation playing. [Code]
 
 Result on the A11, 2026-12-17: every configuration at the 60 fps cap (full scene 58.6 fps, worst frame 19 ms; Guardian close-up with animation 59.8 fps, one frame of 40 ms). The Task 5 measurement of the dense scene (417 ms per frame) is in `TASKS.md` and document 06. [Test]
+
+Result on the A11, 2026-12-19 (Task 16, 3D at 75 %, zoomed camera, soft fire edge): full scene 47.3 fps; vessels and fire only 60; Guardian close-up with animation 60. Same build with the 3D at 100 % / 85 % / 50 %: 37.1 / 40.2 / 60.2 fps; without MSAA 58.6. The scene already ran at ≈ 45 fps before the carved scene went in (commit `39754f8`, 45.4 fps): the drop from 58.6 (Task 10) happened between Tasks 10 and 16 and was not traced. [Test]
 
 ### 9.3 Remaining size items
 

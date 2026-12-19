@@ -53,7 +53,7 @@ Como cada vasija tiene su propio material (local a la escena), solo las vasijas 
 
 `_symbolsPlayerDelete()` (líneas 111–137), llamada por el botón delete: [Código]
 
-1. Desactiva el botón delete y **toda la entrada** (`root.set_disable_input(true)`).
+1. Desactiva el botón delete y **toda la entrada** (`_set_input_locked(true)`: entrada raíz desactivada, salir y reset oscuros; Tarea 16).
 2. Para cada vasija seleccionada: la deselecciona, quita el contorno, `set_lit(false)` (el fuego se desvanece en 1,0 s), quita su id de `symbolsInEachRow[row]` y decrementa `symbolsForRows[row]`. Recuerda la última vasija tratada.
 3. Si ya no queda ninguna vasija encendida: espera la señal `fire_out` de esa vasija y luego `_end_game("playerWin")` (B22, Tarea 8). Todas las vasijas de una jugada se desvanecen a la vez, así que basta con esperar a una. Si quedan, arranca `timerPlay` (1,3 s) → `_play()`.
 

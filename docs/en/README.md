@@ -2,9 +2,9 @@
 
 Language: **English** · [Español](../es/README.md)
 
-Revision date: 2026-12-17 (Task 11) · Project state: version 0.1.1 in development, after Tasks 2–10 · Engine: Godot 4.5.1 (Compatibility renderer).
+Revision date: 2026-12-19 (Task 16) · Project state: version 0.1.1 in development, after Tasks 2–16 · Engine: Godot 4.5.1 (Compatibility renderer).
 
-This documentation describes the application **as it is implemented**. It was first written on 2026-12-05 (Task 1) from a read-only analysis. On 2026-12-17 it was revised after the changes of Tasks 2–10: Git, scene management, the first phone builds, the shader fire, the low-poly redesign without lights, the low-poly Guardian and the clean-up. The 2026-12-05 version is in the Git history (commit `ab9933b`). Where the preliminary descriptions (`CLAUDE.md`, `appStatus.md`) differed from the code, the difference and the owner's decision are recorded in [05 — Issues, discrepancies and recommendations](05_issues_and_recommendations.md).
+This documentation describes the application **as it is implemented**. It was first written on 2026-12-05 (Task 1) from a read-only analysis. On 2026-12-17 it was revised after the changes of Tasks 2–10: Git, scene management, the first phone builds, the shader fire, the low-poly redesign without lights, the low-poly Guardian and the clean-up. The 2026-12-05 version is in the Git history (commit `ab9933b`). Where the preliminary descriptions (`CLAUDE.md`, `appStatus.md`) differed from the code, the difference and the owner's decision are recorded in [05 — Issues, discrepancies and recommendations](05_issues_and_recommendations.md). On 2026-12-19 documents 02, 03, 04 and 06 were updated for Task 16 (carved temple and cliff card, zoomed camera, button column on the right, 3D at 75 %, soft fire edge).
 
 ## Contents
 
@@ -50,6 +50,6 @@ Every important statement carries one of these labels:
 | Default board | 7, 6, 3, 2 active counted from the camera; nim-sum 0 (safe) | [Code] [Sim] |
 | Solver | Bouton's nim-sum strategy; random move when the board is safe | [Code] [Sim] |
 | Scene | No lights; every surface unshaded with baked textures; ≈ 108 k triangles | [Code] |
-| Reference phone (2026-12-17) | 60 fps (V-Sync cap), cold start ≈ 5.4 s, debug APK 57 MB (Task 13), full screen on 19.5:9 | [Test] |
+| Reference phone (2026-12-19) | 47 fps in the main view with the 3D at 75 % (60 fps in the Guardian close-up), cold start ≈ 5.1 s, debug APK 58.4 MB (Task 16), full screen on 19.5:9 | [Test] |
 | Repository | Private GitHub `msalvide/nimortal`, branch `main`, Git LFS for binaries | [Code] |
 | Project size | `app/` 55 MB without the `.godot/` cache (938 MB) | [Code] |

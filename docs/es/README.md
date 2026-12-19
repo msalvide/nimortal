@@ -2,9 +2,9 @@
 
 Idioma: [English](../en/README.md) · **Español**
 
-Fecha de revisión: 2026-12-17 (Tarea 11) · Estado del proyecto: versión 0.1.1 en desarrollo, tras las Tareas 2–10 · Motor: Godot 4.5.1 (renderizador Compatibility).
+Fecha de revisión: 2026-12-19 (Tarea 16) · Estado del proyecto: versión 0.1.1 en desarrollo, tras las Tareas 2–16 · Motor: Godot 4.5.1 (renderizador Compatibility).
 
-Esta documentación describe la aplicación **tal como está implementada**. Se escribió por primera vez el 2026-12-05 (Tarea 1) a partir de un análisis de solo lectura. El 2026-12-17 se revisó tras los cambios de las Tareas 2–10: Git, gestión de escenas, primeras compilaciones para teléfono, fuego por shader, rediseño low-poly sin luces, Guardián low-poly y limpieza. La versión del 2026-12-05 está en el historial de Git (commit `ab9933b`). Donde las descripciones preliminares (`CLAUDE.md`, `appStatus.md`) diferían del código, la diferencia y la decisión del propietario se registran en [05 — Problemas, discrepancias y recomendaciones](05_issues_and_recommendations.md).
+Esta documentación describe la aplicación **tal como está implementada**. Se escribió por primera vez el 2026-12-05 (Tarea 1) a partir de un análisis de solo lectura. El 2026-12-17 se revisó tras los cambios de las Tareas 2–10: Git, gestión de escenas, primeras compilaciones para teléfono, fuego por shader, rediseño low-poly sin luces, Guardián low-poly y limpieza. La versión del 2026-12-05 está en el historial de Git (commit `ab9933b`). Donde las descripciones preliminares (`CLAUDE.md`, `appStatus.md`) diferían del código, la diferencia y la decisión del propietario se registran en [05 — Problemas, discrepancias y recomendaciones](05_issues_and_recommendations.md). El 2026-12-19 se actualizaron los documentos 02, 03, 04 y 06 para la Tarea 16 (templo tallado y tarjeta del acantilado, cámara acercada, columna de botones a la derecha, 3D al 75 %, borde suave del fuego).
 
 ## Contenido
 
@@ -50,6 +50,6 @@ Cada afirmación importante lleva una de estas etiquetas:
 | Tablero por defecto | 7, 6, 3, 2 activas contando desde la cámara; nim-suma 0 (segura) | [Código] [Sim] |
 | Solver | Estrategia de nim-suma de Bouton; jugada aleatoria si el tablero es seguro | [Código] [Sim] |
 | Escena | Sin luces; todas las superficies sin sombreado (unshaded) con texturas horneadas; ≈ 108 k triángulos | [Código] |
-| Teléfono de referencia (2026-12-17) | 60 fps (límite de V-Sync), arranque en frío ≈ 5,4 s, APK de depuración 57 MB (Tarea 13), pantalla completa en 19,5:9 | [Prueba] |
+| Teléfono de referencia (2026-12-19) | 47 fps en la vista principal con el 3D al 75 % (60 fps en el primer plano del Guardián), arranque en frío ≈ 5,1 s, APK de depuración 58,4 MB (Tarea 16), pantalla completa en 19,5:9 | [Prueba] |
 | Repositorio | GitHub privado `msalvide/nimortal`, rama `main`, Git LFS para binarios | [Código] |
 | Tamaño del proyecto | `app/` 55 MB sin la caché `.godot/` (938 MB) | [Código] |

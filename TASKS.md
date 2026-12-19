@@ -794,7 +794,7 @@ Reading:
 
 ---
 
-# Task 16: Visual redesign — temple carved into the mountain (proof of concept) — In progress (2026-12-17)
+# Task 16: Visual redesign — temple carved into the mountain — Completed [x] (2026-12-19, v0.1.1, commit `e765501`, build `nimortal-task16c.apk`)
 
 ## Origin
 
@@ -836,17 +836,37 @@ Reading:
 - [x] Bake step 1 (2026-12-18): `Blender/tools/bake_carved.py` (reads `NimortalCarved.blend`, never saves it). Cliff card 3,584 tris, texture rendered from the game camera (wider and taller frame: 2.4:1, fov 15°), 1024²; temple 487 tris (hidden faces removed, door tunnel to x 4.5), Combined bake 2048² → 1024². Masters in `Blender/textures/baked/`, meshes in `app/meshes/carved/` (OBJ). Run time ≈ 11 min (16 samples). Not yet in the game scenes.
 - [!] 2026-12-18: the bake overwrote `app/textures/templeMaterial.png`, which held the user's uncommitted change (last commit of that file: 2026-12-17). No backup was taken by Claude; the committed version is in Git. Reported to the user.
 - [x] User (2026-12-18): the old temple texture is not an issue (can be regenerated). The user will try updating the NVIDIA driver.
-- [ ] Temple texture: many black islands (faces in full shadow or against the cliff) waste space; to improve later (remove more hidden faces, pack by visible area).
+- [→] Temple texture: many black islands (faces in full shadow or against the cliff) waste space; moved to the "later" list below (remove more hidden faces, pack by visible area).
 - [x] Render/bake speed (user asked 2026-12-18): samples are low (bake 16, PoC previews 48; denoiser on), so samples are not the cause. Probable causes, not measured: Cycles gains nothing from the GPU here (driver), and the materials use Ambient Occlusion nodes (cliff, temple) and Pointiness, which trace extra rays per sample; 57 k-tri cliff and ≈ 400 objects. Next session: after the driver update, re-time a small render with OptiX; if still slow, test without the AO nodes (bake AO once, or lower its samples).
   - Result 2026-12-19 (after driver update): CameraRender 960×540, 48 samples: CUDA 5.3 s, OptiX 7.4 s (171 s first run, kernel build), CPU 106 s. **Decision (user, 2026-12-19): keep CUDA** (only CUDA devices enabled in `bake_carved.py` and `build_carved_poc.py`). AO-node test not needed. Bake time to be re-measured at the next bake.
 - [x] Bake step 2 (2026-12-19): outline matches from all four cameras; dark wedges beside the top stair in the entry view (user to decide); cliff softer in close-ups. Was: silhouette check of the card against the 57 k cliff from the game camera and from the win-sequence cameras (Guardian, entry).
 - [x] Bake step 3 (2026-12-19): OBJ used directly (no `.glb`); OBJ now exported triangulated (Godot fanned the concave facade n-gon over the door). Decision (user, 2026-12-19): dark wedges in the entry view accepted for now.
 - [x] Bake step 4 (2026-12-19): `mountain` node and temple mesh replaced; doors, entry light, Guardian checked on Godot screenshots by Claude; 12 tests pass. User checked in the editor (2026-12-19): Guardian lowered 7 cm to touch the lintel (decision A); stairs texture tinted sandstone (decision A, variant 1). RESUME HERE: bake step 5.
-- [ ] Bake step 5: 12 tests; user checks in the editor; A11 export, perf probe (≥ 45 fps), cold start, APK size.
-- [ ] Bake step 6: docs (`appStatus.md`, docs EN/ES 06), commit, push.
-- [ ] Renders (game camera and wide view) judged by the user; next iteration.
-- [ ] (After approval) export to Godot, keep node paths used by `main.gd`, perf probe on the A11, tests.
+- [x] Bake step 5 (2026-12-19): tests (13), A11 export, perf probe, cold start, APK size — results in Result below. A11 checks by the user led to:
+  - Decision (user, 2026-12-19): 3D at 75 % (`rendering/scaling_3d/scale`; 85 % was also seen).
+  - Decision (user, 2026-12-19): camera zoom 1.2 (FOV 12° → 10.01°, pitch 10° → 9.48°), Guardian fully visible; the three action buttons in a column on the right, exit in the top-right corner (two test layouts compared on the A11).
+  - Decision (user, 2026-12-19): exit and reset lit when usable, dark whenever taps are ignored (`main.gd` `_set_input_locked`, `UI.gd` darkens while held); new test `test_exit_reset_follow_input_lock`.
+  - Decision (user, 2026-12-19): cliff card re-baked at 2048² (saw-toothed edges at 1024², shown to come from the texture, not the 3D resolution); `bake_carved.py --cliff-only`.
+  - Guardian lowered a further 17 cm (7.61): bust on the lintel (the baked shadow ellipse stays on the lintel top).
+  - Decision (user, 2026-12-19): fire edge option A ("mute" the edge), version 2 of 3 (`edge_brightness` 1.0, `edge_fade` 0.5); approved on the A11.
+- [x] Bake step 6 (2026-12-19): docs EN/ES (README, 02, 03, 04, 06), `appStatus.md`, commit, push.
+- [x] Renders judged by the user (2026-12-18/19, several rounds; see above).
+- [x] (After approval) export to Godot, node paths used by `main.gd` kept, perf probe on the A11, tests (bake steps 3–5).
 
 ## Result
 
-(pending)
+- The game now shows the temple carved into a sandstone cliff (owner's target `appVisualTarget.png`). Built procedurally in `Blender/NimortalCarved.blend` (`build_carved_poc.py`), baked by `bake_carved.py` (CUDA): cliff = one camera-facing card (3,584 tris, 2048² texture rendered from the game camera), temple = 487 tris with lighting baked (1024²), stairs tinted sandstone. Render-only ground and `CameraRender` for future help and store images.
+- Play view: camera zoom 1.2, buttons in a right-hand column, exit top-right; exit and reset lit only when a tap works. Guardian rests on the lintel. Softer fire edge.
+- A11 (Galaxy A11, 2026-12-19): full scene 47.3 fps with the 3D at 75 % (37.1 at 100 %), Guardian close-up 60; cold start ≈ 5.1 s; debug APK 58.4 MB. Accepted by the owner on the phone. Not traced: the scene was already at ≈ 45 fps before the carved scene (58.6 in Task 10).
+- Tests: 13 pass (new: exit/reset follow the input lock; layout test rewritten for the right-hand column). Docs EN/ES updated.
+
+## Set aside for later (2026-12-19)
+
+- Temple doors: a more suitable texture (now a plain light grey colour; user, 2026-12-19).
+- Guardian: review its texture (user, 2026-12-19).
+- Dark wedges beside the top stair in the entry view (accepted for now, 2026-12-19).
+- Temple texture packing: black islands waste space (remove more hidden faces, pack by visible area).
+- Stair textures and side-wall inscriptions: the user experiments on copies of `NimortalCarved.blend` and names the file to bake from.
+- First-launch introduction (legend of the Nim civilization, fountain of eternal life; user, 2026-12-18).
+- Settings screen (D8): left-handed mirror of the button column could live there; hidden `settingButton` has a stale offset.
+- Frame-rate drop between Task 10 (58.6 fps) and the pre-carved baseline (45.4 fps): not traced.
