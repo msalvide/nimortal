@@ -562,3 +562,13 @@ User check of the button states; then the three pending decisions.
 
 **Resume point**
 User picks fire version 1–3; then set it in `vase.tscn`, tests, A11 build.
+- Decision (user, 2026-12-19): fire version 2 (edge_brightness 1.0, edge_fade 0.5), set in `vase.tscn`. 13 tests pass; door-view screenshot checked by Claude (dark rim gone).
+- A11 probe with the new fire (phone 33.0 → 34.0 °C): full scene 47.3 fps (was 47.6: no measurable cost); Guardian close-up 60. Build `build/nimortal-task16c.apk` (58.4 MB) installed on the A11.
+
+**Open items**
+1. User: check the fire on the A11.
+2. Then Task 16 close-out: docs (EN/ES, appStatus), TASKS.md result; push.
+3. Later: dark wedges in the entry view; temple texture packing; side-wall inscriptions and stair textures (user, on copies); settings screen (left-handed mirror, settingButton place).
+
+**Resume point**
+User check of the fire on the A11; then Task 16 close-out.
