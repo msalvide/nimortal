@@ -122,7 +122,7 @@ grow_vertical = 2
 theme_override_colors/font_color = Color(1, 0, 0, 1)
 theme_override_font_sizes/font_size = 60
 text = "YOU
-LOST"
+LOSE"
 horizontal_alignment = 1
 
 [node name="quitButton" type="TextureButton" parent="."]
@@ -173,34 +173,56 @@ grow_vertical = 2
 color = Color(0, 0, 0, 0.6)
 
 [node name="box" type="PanelContainer" parent="settingsPanel"]
-custom_minimum_size = Vector2(460, 300)
+custom_minimum_size = Vector2(680, 420)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -230.0
-offset_top = -150.0
-offset_right = 230.0
-offset_bottom = 150.0
+offset_left = -340.0
+offset_top = -210.0
+offset_right = 340.0
+offset_bottom = 210.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="items" type="VBoxContainer" parent="settingsPanel/box"]
 layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 24
+theme_override_constants/separation = 16
 
-[node name="title" type="Label" parent="settingsPanel/box/items"]
+[node name="tabs" type="TabContainer" parent="settingsPanel/box/items"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Settings"
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 30
+current_tab = 0
+
+[node name="Settings" type="VBoxContainer" parent="settingsPanel/box/items/tabs"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 20
+metadata/_tab_index = 0
+
+[node name="languageTitle" type="Label" parent="settingsPanel/box/items/tabs/Settings"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Language"
 horizontal_alignment = 1
 
-[node name="note" type="Label" parent="settingsPanel/box/items"]
+[node name="languages" type="HBoxContainer" parent="settingsPanel/box/items/tabs/Settings"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="Help" type="VBoxContainer" parent="settingsPanel/box/items/tabs"]
+visible = false
+layout_mode = 2
+alignment = 1
+metadata/_tab_index = 1
+
+[node name="note" type="Label" parent="settingsPanel/box/items/tabs/Help"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
 text = "Coming soon"
 horizontal_alignment = 1
 

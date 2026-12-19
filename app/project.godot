@@ -19,6 +19,7 @@ run/main_scene.perfprobe="res://tests/perf_probe/perf_probe.tscn"
 
 [autoload]
 
+Settings="*res://scripts/settings.gd"
 EventBus="*res://scripts/EventBus.gd"
 SceneManager="*res://scripts/sceneManager.gd"
 
@@ -28,6 +29,10 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="viewport"
 window/stretch/aspect="expand"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/es.po")
 
 [rendering]
 

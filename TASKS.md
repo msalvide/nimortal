@@ -959,8 +959,9 @@ Settings button in the bottom-right corner, following the input lock; placeholde
 
 ## Steps
 
-- [ ] Autoload `Settings`: load/save `user://settings.cfg`, apply the locale at start.
-- [ ] `locale/es.po` with every visible text (settings window, result label).
-- [ ] Settings window: TabContainer Settings | Help, language buttons, Close.
-- [ ] Tests; A11 build; user check (and review of the Spanish text).
+- [x] Autoload `Settings` (`scripts/settings.gd`, first in the autoload list): loads/saves `user://settings.cfg`, sets the locale at start and on change.
+- [x] `locale/es.po`: Settings, Help, Language, Device, Close, Coming soon, YOU WIN/LOSE (→ GANASTE/PERDISTE). Also fixed: the hidden result label said "YOU LOST" in the scene and had a stray space before the line break in code.
+- [x] Window: `TabContainer` Settings | Help (Help: "Coming soon"), language buttons built by `UI.gd` from `Settings.LANGUAGES` (names in their own language, only "Device" translated), Close; opens on the Settings tab.
+- [x] Tests: new `test_settings.gd` (default English, choice saved and read back, device choice, Spanish text, buttons, tab titles); 17 pass. Mutations: no save → fails; no translation file → fails. Screenshots EN/ES checked. A11 (`nimortal-task19.apk`, phone language es-US): starts in English; Español translates the window; kept after a full restart (checked by Claude via adb).
+- [ ] User check on the A11 and review of the Spanish text.
 - [ ] Docs EN/ES, `appStatus.md`; commit, push.

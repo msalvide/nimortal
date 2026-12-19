@@ -1,0 +1,32 @@
+# Nimortal, Spanish texts (Task 19, 2026-12-19). The English texts in the
+# scenes and scripts are the message ids; Godot translates them at run time.
+msgid ""
+msgstr ""
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Help"
+msgstr "Ayuda"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Coming soon"
+msgstr "Próximamente"
+
+msgid "YOU\nLOSE"
+msgstr "PERDISTE"
+
+msgid "YOU\nWIN"
+msgstr "GANASTE"

@@ -205,11 +205,11 @@ func _end_game(c):
 	deleteButton.disabled = true
 	var guardianAnimation = ""
 	if(c != "playerWin"):
-		resultLabel.text = "YOU \nLOSE"
+		resultLabel.text = "YOU\nLOSE"  # translated by the label (locale/es.po)
 		#resultLabel.visible = true
 		guardianAnimation = "playerLose"
 	else:
-		resultLabel.text = "YOU \nWIN"
+		resultLabel.text = "YOU\nWIN"
 		#resultLabel.visible = true
 		guardianAnimation = "playerWin"
 	_activeGuardianAnimation(guardianAnimation)

@@ -633,3 +633,8 @@ Task 18: user decides Android Back with the placeholder open (close screen vs le
 
 **Resume point**
 Tasks 1–18 done. Next options: side-wall inscriptions (user preparing the file), settings content, or an item from the "Set aside for later" list in `TASKS.md` (Task 16).
+- Decisions (user, 2026-12-19): Settings content = language, music/sounds, Help pages; 1A three tasks (19 language, 20 Help, 21 audio); 2A tabs Settings | Help; 3: Device option kept for now. Claude's reading to confirm: English default, Device optional.
+- Task 19 built: `Settings` autoload + `user://settings.cfg`, `locale/es.po`, tabbed window. 17 tests pass. `build/nimortal-task19.apk` on the A11; English at start, Spanish kept after restart.
+
+**Resume point**
+Task 19: user check on the A11 and review of the Spanish text; confirm English default; then docs, close; next Task 20 (Help pages: Claude drafts texts first).
