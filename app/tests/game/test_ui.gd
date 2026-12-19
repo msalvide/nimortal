@@ -1,5 +1,5 @@
 extends "res://tests/game_test.gd"
-## UI (Task 13): layout on wide screens, taps reach the vessels, final-scene video.
+## UI (Task 13; layout updated Task 16): layout on wide screens, taps reach the vessels, final-scene video.
 
 const SIZES := [Vector2i(1280, 720), Vector2i(1560, 720), Vector2i(1600, 720)]
 
@@ -17,11 +17,19 @@ func test_layout_on_wide_screens() -> void:
 		await _resize(size)
 		var w := tree.root.get_visible_rect().size.x
 		check(is_equal_approx(w, size.x), "%s: visible width %.0f (stretch aspect should be expand)" % [size, w])
-		var row: Rect2 = ui.get_node("HBoxContainer").get_global_rect()
-		check(absf(row.get_center().x - w / 2.0) < 1.0, "%s: button row centre x %.1f, screen centre %.1f" % [size, row.get_center().x, w / 2.0])
-		check(row.end.y <= 720 and row.position.y > 600, "%s: button row at %s" % [size, row])
-		check(ui.get_node("quitButton").get_global_rect().position == Vector2(50, 50), "%s: quit button moved" % [size])
+		# Task 16 (2026-12-19): buttons in a column on the right, exit in the top-right corner
+		var col: Rect2 = ui.get_node("HBoxContainer").get_global_rect()
+		check(absf(col.end.x - (w - 50.0)) < 1.0, "%s: button column right edge %.1f, expected %.1f" % [size, col.end.x, w - 50.0])
+		check(absf(col.get_center().y - 360.0) < 1.0, "%s: button column centre y %.1f, expected 360" % [size, col.get_center().y])
+		var quit: Rect2 = ui.get_node("quitButton").get_global_rect()
+		check(quit.position.is_equal_approx(Vector2(w - 125.0, 50.0)), "%s: quit button at %s" % [size, quit.position])
+		check(quit.end.y < col.position.y - 50.0, "%s: quit button too close to the column (%s / %s)" % [size, quit, col])
 		check(not ui.get_node("settingButton").visible, "settingButton visible (D8: hidden until settings exist)")
+		var cam: Camera3D = main.get_node("Camera3D")
+		for v in main.get_node("symbols").get_children():
+			var p := cam.unproject_position(v.global_position + Vector3(0, 0.3, 0))
+			check(not col.grow(10.0).has_point(p) and not quit.grow(10.0).has_point(p), "%s: vessel %s under a button at %s" % [size, v.name, p])
+			check(p.x > 0 and p.x < w and p.y > 0 and p.y < 720, "%s: vessel %s off screen at %s" % [size, v.name, p])
 	await _resize(SIZES[0])
 
 

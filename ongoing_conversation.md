@@ -533,3 +533,9 @@ User judges both on the A11; then decisions: layout + zoom, cliff re-bake, Guard
 
 **Resume point**
 User judges the column + exit build on the A11; then make the layout real (UI.tscn, camera, tests), then cliff re-bake, Guardian, 3D resolution.
+
+**Update (2026-12-19, layout made permanent)**
+- User: the column + exit build "feels really good" on the A11 → layout approved.
+- Applied: `UI.tscn` buttons in a VBoxContainer (node name kept `HBoxContainer`, scripts use the path) anchored right-centre, 50 px from the edge; `quitButton` anchored top-right (50 px). `main.tscn` camera fov 12 → 10.01, pitch −10 → −9.48° (zoom 1.2). Final scene has its own UI (`UI_finalScene.tscn`), unchanged. 3D resolution not set yet (still 100 %).
+- `test_ui.gd` layout test rewritten for the column, the exit corner, and a new check that no vessel sits under a button or off screen; mutation check: fails with the old UI. 12 tests pass.
+- New user request: exit and reset buttons should look lit when enabled and dark when disabled (as delete and random do). Found: the "lit" look is the button pictures (`*Normal` dark, `*Pressed` light); the `light` TextureRect children are never shown (no script uses them).
