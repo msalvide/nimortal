@@ -503,3 +503,21 @@ User decision on the frame rate.
 
 **Resume point**
 User choice of the 3D resolution.
+- Decision (user, 2026-12-19): option A, look at both on the phone. Built `build/nimortal-task16-3d75.apk` and `-3d85.apk` (temporary `rendering/scaling_3d/scale` in `project.godot`, restored afterwards; each APK checked to carry the setting). 75 % installed and launched first.
+- User saw 75 %; 85 % installed and running on the A11 (2026-12-19).
+
+**Resume point**
+User choice: 75 % or 85 % (or 100 %); then set `rendering/scaling_3d/scale` in `project.godot`, tests, commit.
+
+**Update (2026-12-19, user feedback after seeing 75 % and 85 % on the A11)**
+- User: (1) jagged ("saw-like") outlines along the temple sides and thin step shadows on the right; (2) the lintel has 5 stepped blocks and the Guardian still sits above the top one (its shadow shows on it); (3) idea: move the camera closer, Guardian fully visible. No choice of 3D resolution yet.
+- Checked by Claude:
+  - (1) Crops from the phone screenshots at 100 / 85 / 75 % look the same: the jagged lines are the shadow edges baked into the cliff card texture (1024² stretched over the 2400×1000 card frame, ≈ 2.3× magnified), not the 3D resolution. Temple mesh edges themselves are smooth (MSAA).
+  - (2) Underside of the Guardian measured over the lintel top (x 6.14–7.86): only the pendant touches; the bust's lower edge is 12–25 cm above (front 50 cm, it overhangs). Lowering 17 cm more seats the bust (pendant hidden in the stone); close-up screenshots scratchpad `gshot/glow_00.png`, `glow_17.png`. The dark ellipse on the lintel is the Guardian's shadow baked in Blender.
+  - (3) Framing study at 1560×720 (A11): narrower fov + small tilt, Guardian top 20 px from the screen top. Vessels span 51 % of the width now, 58 % at zoom 1.15 (fov 10.44, pitch −9.68), 61 % at 1.2 (fov 10.01, pitch −9.48). Front-row vessels move down behind the bottom buttons (lowest base y 619 → 680 → 708). Screenshots scratchpad `frame/zoom_100/110/115/120.png`. Camera keeps height (keep_aspect), so other phone shapes keep the same vertical framing.
+
+**Open items**
+1. User: Guardian lowering; card texture resolution; camera zoom; 3D resolution.
+
+**Resume point**
+User decisions on the four points.
