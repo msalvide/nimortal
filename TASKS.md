@@ -913,3 +913,24 @@ Reading:
 - The symbol on the wall above the Guardian removed (`SYMBOL_ON = False`; temple re-baked with the new `bake_carved.py --temple-only`, 49 s).
 - 13 tests pass. Checked by the user on the A11. Frame rate not re-measured (one small texture, same triangles).
 - Watch item: Guardian head missing once on the A11 (see above).
+
+---
+
+# Task 18: Settings button with a placeholder screen — In progress (2026-12-19)
+
+## Origin
+
+- User, 2026-12-19: add a Settings button (D8); content of the settings screen to be discussed later.
+
+## Decisions
+
+- 2026-12-19 (user): bottom-right corner, mirroring Exit (Claude's recommendation: away from Exit to avoid mistaps, balanced right edge, thumb reach).
+- 2026-12-19 (user): tapping it opens a placeholder screen for now.
+- Claude's choices (to confirm on the A11): reuse the hidden `settingButton` and its pictures (`settingPressed.png` lit when usable, `settingNormal.png` dark while taps are ignored, like Exit and Reset); placeholder = dimmed full screen with a centred panel ("Settings", "Coming soon") and a Close button; the panel blocks taps to the game while open.
+
+## Steps
+
+- [ ] Button: anchored bottom-right (50 px from the right and bottom edges, 75 × 75), follows the input lock, darkens while held.
+- [ ] Placeholder screen in `UI.tscn`, opened and closed by `UI.gd`.
+- [ ] Tests (layout, lock, panel opens/closes and blocks taps); A11 build; user check.
+- [ ] Docs EN/ES, `appStatus.md`; commit, push.
