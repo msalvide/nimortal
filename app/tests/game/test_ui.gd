@@ -1,5 +1,5 @@
 extends "res://tests/game_test.gd"
-## UI (Task 13; layout and button states updated Task 16): layout on wide screens, taps reach the vessels, final-scene video, exit/reset follow the input lock.
+## UI (Task 13; layout and button states updated Tasks 16 and 18): layout on wide screens, taps reach the vessels, final-scene video, exit/reset/settings follow the input lock, settings placeholder screen.
 
 const SIZES := [Vector2i(1280, 720), Vector2i(1560, 720), Vector2i(1600, 720)]
 
@@ -24,11 +24,15 @@ func test_layout_on_wide_screens() -> void:
 		var quit: Rect2 = ui.get_node("quitButton").get_global_rect()
 		check(quit.position.is_equal_approx(Vector2(w - 125.0, 50.0)), "%s: quit button at %s" % [size, quit.position])
 		check(quit.end.y < col.position.y - 50.0, "%s: quit button too close to the column (%s / %s)" % [size, quit, col])
-		check(not ui.get_node("settingButton").visible, "settingButton visible (D8: hidden until settings exist)")
+		# Task 18 (2026-12-19): settings in the bottom-right corner, mirroring quit
+		var sett: Rect2 = ui.get_node("settingButton").get_global_rect()
+		check(ui.get_node("settingButton").visible, "%s: settings button hidden" % size)
+		check(sett.position.is_equal_approx(Vector2(w - 125.0, 720.0 - 125.0)), "%s: settings button at %s" % [size, sett.position])
+		check(sett.position.y > col.end.y + 50.0, "%s: settings button too close to the column (%s / %s)" % [size, sett, col])
 		var cam: Camera3D = main.get_node("Camera3D")
 		for v in main.get_node("symbols").get_children():
 			var p := cam.unproject_position(v.global_position + Vector3(0, 0.3, 0))
-			check(not col.grow(10.0).has_point(p) and not quit.grow(10.0).has_point(p), "%s: vessel %s under a button at %s" % [size, v.name, p])
+			check(not col.grow(10.0).has_point(p) and not quit.grow(10.0).has_point(p) and not sett.grow(10.0).has_point(p), "%s: vessel %s under a button at %s" % [size, v.name, p])
 			check(p.x > 0 and p.x < w and p.y > 0 and p.y < 720, "%s: vessel %s off screen at %s" % [size, v.name, p])
 	await _resize(SIZES[0])
 
@@ -71,7 +75,7 @@ func test_final_video_covers_screen() -> void:
 func test_exit_reset_follow_input_lock() -> void:
 	var main = await load_main()
 	set_board(main, [[1, 2, 3], [9, 10], [], []])
-	check(not main.resetButton.disabled and not main.quitButton.disabled, "exit/reset disabled at the start of a game")
+	check(not main.resetButton.disabled and not main.quitButton.disabled and not main.settingButton.disabled, "exit/reset/settings disabled at the start of a game")
 	main.get_node("symbols/1").set_meta("selected", true)
 	var t0 := Time.get_ticks_msec() / 1000.0
 	main._symbolsPlayerDelete(null)
@@ -80,11 +84,63 @@ func test_exit_reset_follow_input_lock() -> void:
 	while Time.get_ticks_msec() / 1000.0 - t0 < 8.0:
 		await tree.process_frame
 		var locked := input_disabled()
-		if main.resetButton.disabled != locked or main.quitButton.disabled != locked:
+		if main.resetButton.disabled != locked or main.quitButton.disabled != locked or main.settingButton.disabled != locked:
 			mismatch = true
 		if not locked:
 			t_unlock = Time.get_ticks_msec() / 1000.0 - t0
 			break
-	check(not mismatch, "exit/reset enabled state differs from the input lock")
+	check(not mismatch, "exit/reset/settings enabled state differs from the input lock")
 	check(t_unlock > 0, "input not enabled again within 8 s after the move")
-	check(not main.resetButton.disabled and not main.quitButton.disabled, "exit/reset still disabled after the solver's turn")
+	check(not main.resetButton.disabled and not main.quitButton.disabled and not main.settingButton.disabled, "exit/reset/settings still disabled after the solver's turn")
+
+
+## Task 18 (2026-12-19): the settings placeholder opens, takes the taps meant
+## for the game while open, and closes again.
+func _tap(p: Vector2) -> void:
+	for pressed in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = pressed
+		e.position = p
+		e.global_position = p
+		tree.root.push_input(e)
+		await tree.physics_frame
+		await tree.process_frame
+
+
+func test_settings_placeholder() -> void:
+	await _resize(SIZES[0])   # run alone, the headless window is 64 x 64
+	var main = await load_main()
+	var ui: Control = main.get_node("CanvasLayer").get_child(0)
+	var panel: Control = ui.get_node("settingsPanel")
+	var cam: Camera3D = main.get_node("Camera3D")
+	# a lit vessel outside the centred box: only the dimmed background covers it
+	var box: Rect2 = ui.get_node("settingsPanel/box").get_global_rect().grow(20.0)
+	var vase: Node3D = null
+	var p := Vector2.ZERO
+	for v in main.get_node("symbols").get_children():
+		var q := cam.unproject_position(v.global_position + Vector3(0, 0.3, 0))
+		if v.is_lit() and not box.has_point(q) and q.x > 100 and q.x < 1000:
+			vase = v
+			p = q
+			break
+	check(vase != null, "no lit vessel outside the settings box")
+	if vase == null:
+		return
+	check(not panel.visible, "settings screen open at the start")
+	# control: with the screen closed a tap selects the vessel, a second one deselects it
+	await _tap(p)
+	await wait(0.2)
+	check(vase.get_meta("selected", false), "control tap on vessel %s at %s did not select it" % [vase.name, p])
+	await _tap(p)
+	await wait(0.2)
+	await _tap(ui.get_node("settingButton").get_global_rect().get_center())
+	check(panel.visible, "settings screen not opened by the settings button")
+	await _tap(p)
+	await wait(0.2)
+	check(not vase.get_meta("selected", false), "a tap reached vessel %s through the settings screen" % vase.name)
+	await _tap(ui.get_node("settingsPanel/box/items/closeButton").get_global_rect().get_center())
+	check(not panel.visible, "settings screen not closed by Close")
+	await _tap(p)
+	await wait(0.2)
+	check(vase.get_meta("selected", false), "a tap on vessel %s did not select it after closing the settings screen" % vase.name)

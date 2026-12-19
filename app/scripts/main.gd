@@ -34,6 +34,7 @@ var randomButton
 
 var resultLabel
 var quitButton
+var settingButton
 
 var rng = RandomNumberGenerator.new()
 
@@ -65,6 +66,7 @@ func _ready() -> void:
 	randomButton = UI_instance.get_node("HBoxContainer/randomButton")
 	resultLabel = UI_instance.get_node("resultLabel")
 	quitButton = UI_instance.get_node("quitButton")
+	settingButton = UI_instance.get_node("settingButton")
 	
 	$CanvasLayer.add_child(UI_instance)
 	
@@ -212,7 +214,7 @@ func _end_game(c):
 		guardianAnimation = "playerWin"
 	_activeGuardianAnimation(guardianAnimation)
 
-## Taps on or off for the whole game (root viewport flag). Exit and reset show it:
+## Taps on or off for the whole game (root viewport flag). Exit, reset and settings (Task 18) show it:
 ## lit when a tap works, dark while taps are ignored (user decision, Task 16,
 ## 2026-12-19). Locked from the player's move until the solver's fires are out,
 ## and during the end sequence.
@@ -220,8 +222,10 @@ func _set_input_locked(locked: bool) -> void:
 	get_tree().get_root().set_disable_input(locked)
 	resetButton.disabled = locked
 	quitButton.disabled = locked
+	settingButton.disabled = locked
 	resetButton.modulate = Color.WHITE  # a press cut short by the lock leaves no dark tint
 	quitButton.modulate = Color.WHITE
+	settingButton.modulate = Color.WHITE
 
 func _reset():
 	resultLabel.visible = false

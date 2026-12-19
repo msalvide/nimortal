@@ -930,7 +930,8 @@ Reading:
 
 ## Steps
 
-- [ ] Button: anchored bottom-right (50 px from the right and bottom edges, 75 × 75), follows the input lock, darkens while held.
-- [ ] Placeholder screen in `UI.tscn`, opened and closed by `UI.gd`.
-- [ ] Tests (layout, lock, panel opens/closes and blocks taps); A11 build; user check.
+- [x] Button (2026-12-19): `settingButton` (was hidden, stale offset 2260) anchored bottom-right, 50 px from the right and bottom edges, 75 × 75; lit `settingPressed.png` when usable, dark `settingNormal.png` while disabled; `main.gd` `_set_input_locked` disables it with exit and reset; `UI.gd` darkens it while held (the final scene has no settings button; `UI.gd` skips it there).
+- [x] Placeholder (2026-12-19): `settingsPanel` in `UI.tscn`: full-screen black at 60 % (takes every tap), centred box 460 × 300 with "Settings", "Coming soon" and a Close button; `UI.gd` opens and closes it. Not done: Android Back closes the app even while the screen is open (it quits as before).
+- [x] Tests (2026-12-19): layout test checks the corner position and that no vessel is under it; lock test includes settings; new `test_settings_placeholder` (opens, blocks a tap on a lit vessel outside the box, closes, tap works again). 14 pass. Mutation checks: lock line removed → lock test fails; background made click-through → placeholder test fails (first version tapped a vessel under the box and could not fail; fixed). Screenshots checked by Claude. `build/nimortal-task18.apk` (58.7 MB) installed and running on the A11.
+- [ ] User check on the A11.
 - [ ] Docs EN/ES, `appStatus.md`; commit, push.

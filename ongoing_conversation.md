@@ -621,3 +621,7 @@ Task 17: user decides how to go on with the missing-head report (watch item / lo
 
 **Resume point**
 Task 17 done and pushed. Waiting for the user's side-wall experiment (file name of the copy) or another task.
+- Decision (user, 2026-12-19): Task 18 = Settings button in the bottom-right corner, with a placeholder screen. Done: button follows the input lock (lit/dark like exit and reset); placeholder ("Settings", "Coming soon", Close) dims the game and blocks taps. 14 tests pass (mutation-checked). `build/nimortal-task18.apk` installed on the A11. Open point: Android Back still quits the app while the placeholder is open.
+
+**Resume point**
+Task 18: user check on the A11 (button place, placeholder; Back behaviour to decide); then docs and close.
