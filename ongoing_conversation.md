@@ -373,3 +373,22 @@ Task 16: user feedback on the cliff/temple tweaks, then plan the bake.
 
 **Resume point**
 Task 16 bake step 2: user answer on the temple texture, then Godot integration.
+
+**Update (2026-12-18, pause)**
+- User: the overwritten temple texture is not an issue (can be regenerated). The user will try updating the NVIDIA driver.
+- User asked about the long render/bake times: samples are low (16 for the bake, 48 for PoC previews), so not the cause. Probable causes (not measured): no GPU gain (driver too old for OptiX), Ambient Occlusion and Pointiness nodes in the cliff and temple materials, 57 k-tri cliff, ≈ 400 objects.
+
+**State left in the working tree (not committed, on purpose)**
+- `app/textures/mountainMaterial.png` and `app/textures/templeMaterial.png` now hold the new baked textures, but `main.tscn`/`temple.tscn` still use the old quad and temple meshes: **the game looks wrong if opened in Godot now**. To go back: `git restore app/textures/mountainMaterial.png app/textures/templeMaterial.png` (the bake can re-make them).
+- New, untracked: `Blender/textures/baked/` (masters), `app/meshes/carved/` (OBJ meshes).
+- Still the user's: `Blender/Nimortal.blend` (modified), `appVisualTarget.png` (untracked).
+
+**Open items**
+1. Bake step 2: silhouette check of the cliff card from the game camera and the win-sequence cameras (Guardian `(32, 12, 0)`, entry `(43.4, 9.2, 0)` and `(31, 7.5, 0)`).
+2. Bake step 3–4: Godot: `mountain` node → mesh `res://meshes/carved/mountain_card.obj` (identity transform, card is in world space); `temple.tscn` mesh → `temple_carved.obj` (temple node's local space; doors `templeDL`/`templeDR` unchanged); unshaded materials; check doors, entry light, Guardian. Godot editor closed while editing scenes.
+3. Bake step 5–6: 12 tests, user check in the editor, A11 probe, docs.
+4. Render speed: re-time after the driver update (OptiX); if still slow, test without AO nodes.
+5. Later: temple texture packing (black islands); first-launch introduction / help (legend, fountain of eternal life).
+
+**Resume point**
+Read this section and `TASKS.md` Task 16 ("RESUME HERE"). Ask the user whether the NVIDIA driver was updated; then bake step 2.

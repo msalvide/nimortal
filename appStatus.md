@@ -87,3 +87,9 @@ The entire app is subject to review and potential complete restructuring. The fo
 ### Update 17/12/2026 (Task 16, in progress)
 
 - Visual redesign started (proof of concept in Blender, not yet in the app): the temple carved into a warm sandstone cliff, after the owner's target image `appVisualTarget.png`. Built by the script `Blender/tools/build_carved_poc.py` into `Blender/NimortalCarved.blend`; the game is unchanged so far.
+
+### Update 18/12/2026 (Task 16, in progress)
+
+- Blender proof of concept advanced: the temple symbol is part of the build script again; a render-only ground (sand, stones, dry shrubs) for future help or presentation images (it is not in the game); a saved front camera for those renders; warmer cliff with finer detail; fainter joints on the temple.
+- First bake for the game: the cliff becomes one low-poly card (3,584 triangles instead of 57,200) with a texture rendered from the game camera; the temple 487 triangles with lighting baked into one texture. Not yet in the game scenes.
+- Idea for later (owner): an introduction on the first launch only, telling the legend of the Nim civilization and the fountain of eternal life.
