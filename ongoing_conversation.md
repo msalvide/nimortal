@@ -392,3 +392,16 @@ Task 16 bake step 2: user answer on the temple texture, then Godot integration.
 
 **Resume point**
 Read this section and `TASKS.md` Task 16 ("RESUME HERE"). Ask the user whether the NVIDIA driver was updated; then bake step 2.
+
+### 2026-12-19
+
+**Done**
+- User updated the NVIDIA driver (reported 581.80); `nvidia-smi` still shows 581.57 (reboot or install not finished? not verified).
+- Blender 5.3 now lists the GTX 1080 under OptiX and renders with it (it failed before). Default-scene test (256 samples, 960×540): OptiX 1.4 s, CUDA 1.2 s (first OptiX run 6.0 s: kernel compile). Too simple to judge the carved scene.
+
+**Open items**
+1. User: choose A (time OptiX/CUDA/CPU on `NimortalCarved.blend`) or B (straight to bake step 2).
+2. Then bake step 2 onward (see 2026-12-18 pause section).
+
+**Resume point**
+User choice A/B; Blender closed before any script.
