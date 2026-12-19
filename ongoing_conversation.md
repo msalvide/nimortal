@@ -450,3 +450,15 @@ User check in the editor; then A11 build and probe.
 
 **Resume point**
 User answers on 1 and 2.
+
+**Update (2026-12-19, Guardian and stairs)**
+- Decisions (user, 2026-12-19): Guardian option A (touching the lintel); stairs option A (colour variants of the texture, user picks).
+- Guardian: `main.tscn` node y 7.853148 → 7.783148; measured gap now 0.000 (lowest point y 6.820 = lintel top).
+- Stairs: 4 variants made as `stairsMaterial.png` × tint (veins and shading kept): 1 sandstone (0.93, 0.80, 0.62), 2 honey (1.0, 0.90, 0.70), 3 ochre (0.80, 0.62, 0.42), 4 limestone (0.88, 0.84, 0.76). Game-camera comparison: scratchpad `stairs/sheet.png`; textures `stairs/stairs_<n>.png`. Project texture not changed yet.
+
+**Open items**
+1. User: pick a stairs variant (or ask for adjustments).
+2. Then: A11 build and probe; user's side-wall inscriptions on a copy.
+
+**Resume point**
+User picks the stairs variant.
