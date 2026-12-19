@@ -595,3 +595,7 @@ Task 17: user picks door style and method.
 
 **Resume point**
 Task 17: user picks door variant v1/v2/v3.
+- Decision (user, 2026-12-19): door variant v2. Baked with `Blender/tools/bake_doors.py` (second run fixed black squares at the rail/stile overlaps); wired in `templeDoor.tscn` / `temple.tscn` (right door uv1_offset 0.5). Godot screenshots checked (closed, half open, open, play view); 13 tests pass. APK `build/nimortal-task17.apk` built; **not installed: the A11 was not connected** (`adb: no devices`).
+
+**Resume point**
+Task 17: connect the A11 → install `build/nimortal-task17.apk`, user check; then docs and close.

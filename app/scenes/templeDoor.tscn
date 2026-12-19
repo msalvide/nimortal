@@ -1,44 +1,15 @@
-[gd_scene load_steps=5 format=4 uid="uid://bk3016rcf3gyc"]
+[gd_scene load_steps=4 format=3 uid="uid://bk3016rcf3gyc"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lvgg2"]
+[ext_resource type="ArrayMesh" uid="uid://c331se2jropa8" path="res://meshes/carved/temple_door.obj" id="1_mesh"]
+[ext_resource type="Texture2D" uid="uid://flj8505cr88s" path="res://textures/templeDoorMaterial.png" id="2_tex"]
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_344qt"]
-_surfaces = [{
-"aabb": AABB(-0.29362664, -1.027544, -0.23433249, 0.5872533, 2.055088, 0.46866497),
-"format": 34896613377,
-"index_count": 36,
-"index_data": PackedByteArray("AAABAAIAAgABAAMAAAAEAAEABAADAAEABQAAAAIAAgADAAUABgAEAAAABQAGAAAABAAHAAMABwAFAAMABgAHAAQABwAGAAUA"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 8,
-"vertex_data": PackedByteArray("//8AAAAAAABaN/////8AAFo3//8AAAAAAAD/////AAD//wAA//8AAAAA//8AAAAApMgAAAAAAACkyAAA//8AAA==")
-}]
-blend_shape_mode = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_2aoj5"]
-resource_name = "templeDoor_Cube_002"
-_surfaces = [{
-"aabb": AABB(-0.29362664, -1.027544, -0.23433249, 0.5872533, 2.055088, 0.46866497),
-"attribute_data": PackedByteArray("/1//X/+f/z//n/9f/1//P/9f/z//nwAA/5//P/9fAAD/H/9f/1//P/9f/1//H/8//5//X//f/z//3/9f/5//P/9f////n//f/5////9f/9//n//f/1//X/+f/1//X//f"),
-"format": 34896613399,
-"index_count": 36,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUA"),
-"material": SubResource("StandardMaterial3D_lvgg2"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 24,
-"vertex_data": PackedByteArray("//8AAAAAsNpaN/////+w2lo3//8AALDa//8AAP//sNr//wAA///5yAAA//////nIWjf/////+cikyAAA///5yKTIAAAAAP+///8AAP///7///wAAAAD/v6TIAAD///+/Wjf//wAA//8AAP///////wAA//8AAP//Wjf///////+kyAAA//+w2gAA//8AALDaAAD/////sNqkyAAAAACw2gAA//8AAP////8AAAAA//9aN///AAD//6TIAAAAAP//sy2YJLMtmCSzLZgksy2YJP////////////////////8AAP9/AAD/fwAA/38AAP9//3//v/9//7//f/+//3//v0vSZttL0mbbS9Jm20vSZtvquBPH6rgTx+q4E8fquBPH")
-}]
-blend_shape_mode = 0
-shadow_mesh = SubResource("ArrayMesh_344qt")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ksehx"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_doorL"]
 shading_mode = 0
-albedo_color = Color(0.89412755, 0.8745628, 0.8841954, 1)
+albedo_texture = ExtResource("2_tex")
 
 [node name="templeDoor" type="Node3D"]
 
 [node name="templeDoor" type="MeshInstance3D" parent="."]
-mesh = SubResource("ArrayMesh_2aoj5")
+mesh = ExtResource("1_mesh")
 skeleton = NodePath("")
-surface_material_override/0 = SubResource("StandardMaterial3D_ksehx")
+surface_material_override/0 = SubResource("StandardMaterial3D_doorL")

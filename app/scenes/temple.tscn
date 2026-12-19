@@ -1,8 +1,14 @@
-[gd_scene load_steps=5 format=4 uid="uid://dgvu2j0yvu3mp"]
+[gd_scene load_steps=7 format=4 uid="uid://dgvu2j0yvu3mp"]
 
 [ext_resource type="Texture2D" uid="uid://caeroegfhgq5v" path="res://textures/templeMaterial.png" id="1_6tdy0"]
 [ext_resource type="PackedScene" uid="uid://bk3016rcf3gyc" path="res://scenes/templeDoor.tscn" id="2_0u0yr"]
 [ext_resource type="ArrayMesh" uid="uid://dxnsoxq050bky" path="res://meshes/carved/temple_carved.obj" id="3_carve"]
+[ext_resource type="Texture2D" uid="uid://flj8505cr88s" path="res://textures/templeDoorMaterial.png" id="4_door"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_doorR"]
+shading_mode = 0
+albedo_texture = ExtResource("4_door")
+uv1_offset = Vector3(0.5, 0, 0)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6tdy0"]
 shading_mode = 0
@@ -21,3 +27,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31542045, -0.4898021, 0.209
 
 [node name="templeDR" parent="temple" instance=ExtResource("2_0u0yr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.315, -0.48999998, -0.25908613)
+
+[node name="templeDoor" parent="temple/templeDR" index="0"]
+surface_material_override/0 = SubResource("StandardMaterial3D_doorR")
+
+[editable path="temple/templeDR"]
