@@ -399,9 +399,14 @@ Read this section and `TASKS.md` Task 16 ("RESUME HERE"). Ask the user whether t
 - User updated the NVIDIA driver (reported 581.80); `nvidia-smi` still shows 581.57 (reboot or install not finished? not verified).
 - Blender 5.3 now lists the GTX 1080 under OptiX and renders with it (it failed before). Default-scene test (256 samples, 960×540): OptiX 1.4 s, CUDA 1.2 s (first OptiX run 6.0 s: kernel compile). Too simple to judge the carved scene.
 
+- User chose A (2026-12-19). Timing on `NimortalCarved.blend` (CameraRender, 960×540, 48 samples, no denoise, file not saved), one run at a time:
+  - CUDA 5.3 s; OptiX 171 s first run (one-time kernel build), 7.4 s second run; CPU 106 s.
+  - CUDA and CPU images match (checked by Claude). Scripts `bake_carved.py` / `build_carved_poc.py` already use CUDA.
+  - Bake time not re-measured (a bake is different work from a render); measure at the next bake.
+
 **Open items**
-1. User: choose A (time OptiX/CUDA/CPU on `NimortalCarved.blend`) or B (straight to bake step 2).
-2. Then bake step 2 onward (see 2026-12-18 pause section).
+1. User: keep CUDA (recommended) or switch scripts to OptiX.
+2. Bake step 2 onward (see 2026-12-18 pause section).
 
 **Resume point**
-User choice A/B; Blender closed before any script.
+User answer on CUDA/OptiX, then bake step 2 (silhouette check).
