@@ -612,3 +612,7 @@ Task 17: user check (wall without symbol) on the A11; then docs and close.
 
 **Resume point**
 Task 17: find when the Guardian's head disappears on the A11 (user's steps); symbol-free wall not yet checked by the user.
+- User does not remember the steps before the missing head. Claude tried on the A11 (`task17b`), with screenshots: fresh start, Home and back, exit and reopen, screen off/on, a full game played by adb taps until a loss (Guardian close-up and `playerLose` animation, 24 frames), reset. Head visible in every frame; no Godot errors besides the known `!is_inside_tree()` line at start. **Not reproduced.** Unknown cause; not yet checked: a win (`playerWin`, entry camera, final scene and back), random mode, long sessions.
+
+**Resume point**
+Task 17: user decides how to go on with the missing-head report (watch item / longer automated test / search Godot issues on blend shapes on Adreno); symbol-free wall still to be checked by the user.
