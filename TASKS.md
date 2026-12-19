@@ -889,8 +889,11 @@ Reading:
 
 ## Decisions
 
-(pending)
+- 2026-12-19 (user): dark bronze doors (style A), baked in Blender (method 1); renders first.
 
 ## Steps
 
-- [ ] Style and method chosen by the user.
+- [x] Style and method chosen by the user (2026-12-19).
+- [x] Preview renders (2026-12-19): relief modelled on the game door boxes (Blender coords: front x 7.09, back 6.33, z 2.892–5.563; L y −0.577…−0.032, R −0.032…0.641; 4 mm seam), Cycles CUDA 48 samples, scratch copy of `NimortalCarved.blend` (never saved; the user had Blender open). Three variants: v1 panels, rails, studs and two bosses; v2 same frame, temple symbol in gilt relief across both leaves (1.0 m wide, centred z 4.25; it splits at the seam); v3 v2 with dull symbol and verdigris patina. First round too light (read as wood): base darkened to (0.13, 0.075, 0.035). Views: entry camera, game camera, door close-up.
+- [ ] User picks a variant (and tweaks).
+- [ ] Bake script: high-detail doors → game box (new UVs on the front face), 512² texture; `templeDoor.tscn` textured; tests; A11 check.

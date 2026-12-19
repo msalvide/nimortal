@@ -591,3 +591,7 @@ Task 16 done and pushed. Next: user picks the next task (from the "later" list o
 
 **Resume point**
 Task 17: user picks door style and method.
+- Decision (user, 2026-12-19): Task 17 doors = dark bronze, baked in Blender; renders first. Previews made on a scratch copy of `NimortalCarved.blend` (Blender was open; original untouched): v1 panels + studs + bosses, v2 gilt temple symbol across both leaves, v3 patina + dull symbol.
+
+**Resume point**
+Task 17: user picks door variant v1/v2/v3.
