@@ -700,3 +700,4 @@ Task 20 done. Next candidates: Task 21 (music and sounds); first-launch intro fr
 
 **Resume point**
 Task 23 done. Next candidates: Task 21 (audio; user is collecting sources); final-scene video `finalScene_v02.mp4`; first-launch intro from `CameraAnimated`; Task 16 "Set aside" list.
+- Final scene (user, 2026-12-24, to consider; no decision): new AI clip `app/videos/finalScene_v02.mp4` (CapCut AI, watermark, sparkles fall instead of rising, cold grey cave vs warm game). User asks whether our own scene could be built from `Blender/finalScene_reference_01.blend` (male / female base bodies with rigs, Guardian helmet and neckdress on them, no robes yet), `fotograma1/2.jpeg` (keyframes of the clip), `statue.jpeg` (robed male statue drawing). Claude's assessment: feasible in Blender (pre-rendered video) or in Godot (baked statues + cave, shader fountain); robes are the biggest job. To decide in a future session.
