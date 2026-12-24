@@ -1088,3 +1088,29 @@ Later (not started): first-launch intro from `CameraAnimated` with a "Watch intr
 The Guardian is white marble with warm veins and orange carved symbols (helmet sign, neck-piece helix), baked to 1024² textures with large symbol islands; helmet and neck dress are OBJ meshes. Tools: `guardian_material.py`, `bake_guardian.py`, `merge_guardian.py`; `NimortalCarved.blend` stays master with the Guardian merged in. 19 tests pass; checked by the user on the A11. Commits `2cf1b31`, `98117ed`, `3353385`, `2df9bfe` and the closing commit.
 
 Open: helix on the neck piece small on the phone (accepted). The owner's `Blender/NimortalCarved_copy.blend` remains untracked as a scratch file; preview renders `GuardianRender*.png`, `GuardianVeins_grey_warm_mixed.png` in the project root are untracked.
+
+---
+
+# Task 24: Own final scene (statues around a fountain) — Planned (starts next session)
+
+## Origin
+
+- User, 2026-12-24: AI clip `app/videos/finalScene_v02.mp4` (CapCut AI: watermark, licence to check, sparkles fall instead of rising, cold grey cave, small AI artefacts; mp4 not playable by Godot). User asked whether our own scene could be built from `Blender/finalScene_reference_01.blend`, `fotograma1.jpeg`, `fotograma2.jpeg` (start and end frames of the clip) and `statue.jpeg` (front view of a robed male statue).
+- Found (Claude, 2026-12-24): `finalScene_reference_01.blend` (untracked) holds a male and a female body (21,160 tris each + Multires level 3, rigs of 706 bones, no materials, no robes); the male wears the Guardian's helmet and neckdress, the female a tall cap (Cylinder + Lattice) and a neckdress. Body names suggest Blender's "Human Base Meshes" pack (to confirm by the user).
+
+## Decisions
+
+- 2026-12-24 (user): option B — build the ending in Godot: statues, cave and fountain base modelled in Blender and baked into textures (pipeline of Tasks 16 and 23); fountain as a Godot shader with rising sparkles; Godot camera moves between two keyframes (as in the clip). Replaces the video.
+- 2026-12-24 (user): Greek-key motifs on the robes may be replaced by something that fits the game better, or left out; to discuss.
+
+## Open questions (next session)
+
+- Origin / licence of the two base bodies.
+- Robe details (motifs or none), caps, the four poses (two per body, as in the frames).
+- What happens to `finalScene_v02.mp4` (untracked inside `app/`: may be packed into the APK).
+
+## Plan (to confirm)
+
+- [ ] Session 1: robes (cloth simulation on each posed body, applied) and poses for four statues.
+- [ ] Session 2: cave, fountain base, floor; decimate statues (≈ 8,000 tris each) and bake.
+- [ ] Session 3: `finalScene.tscn` in 3D: camera move, fountain shader, fade and reset button kept; A11 frame-rate check; docs.

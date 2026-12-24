@@ -137,3 +137,4 @@ The entire app is subject to review and potential complete restructuring. The fo
 - The Guardian is now white marble with warm golden veins. The temple sign on his helmet and the double helix on his neck piece are carved and filled with the same orange as the engravings on the vessels; the veins were moved so that none crosses a symbol.
 - The textures are sharper (twice the size), and the symbols got extra detail. The helmet sign reads well in the close-up; the helix on the neck piece is still small on the phone (the owner accepts it; drawing it larger would be a design change).
 - Checked by the owner on the Galaxy A11. The owner's Blender copy with these materials was merged into the main Blender file, keeping the facade of Task 22.
+- Next (owner, 2026-12-24): our own final scene instead of the video — four statues around a fountain of light in a cave, built in Blender and shown live in the game, with a rising fountain (Task 24, from the next session).
