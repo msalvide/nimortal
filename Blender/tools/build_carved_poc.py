@@ -40,6 +40,17 @@ CLIFF_ONLY = "--cliff-only" in args
 TEMPLE_ONLY = "--temple-only" in args
 RENDER_DIR = next((a for a in args if not a.startswith("--")), None)
 
+# Task 22 (2026-12-24): the facade in NimortalCarved.blend is hand-edited (the
+# user's UV maps for the inscriptions and wall figures, holes moved by
+# facade_holes.py). A full build or --temple-only would rebuild it and lose that
+# work, so both stop unless --force is given. --cliff-only and --ground-only
+# keep the temple and still run.
+if (TEMPLE_ONLY or not (CLIFF_ONLY or "--ground-only" in args)) and "--force" not in args \
+        and os.path.exists(OUTPUT):
+    print("REFUSED: this would rebuild the hand-edited temple facade of NimortalCarved.blend "
+          "(Task 22). Add --force only if losing the inscription UV maps is intended.")
+    sys.exit(1)
+
 
 def g2b(x, y, z):
     """Godot world -> Blender world."""

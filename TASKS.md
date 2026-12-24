@@ -975,3 +975,30 @@ Settings window with tabs Settings | Help; language Device / English / Español,
 - Task 20, Help pages: the user prepares the help content (Claude builds the paginated pages from it, Back / Next and swipe as in Join the Points!, both languages).
 - The user also works on the temple texture (side-wall inscriptions or figures, on a copy of `NimortalCarved.blend`).
 - Task 21, music and sounds: sound sources to be chosen (ACE-Step, CC0 libraries or the user's files).
+
+---
+
+# Task 22: Temple facade — inscriptions and four fixed holes — In progress
+
+(Numbered 22 so that 20 = Help pages and 21 = music and sounds keep the numbers decided on 2026-12-19.)
+
+## Origin
+
+- User, 2026-12-24: inscriptions (`templeInscriptions.png`) and figures (`templeWalls.png`) added to the temple texture in `Blender/NimortalCarved_copy.blend`, with two hand-made UV maps on `temple_facade` (`UVMap_templeInscriptions`, `UVMap_templeWalls`). The 18 random square holes (`build_carved_poc.py`, seed 16) cross the inscriptions; replace them with openings only where the user placed 4 red squares (collection `squares`, `Plane` … `Plane.003`).
+- Found by Claude (2026-12-24, read only): the user's two UV maps are hand-made islands, not a planar projection, so `build_carved_poc.py --temple-only` (which rebuilds the facade) would destroy them.
+
+## Decisions
+
+- 2026-12-24 (user): option A, edit the copy in place by script (not a rebuild); holes 0.276 m (size of the red squares); delete the 4 squares afterwards. Help menu discussion postponed until this is done.
+- Claude's defaults (to confirm): hole depth as now (cut box from 1.2 m behind the base front to the front); new hole walls get a black spot of the user's two images (no mark); bake map `UVMap` re-made (it is an output); the copy then becomes the master file and `--temple-only` is no longer used on it.
+
+## Steps
+
+- [x] Backup of the copy (scratchpad `holes/NimortalCarved_copy_backup_2026-12-24.blend`, SHA-256 checked).
+- [x] Script `Blender/tools/facade_holes.py` (one-shot), applied and saved 2026-12-24 (Blender closed): 18 old holes closed (90 inside faces deleted; 17 openings filled with 20 faces, one per stone plane: two old holes were in flag-pole channels, one straddled a channel edge; all UV maps of the filled faces taken from the coplanar stone, worst fit 1e-6), coplanar faces merged; 4 holes cut at the squares (0.276 × 0.275 m, z 6.125–6.401, depth as before); new inside faces on a black spot of the user's images; squares and collection `squares` deleted; empty material slot left by the Boolean removed; `UVMap` re-made. Facade 214 verts / 144 faces → 120 / 66, no open edges. User's two UV maps kept.
+- [x] Renders checked by Claude (scratchpad `holes/dry/`: `before_/after_close.png`, `after_game.png`): old holes gone with no visible seam, inscriptions and figures unchanged, the 4 holes in line with the channel tops.
+- [x] User check in Blender (2026-12-24): checked.
+- [x] Decision (user, 2026-12-24): game camera stays at x = 71 (`main.tscn`); `main.gd` `cameraOrigin` set back from the user's uncommitted 71.4 to 71.0, so a reset returns the camera to the same place.
+- [x] Decision (user, 2026-12-24): `NimortalCarved.blend` stays the master file, replaced with the copy's content (SHA-256 checked; the earlier version is in Git history). `build_carved_poc.py`: full build and `--temple-only` now refuse to run on the existing file unless `--force` (checked: `--temple-only` prints REFUSED, file untouched); `--cliff-only` and `--ground-only` unchanged.
+- [ ] Temple re-bake (`bake_carved.py --temple-only`), Godot, tests, A11.
+- [ ] Docs EN/ES, `appStatus.md`; commit, push.

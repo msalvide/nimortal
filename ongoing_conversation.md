@@ -650,3 +650,27 @@ Task 19: user check on the A11 and review of the Spanish text; confirm English d
 
 **Resume point**
 Tasks 1–19 done and pushed (`main`). Next session: start Task 20 with the user's help content, or the temple texture file if ready. Before working: Blender closed for scripts writing `NimortalCarved.blend`; Godot editor closed for scene edits/exports.
+
+---
+
+### 2026-12-24
+
+**Done**
+- Read this file and `appStatus.md`. Reviewed the user's Help drafts (`app/images/NimHelp_page1.png`, `NimHelp_page2.png`, `help_texts*.txt`, font `app/fonts/GrenzeGotisch`): comments given in chat (readability of black text on the cliff, typo "os", "level" vs "row", missing Exit/Settings/selection rule, build in Godot with Labels + `es.po` rather than images). Help options A/B/C (static pages; camera video in Help; static only) proposed, recommendation A (static Help now, camera flight as a first-launch intro later); `CameraAnimated` lasts 48 frames at 24 fps (2 s).
+- Task 22 opened (temple facade: inscriptions and four fixed holes; numbered 22 so Help = 20 and audio = 21 stay as decided). Decision (user, 2026-12-24): edit the copy in place, holes 0.276 m, delete the squares.
+- `Blender/tools/facade_holes.py` applied to `Blender/NimortalCarved_copy.blend` (backup scratchpad `holes/NimortalCarved_copy_backup_2026-12-24.blend`): 18 old holes closed, 4 new holes at the red squares, user UV maps kept; renders checked by Claude.
+
+**Not committed (on purpose, waiting for the user)**: `NimortalCarved_copy.blend`, `templeWalls.png`, `templeInscriptions.png`, `facade_holes.py`, `TASKS.md`, this file. The user's own uncommitted changes (`main.gd` `cameraOrigin` 71.4, `main.tscn`, `vase.tscn`, `vase.gd`, `project.godot`, `Nimortal.blend`) left untouched.
+
+**Open items**
+1. User: check the facade in Blender.
+2. User: master file (rename the copy to `NimortalCarved.blend`?) and commit.
+3. Then: temple re-bake, Godot, tests, A11; docs.
+4. Help menu: user's choice A/B/C (after Task 22).
+
+**Resume point**
+Task 22: user check of the new facade in `NimortalCarved_copy.blend`; then the master-file decision.
+- User (2026-12-24): facade checked; game camera stays at x = 71 (`main.gd` `cameraOrigin` set back to 71.0); `NimortalCarved.blend` replaced with the copy's content; `build_carved_poc.py` full build / `--temple-only` now refuse without `--force`. Committed.
+
+**Resume point**
+Task 22: temple re-bake (`bake_carved.py --temple-only`), Godot screenshots, tests, A11.
