@@ -22,11 +22,59 @@ msgstr "Dispositivo"
 msgid "Close"
 msgstr "Cerrar"
 
-msgid "Coming soon"
-msgstr "Próximamente"
-
 msgid "YOU\nLOSE"
 msgstr "PERDISTE"
 
 msgid "YOU\nWIN"
 msgstr "GANASTE"
+
+# Help pages (Task 20, 2026-12-24). Legend and button texts by the owner
+# (help_texts.txt, help_texts_2.txt; "row" = "fila", user decision 5A);
+# the other lines drafted by Claude, to be reviewed by the owner.
+msgid "Back"
+msgstr "Atrás"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "The legend"
+msgstr "La leyenda"
+
+msgid "On the sacred mountain of the Nim civilization lies the source of eternal life. Face the Guardian of the temple: on each turn, extinguish one or more lit vessels in the same row. Whoever extinguishes the last vessel wins the game. Defeat the Guardian, open the gates, and attain eternal life."
+msgstr "En la montaña sagrada de la civilización Nim se esconde la fuente de vida eterna. Enfréntate al Guardián del templo: en cada turno, apaga una o más vasijas encendidas de una misma fila. Quien apague la última vasija ganará el juego. Vence al Guardián, abre las puertas y alcanza la vida eterna."
+
+msgid "How to play"
+msgstr "Cómo jugar"
+
+msgid "Tap lit vessels in one row to select them."
+msgstr "Toca vasijas encendidas de una fila para seleccionarlas."
+
+msgid "Tapping a vessel in another row clears the earlier selection."
+msgstr "Si tocas una vasija de otra fila, se borra la selección anterior."
+
+msgid "Press the extinguish button to put them out."
+msgstr "Pulsa el botón de apagar para extinguirlas."
+
+msgid "Then the Guardian makes his move."
+msgstr "Después, el Guardián hace su jugada."
+
+msgid "Whoever puts out the last vessel wins."
+msgstr "Quien apague la última vasija gana."
+
+msgid "Buttons"
+msgstr "Botones"
+
+msgid "Select one or more vessels from a row and extinguish them."
+msgstr "Selecciona una o más vasijas de una fila y apágalas."
+
+msgid "Press the reset button to start a new game."
+msgstr "Pulsa el botón de reinicio para comenzar una partida nueva."
+
+msgid "When the random button is active, each new game will begin with vessels lit up in a random pattern."
+msgstr "Cuando el botón de aleatoriedad está activo, cada partida nueva comenzará con las vasijas encendidas siguiendo un patrón aleatorio."
+
+msgid "Leave the game."
+msgstr "Salir del juego."
+
+msgid "Open the settings and this help."
+msgstr "Abrir los ajustes y esta ayuda."

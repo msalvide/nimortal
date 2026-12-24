@@ -1010,3 +1010,28 @@ Settings window with tabs Settings | Help; language Device / English / Español,
 `NimortalCarved.blend` (master) carries the owner's inscriptions and wall figures with hand-made UV maps; the 18 random holes were replaced by 4 fixed 0.276 m holes by `Blender/tools/facade_holes.py` (one-shot, UV maps kept). `build_carved_poc.py` no longer rebuilds the facade without `--force`. Temple re-baked: 329 triangles. 17 tests pass. Checked by the user in Blender and on the A11.
 
 Noted, not acted on: inscriptions a little soft in the Guardian close-up (1024² temple texture); a dark band on the lintel behind the bust (not compared with earlier builds).
+
+---
+
+# Task 20: Help pages — In progress
+
+## Origin
+
+- Planned 2026-12-19 (Task 19, decision 1A): paginated Help pages in the Help tab, Back / Next and swipe as in Join the Points!, both languages, content from the user.
+- User, 2026-12-24: drafts `app/images/NimHelp_page1.png` (legend over a temple render) and `NimHelp_page2.png` (button icons and texts), texts `help_texts.txt` (EN/ES rules) and `help_texts_2.txt` (EN/ES legend), font `app/fonts/GrenzeGotisch-VariableFont_wght.ttf`. Also asked whether the camera flight of `CameraAnimated` should open the Help menu.
+
+## Decisions
+
+- 2026-12-24 (user): option A — static Help pages built in Godot (Labels translated through `es.po`, button textures as icons, still render as the legend's background); the camera flight becomes a separate, later first-launch intro (skippable, with a "Watch intro" button in Help), not part of this task.
+- 2026-12-24 (user, 1A 2A 3A 4A 5A): window grows to ≈ 1100 × 620 for both tabs; three pages with a counter (1 Legend, 2 How to play with the vessel and hand picture, 3 Buttons: extinguish, reset, random, exit, settings), user texts kept, new lines drafted by Claude in EN/ES for the user to review; legend over a new still render of the current temple (`CameraRender`) with a dark band behind light text; Grenze Gotisch for the Help pages only, Spanish characters checked, OFL licence file added; "row" / "fila" everywhere.
+
+## Steps
+
+- [x] Sub-decisions from the user (2026-12-24).
+- [x] Pictures (2026-12-24): `app/images/help/legend.webp` 1600 × 900 (`Blender/tools/render_help.py`, `CameraRender`, Cycles CUDA 96 samples + denoise, 34 s; WebP because Godot could not load Blender's JPEG); `app/images/help/vessel_selected.png` 360 × 720, transparent, lit and selected vessel (`app/tests/tools/render_help_vessel.gd`, Godot, windowed run); `hand.png` (user's) on top.
+- [x] Font: name table of the TTF read: "Copyright 2020 The Grenze Gotisch Project Authors", SIL OFL 1.1. `app/fonts/OFL.txt` added and shipped (`include_filter="fonts/OFL.txt"` in the Android debug preset; checked in the APK).
+- [x] Build: `app/scripts/help_pages.gd` on the Help node (pages built in code, English message ids, Grenze Gotisch weight 600 through the Help node's theme only); pages Legend (render, dark band, light text), How to play (vessel + hand, 5 lines), Buttons (5 icons = the lit button pictures); Back / Next, counter "n / 3", swipe ≥ 80 px; Help reopens on page 1. Window 680 × 420 → 1020 × 620 (not 1100: at 1280 px width 1100 covered the right button column). "Coming soon" removed; 18 new entries in `es.po` ("row" = "fila"; "vasija" throughout, the user's button texts said "recipientes"; "iluminados" → "encendidas").
+- [x] Tests: new `test_help.gd` (pages, Back / Next, counter, ends, swipe left / right / short drag, reopen on page 1; Spanish text for every help line, no "level", font has á é í ó ú ü ñ Á É Í Ó Ú Ñ ¿ ¡ •, licence file); `test_settings_placeholder` now picks a lit vessel clear of the window's buttons and tab bar (the bigger window covers the board). 19 pass. Mutations: swipe handler disconnected → navigation test fails; one Spanish entry broken → text test fails. Screenshots EN/ES at 1280 and 1560 × 720 checked by Claude.
+- [x] A11 (`build/nimortal-task20.apk`, 60.8 MB): Settings button → window → Help tab → legend page; a finger swipe turns to page 2 (adb, screenshots checked by Claude); no Godot errors in logcat.
+- [ ] User check on the A11 and review of the new texts (EN/ES).
+- [ ] Docs EN/ES, `appStatus.md`; commit, push.

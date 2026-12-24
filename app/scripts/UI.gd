@@ -51,6 +51,7 @@ func _build_language_buttons() -> void:
 
 func _on_setting_button_pressed() -> void:
 	$settingsPanel/box/items/tabs.current_tab = 0
+	$settingsPanel/box/items/tabs/Help.show_page(0)  # Help always opens on its first page
 	$settingsPanel.visible = true
 
 func _on_close_settings_pressed() -> void:

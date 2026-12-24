@@ -682,3 +682,8 @@ Task 22: user check on the A11; then docs EN/ES, `appStatus.md`, close and push.
 
 **Resume point**
 Tasks 1–19 and 22 done. Next: Help menu (Task 20), user's choice A/B/C (A recommended: static pages built in Godot now, camera flight as a first-launch intro later).
+- Decision (user, 2026-12-24): Help = option A; sub-decisions 1A 2A 3A 4A 5A (recorded in TASKS.md Task 20). Built: three Help pages (legend, how to play, buttons), Back / Next, counter, swipe; window 1020 × 620; Grenze Gotisch + OFL.txt; 19 tests pass; `build/nimortal-task20.apk` on the A11 (Help opened and swiped by Claude via adb). Committed, not pushed.
+- Found: the user's drafts `app/images/NimHelp_page1/2.png` are inside `app/`, so the export packs them into the APK (≈ 1.1 MB) although nothing uses them.
+
+**Resume point**
+Task 20: user check on the A11 and review of the new texts; where to keep the drafts; then docs, close, push.

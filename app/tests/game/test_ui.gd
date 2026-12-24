@@ -114,17 +114,27 @@ func test_settings_placeholder() -> void:
 	var ui: Control = main.get_node("CanvasLayer").get_child(0)
 	var panel: Control = ui.get_node("settingsPanel")
 	var cam: Camera3D = main.get_node("Camera3D")
-	# a lit vessel outside the centred box: only the dimmed background covers it
-	var box: Rect2 = ui.get_node("settingsPanel/box").get_global_rect().grow(20.0)
+	# a lit vessel not under a button or the tab bar of the window (Task 20: the
+	# window now covers most of the board, so the vessel may be under the box
+	# itself; dimmed background or box, either must take the tap)
+	ui._on_setting_button_pressed()   # laid out only while shown
+	await tree.process_frame
+	await tree.process_frame
+	var avoid: Array[Rect2] = []
+	for n in panel.find_children("*", "BaseButton", true, false):
+		if (n as Control).is_visible_in_tree():
+			avoid.append((n as Control).get_global_rect().grow(10.0))
+	avoid.append(ui.get_node("settingsPanel/box/items/tabs").get_tab_bar().get_global_rect().grow(10.0))
+	ui._on_close_settings_pressed()
 	var vase: Node3D = null
 	var p := Vector2.ZERO
 	for v in main.get_node("symbols").get_children():
 		var q := cam.unproject_position(v.global_position + Vector3(0, 0.3, 0))
-		if v.is_lit() and not box.has_point(q) and q.x > 100 and q.x < 1000:
+		if v.is_lit() and q.x > 100 and q.x < 1000 and not avoid.any(func(r: Rect2): return r.has_point(q)):
 			vase = v
 			p = q
 			break
-	check(vase != null, "no lit vessel outside the settings box")
+	check(vase != null, "no lit vessel clear of the settings window's buttons")
 	if vase == null:
 		return
 	check(not panel.visible, "settings screen open at the start")
