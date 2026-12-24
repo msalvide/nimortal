@@ -678,3 +678,7 @@ Task 22: temple re-bake (`bake_carved.py --temple-only`), Godot screenshots, tes
 
 **Resume point**
 Task 22: user check on the A11; then docs EN/ES, `appStatus.md`, close and push. Then the Help menu choice (A/B/C).
+- User (2026-12-24): A11 checked, "It looks good". Task 22 closed: TASKS.md result, docs EN/ES, `appStatus.md`; pushed.
+
+**Resume point**
+Tasks 1–19 and 22 done. Next: Help menu (Task 20), user's choice A/B/C (A recommended: static pages built in Godot now, camera flight as a first-launch intro later).

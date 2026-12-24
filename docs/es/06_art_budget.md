@@ -43,7 +43,7 @@ El rediseño del propietario (sin luces, texturas horneadas sin sombreado, escen
 | Superficies transparentes | fuego y brillo de la puerta | quads del fuego (ocultos cuando están apagados); el brillo es opaco | sí |
 | Escena completa | ≈ 150 k (≈ 50 k sin vasijas) | ≈ 111 k (≈ 37 k sin vasijas) | sí |
 | Guardián | ≈ 10–20 k | cabeza 20.000 + casco 6.320 + collar 6.100 = 32.420 | la cabeza sí; el Guardián completo lo supera (aceptado: 60 fps en el primer plano) |
-| Templo, montaña | ≈ 5–15 k cada uno | templo 487 (+ 2 puertas × 12), tarjeta del acantilado 3.584 (Tarea 16) | sí |
+| Templo, montaña | ≈ 5–15 k cada uno | templo 329 (+ 2 puertas × 12), tarjeta del acantilado 3.584 (Tarea 16) | sí |
 | Vasija | ≤ 4.352 | 2.176 | sí |
 | Texturas 3D | ≤ 1024²; 512² para objetos pequeños | 512²–1024²; la vasija usa 1024²; la tarjeta del acantilado 2048² (Tarea 16: a 1024² sus bordes se veían dentados con la cámara acercada) | casi (acantilado por encima, aceptado por el propietario; la vasija podría ser de 512²) |
 | Texturas de UI | (fuera de este presupuesto) | originales de 2048², importadas a 256² (Tarea 13) | ver documento 05, B26 |

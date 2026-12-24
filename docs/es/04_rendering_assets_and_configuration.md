@@ -78,14 +78,14 @@ El fuego de partículas (`GPUParticles3D`, 400 partículas por vasija) se abando
 
 ## 6. Mallas y tamaños de los archivos de escena
 
-Las mallas están incrustadas en los `.tscn`, salvo el templo tallado y la tarjeta del acantilado (Tarea 16) y la puerta del templo (Tarea 17), que son archivos OBJ en `app/meshes/carved/` creados por `Blender/tools/bake_carved.py` y `bake_doors.py`. El símbolo del templo en el muro sobre el Guardián se quitó en la Tarea 17 (`SYMBOL_ON = False` en `build_carved_poc.py`): ahora está en las puertas. Los triángulos se leen de los archivos de escena y OBJ (solo la malla de render). [Código]
+Las mallas están incrustadas en los `.tscn`, salvo el templo tallado y la tarjeta del acantilado (Tarea 16) y la puerta del templo (Tarea 17), que son archivos OBJ en `app/meshes/carved/` creados por `Blender/tools/bake_carved.py` y `bake_doors.py`. El símbolo del templo en el muro sobre el Guardián se quitó en la Tarea 17 (`SYMBOL_ON = False` en `build_carved_poc.py`): ahora está en las puertas. Tarea 22: la fachada lleva las inscripciones y figuras del propietario (`templeInscriptions.png`, `templeWalls.png`, mapas UV hechos a mano), y sus 18 agujeros cuadrados al azar se cambiaron por 4 fijos (0,276 m, alineados con la parte alta de los canales de los mástiles). Los triángulos se leen de los archivos de escena y OBJ (solo la malla de render). [Código]
 
 | Elemento | Archivo (tamaño) | Triángulos | Instancias | Total |
 |---|---|---|---|---|
 | Vasija | `vase.tscn` (129 KB) | 2.176 + quad del fuego 2 | 34 | 74.052 |
 | Cabeza del Guardián | `guardian.tscn` (8,3 MB) | 20.000 (12.352 vértices, 20 blend shapes) | 1 | 20.000 |
 | Casco / collar del Guardián | `guardian.tscn` | 6.320 / 6.100 | 1 | 12.420 |
-| Templo | `meshes/carved/temple_carved.obj` (40 KB) | 487 | 1 | 487 |
+| Templo | `meshes/carved/temple_carved.obj` (27 KB) | 329 | 1 | 329 |
 | Puertas del templo | `meshes/carved/temple_door.obj` (1 KB) | 12 | 2 | 24 |
 | Escalinata | `stairs.tscn` (23 KB) | 390 | 1 | 390 |
 | Tarjeta de la montaña, entrada, luz | `meshes/carved/mountain_card.obj` (316 KB), `main.tscn` | 3.584 + 32 + 2 | 1 | 3.618 |
@@ -104,7 +104,8 @@ Límite conocido de la cabeza low-poly (Tarea 9): el interior de la boca abierta
 | `Blender/Nimortal.blend` | La escena completa, con los modelos low-poly y las texturas horneadas (propietario). |
 | `Blender/guardian.blend` | Solo el Guardián, cabeza densa original: 143.820 triángulos, 51 shape keys ARKit, acciones NLA `win`/`lose` (84 fotogramas a 24 fps = 3,5 s), sin texturas (propietario). |
 | `Blender/guardian_lowpoly.blend` | Salida de `decimate_guardian.py`: 20.000 triángulos, 10.047 vértices, 20 shape keys, NLA `win`/`lose`. |
-| `Blender/textures/` | Texturas horneadas. |
+| `Blender/NimortalCarved.blend` | Templo tallado y acantilado (Tareas 16, 17 y 22): fuente del templo, la tarjeta del acantilado y las puertas horneados (`bake_carved.py`, `bake_doors.py`). La fachada está editada a mano (mapas UV de las inscripciones del propietario; agujeros movidos una vez con `facade_holes.py`, Tarea 22): `build_carved_poc.py` rechaza la construcción completa o `--temple-only` sin `--force`, que reconstruirían la fachada y perderían ese trabajo. `--cliff-only` y `--ground-only` siguen funcionando. |
+| `Blender/textures/` | Texturas horneadas; `textures/images/` guarda las imágenes de inscripciones y figuras del propietario. |
 
 Herramientas (Blender 5.3, headless; Tarea 9): [Código] [Prueba]
 

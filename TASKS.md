@@ -978,7 +978,7 @@ Settings window with tabs Settings | Help; language Device / English / Español,
 
 ---
 
-# Task 22: Temple facade — inscriptions and four fixed holes — In progress
+# Task 22: Temple facade — inscriptions and four fixed holes — Completed [x] (2026-12-24, 0.1.1 in development)
 
 (Numbered 22 so that 20 = Help pages and 21 = music and sounds keep the numbers decided on 2026-12-19.)
 
@@ -1002,5 +1002,11 @@ Settings window with tabs Settings | Help; language Device / English / Español,
 - [x] Decision (user, 2026-12-24): `NimortalCarved.blend` stays the master file, replaced with the copy's content (SHA-256 checked; the earlier version is in Git history). `build_carved_poc.py`: full build and `--temple-only` now refuse to run on the existing file unless `--force` (checked: `--temple-only` prints REFUSED, file untouched); `--cliff-only` and `--ground-only` unchanged.
 - [x] Temple re-bake (2026-12-24): `bake_carved.py --temple-only` on the new master, 42 s (CUDA); `templeMaterial.png`, `temple_master.png`, `temple_carved.obj` replaced (329 tris, was 487); cliff card untouched. Godot import clean; 17 tests pass. Godot screenshots (play, Guardian, entry cameras; scratchpad `holes/godot/`) checked by Claude: inscriptions, wall figures and the 4 holes show; in the Guardian close-up the inscriptions are a little soft (1024² temple texture magnified).
 - [x] `build/nimortal-task22.apk` (60.0 MB; Task 18: 58.7 MB) installed and launched on the A11 (phone screen was off: not checked on the phone by Claude).
-- [ ] User check on the A11.
-- [ ] Docs EN/ES, `appStatus.md`; commit, push.
+- [x] User check on the A11 (2026-12-24): "It looks good".
+- [x] Docs EN/ES (README, 02, 04 §6–7, 06), `appStatus.md`; commit, push.
+
+## Result
+
+`NimortalCarved.blend` (master) carries the owner's inscriptions and wall figures with hand-made UV maps; the 18 random holes were replaced by 4 fixed 0.276 m holes by `Blender/tools/facade_holes.py` (one-shot, UV maps kept). `build_carved_poc.py` no longer rebuilds the facade without `--force`. Temple re-baked: 329 triangles. 17 tests pass. Checked by the user in Blender and on the A11.
+
+Noted, not acted on: inscriptions a little soft in the Guardian close-up (1024² temple texture); a dark band on the lintel behind the bust (not compared with earlier builds).

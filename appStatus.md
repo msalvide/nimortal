@@ -118,3 +118,9 @@ The entire app is subject to review and potential complete restructuring. The fo
 
 - The Settings button opens a window with two tabs, Settings and Help. Settings offers the language: Device (follows the phone), English or Español. The game starts in English; the choice is kept between launches. All visible text, including the win/loss message, has a Spanish version.
 - The Help tab says "Coming soon": the help pages come next (Task 20), with content prepared by the owner. Music and sounds will follow (Task 21).
+
+### Update 24/12/2026 (Task 22)
+
+- The temple facade now carries the owner's inscriptions on both pylons and the two wall figures (the column of stars and the double helix), drawn by the owner in Blender.
+- The 18 small square holes scattered over the facade, which crossed the inscriptions, were replaced by 4 holes placed by the owner, in line with the tops of the flag-pole channels.
+- Checked by the owner in Blender and on the Galaxy A11.

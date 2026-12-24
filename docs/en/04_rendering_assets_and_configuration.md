@@ -78,14 +78,14 @@ The particle fire (`GPUParticles3D`, 400 particles per vessel) was dropped in Ta
 
 ## 6. Meshes and scene file sizes
 
-Meshes are embedded in the `.tscn` files, except the carved temple and the cliff card (Task 16) and the temple door (Task 17), which are OBJ files in `app/meshes/carved/` made by `Blender/tools/bake_carved.py` and `bake_doors.py`. The temple symbol on the wall above the Guardian was removed in Task 17 (`SYMBOL_ON = False` in `build_carved_poc.py`): it is on the doors now. Triangle counts are read from the scene and OBJ files (render mesh only). [Code]
+Meshes are embedded in the `.tscn` files, except the carved temple and the cliff card (Task 16) and the temple door (Task 17), which are OBJ files in `app/meshes/carved/` made by `Blender/tools/bake_carved.py` and `bake_doors.py`. The temple symbol on the wall above the Guardian was removed in Task 17 (`SYMBOL_ON = False` in `build_carved_poc.py`): it is on the doors now. Task 22: the facade carries the owner's inscriptions and wall figures (`templeInscriptions.png`, `templeWalls.png`, hand-made UV maps), and its 18 random square holes were replaced by 4 fixed ones (0.276 m, in line with the tops of the flag-pole channels). Triangle counts are read from the scene and OBJ files (render mesh only). [Code]
 
 | Element | File (size) | Triangles | Instances | Total |
 |---|---|---|---|---|
 | Vessel | `vase.tscn` (129 KB) | 2,176 + fire quad 2 | 34 | 74,052 |
 | Guardian head | `guardian.tscn` (8.3 MB) | 20,000 (12,352 vertices, 20 blend shapes) | 1 | 20,000 |
 | Guardian helmet / neck dress | `guardian.tscn` | 6,320 / 6,100 | 1 | 12,420 |
-| Temple | `meshes/carved/temple_carved.obj` (40 KB) | 487 | 1 | 487 |
+| Temple | `meshes/carved/temple_carved.obj` (27 KB) | 329 | 1 | 329 |
 | Temple doors | `meshes/carved/temple_door.obj` (1 KB) | 12 | 2 | 24 |
 | Stairs | `stairs.tscn` (23 KB) | 390 | 1 | 390 |
 | Mountain card, entry, light | `meshes/carved/mountain_card.obj` (316 KB), `main.tscn` | 3,584 + 32 + 2 | 1 | 3,618 |
@@ -104,7 +104,8 @@ Known limit of the low-poly head (Task 9): the inside of the open mouth shows a 
 | `Blender/Nimortal.blend` | The whole scene, with the low-poly models and baked textures (owner). |
 | `Blender/guardian.blend` | The Guardian only, original dense head: 143,820 triangles, 51 ARKit shape keys, NLA actions `win`/`lose` (84 frames at 24 fps = 3.5 s), no textures (owner). |
 | `Blender/guardian_lowpoly.blend` | Output of `decimate_guardian.py`: 20,000 triangles, 10,047 vertices, 20 shape keys, NLA `win`/`lose`. |
-| `Blender/textures/` | Baked textures. |
+| `Blender/NimortalCarved.blend` | Carved temple and cliff (Tasks 16, 17, 22): source of the baked temple, cliff card and doors (`bake_carved.py`, `bake_doors.py`). The facade is hand-edited (owner's inscription UV maps; holes moved once by `facade_holes.py`, Task 22): `build_carved_poc.py` refuses a full build or `--temple-only` without `--force`, which would rebuild the facade and lose that work. `--cliff-only` and `--ground-only` still run. |
+| `Blender/textures/` | Baked textures; `textures/images/` holds the owner's inscription and figure images. |
 
 Tools (Blender 5.3, headless; Task 9): [Code] [Test]
 

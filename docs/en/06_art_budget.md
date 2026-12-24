@@ -43,7 +43,7 @@ The owner's redesign (no lights, baked unshaded textures, low-poly scenery) and 
 | Transparent surfaces | fire and door glow | fire quads (hidden when out); the glow is opaque | yes |
 | Whole scene | ≈ 150 k (≈ 50 k without vessels) | ≈ 111 k (≈ 37 k without vessels) | yes |
 | Guardian | ≈ 10–20 k | head 20,000 + helmet 6,320 + neck dress 6,100 = 32,420 | head yes; whole Guardian above (accepted: 60 fps in the close-up) |
-| Temple, mountain | ≈ 5–15 k each | temple 487 (+ 2 doors × 12), cliff card 3,584 (Task 16) | yes |
+| Temple, mountain | ≈ 5–15 k each | temple 329 (+ 2 doors × 12), cliff card 3,584 (Task 16) | yes |
 | Vessel | ≤ 4,352 | 2,176 | yes |
 | 3D textures | ≤ 1024²; 512² for small objects | 512²–1024²; the vessel uses 1024²; the cliff card 2048² (Task 16: at 1024² its edges looked saw-toothed through the zoomed camera) | almost (cliff above, accepted by the owner; vessel could be 512²) |
 | UI textures | (not covered by this budget) | 2048² sources, imported at 256² (Task 13) | see document 05, B26 |
