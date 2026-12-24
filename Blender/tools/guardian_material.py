@@ -6,7 +6,7 @@ NimortalCarved_copy.blend:
   nimGuardian, so veins run on across the three pieces (no UV seams);
   veins fainter on the face;
 - carved symbols: the image (through the UV map UVMap_simbolo) drives an
-  inverted Bump chained after the marble's own bump, and darkens the groove;
+  inverted Bump chained after the marble's own bump, and fills the groove with the vessels' engraving orange;
 - helmet: shade smooth, edges sharper than SHARP_ANGLE kept sharp.
 
 The previous materials are kept with a fake user (nothing of the owner's is lost).
@@ -41,8 +41,8 @@ VEIN_COLOURS = {                        # linear (main veins, fine veins); --vei
 VEINS = ARGS[ARGS.index("--veins") + 1] if "--veins" in ARGS else "warm"   # user, 2026-12-24
 VEIN_OFFSET = (0.79, -0.69, 4.3)         # chosen by search (2026-12-24): no vein within 25 % of either symbol
 VEIN_MAIN, VEIN_FINE = VEIN_COLOURS[VEINS]
-GROOVE_DARK = 0.30                      # groove colour = base × (1 - this)
-CARVE_DEPTH = 0.004                     # m, Bump distance
+SYMBOL_COLOUR = (0.41, 0.15, 0.03, 1.0)   # linear ≈ sRGB #AC6B30, the vessels' engraving orange (user, 2026-12-24)
+CARVE_DEPTH = float(ARGS[ARGS.index("--depth") + 1]) if "--depth" in ARGS else 0.004   # m, Bump distance
 SHARP_ANGLE = math.radians(35.0)
 
 
@@ -143,13 +143,11 @@ def build(name, vein_strength, symbol):
         img.image = bpy.data.images.load(symbol, check_existing=True)
         img.image.colorspace_settings.name = "Non-Color"
         nt.links.new(uv.outputs["UV"], img.inputs["Vector"])
-        dark = _node(nt, "ShaderNodeMath", 650, -100, operation="MULTIPLY")
-        nt.links.new(img.outputs["Color"], dark.inputs[0])
-        dark.inputs[1].default_value = GROOVE_DARK
-        groove = _node(nt, "ShaderNodeMix", 900, 0, data_type="RGBA", blend_type="MULTIPLY")
-        nt.links.new(dark.outputs["Value"], groove.inputs["Factor"])
+        # groove filled with the engraving colour
+        groove = _node(nt, "ShaderNodeMix", 900, 0, data_type="RGBA")
+        nt.links.new(img.outputs["Color"], groove.inputs["Factor"])
         nt.links.new(color, groove.inputs["A"])
-        groove.inputs["B"].default_value = (0.0, 0.0, 0.0, 1.0)
+        groove.inputs["B"].default_value = SYMBOL_COLOUR
         color = groove.outputs["Result"]
         sbump = _node(nt, "ShaderNodeBump", 1000, -500, invert=True)    # carved, not raised
         sbump.inputs["Distance"].default_value = CARVE_DEPTH
