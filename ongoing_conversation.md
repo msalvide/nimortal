@@ -674,3 +674,7 @@ Task 22: user check of the new facade in `NimortalCarved_copy.blend`; then the m
 
 **Resume point**
 Task 22: temple re-bake (`bake_carved.py --temple-only`), Godot screenshots, tests, A11.
+- Temple re-baked (329 tris, 42 s); 17 tests pass; Godot screenshots checked by Claude; `build/nimortal-task22.apk` (60.0 MB) installed and launched on the A11 (screen was off, not seen by Claude). Committed, not pushed.
+
+**Resume point**
+Task 22: user check on the A11; then docs EN/ES, `appStatus.md`, close and push. Then the Help menu choice (A/B/C).

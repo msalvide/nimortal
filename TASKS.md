@@ -1000,5 +1000,7 @@ Settings window with tabs Settings | Help; language Device / English / Español,
 - [x] User check in Blender (2026-12-24): checked.
 - [x] Decision (user, 2026-12-24): game camera stays at x = 71 (`main.tscn`); `main.gd` `cameraOrigin` set back from the user's uncommitted 71.4 to 71.0, so a reset returns the camera to the same place.
 - [x] Decision (user, 2026-12-24): `NimortalCarved.blend` stays the master file, replaced with the copy's content (SHA-256 checked; the earlier version is in Git history). `build_carved_poc.py`: full build and `--temple-only` now refuse to run on the existing file unless `--force` (checked: `--temple-only` prints REFUSED, file untouched); `--cliff-only` and `--ground-only` unchanged.
-- [ ] Temple re-bake (`bake_carved.py --temple-only`), Godot, tests, A11.
+- [x] Temple re-bake (2026-12-24): `bake_carved.py --temple-only` on the new master, 42 s (CUDA); `templeMaterial.png`, `temple_master.png`, `temple_carved.obj` replaced (329 tris, was 487); cliff card untouched. Godot import clean; 17 tests pass. Godot screenshots (play, Guardian, entry cameras; scratchpad `holes/godot/`) checked by Claude: inscriptions, wall figures and the 4 holes show; in the Guardian close-up the inscriptions are a little soft (1024² temple texture magnified).
+- [x] `build/nimortal-task22.apk` (60.0 MB; Task 18: 58.7 MB) installed and launched on the A11 (phone screen was off: not checked on the phone by Claude).
+- [ ] User check on the A11.
 - [ ] Docs EN/ES, `appStatus.md`; commit, push.
