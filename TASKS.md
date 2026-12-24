@@ -1070,6 +1070,8 @@ Later (not started): first-launch intro from `CameraAnimated` with a "Watch intr
 - [x] Decisions (user, 2026-12-24): white marble; carved symbols; Claude fixes the sign's edges and the nodes.
 - [x] Sign edges: `Blender/textures/images/nimGuardianSign_smooth.png` 2036 × 2108 (509 × 527 original kept): 4× upscale, blur, antialiased edge; same coverage (25.9 %).
 - [x] `Blender/tools/guardian_material.py` (applied with `--save` to the copy; backup of the 15:21 copy in Claude's scratchpad): one material per piece, procedural white marble (two ridged-noise vein layers, grey, in `nimGuardian` object space: veins continue across head, helmet and neckdress; face veins at 25 %); symbols carved (Bump inverted, 4 mm, chained after the marble bump; groove 30 % darker); old materials kept with a fake user; helmet shade smooth with 964 edges > 35° kept sharp. The remaining stripes on the helmet are its modelled 40–50° bevel rings. Preview `GuardianRender3_marble.png` (Cycles, `CameraGuardian`).
-- [ ] User: check the marble look.
+- [x] User (2026-12-24): marble "looks very good"; liked the warm vein tone of `GuardianRender2.png`. Grey / warm / mixed rendered side by side (`GuardianVeins_grey_warm_mixed.png`); decision (user): warm veins, moved off the symbols.
+- [x] `--veins` option (default warm: golden ochre, linear 0.42 / 0.25 / 0.10) and `VEIN_OFFSET` (0.79, −0.69, 4.3): found by a search over 60 offsets (flat emission renders of both symbol close-ups; no main or fine vein within 25 % of the symbol size). Copy saved; check renders `GuardianRender4_warm.png`.
+- [ ] User: check the warm version.
 - [ ] Re-unwrap (bake UV map), bake, replace meshes and textures; screenshots; tests; A11.
 - [ ] Docs EN/ES, `appStatus.md`; commit, push.
