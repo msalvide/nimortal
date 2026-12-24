@@ -50,7 +50,7 @@ Pantalla: viewport base de 1280 × 720, `stretch/mode = "viewport"`, aspecto `ex
 | Puertas del templo (`templeDoor.tscn`) | sin sombreado; puerta derecha `uv1_offset` 0.5 (`temple.tscn`) | `templeDoorMaterial.png` 512 × 1024, los frentes de las dos puertas lado a lado (horneado con Cycles por `bake_doors.py`; Tarea 17) | [Código] |
 | Escalinata | sin sombreado | `stairsMaterial.png` 1024² | [Código] |
 | Tarjeta de la montaña (en `main.tscn`) | sin sombreado | `mountainMaterial.png` 2048² (render desde la cámara de juego; Tarea 16) | [Código] |
-| Cabeza, casco y collar del Guardián | sin sombreado | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 512² cada una | [Código] |
+| Cabeza, casco y collar del Guardián | sin sombreado | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 1024² cada una (Tarea 23: mármol blanco, vetas cálidas, símbolos tallados en naranja; `bake_guardian.py`) | [Código] |
 | `mountainEntry` / `entryLight` | negro sin sombreado / blanco sin sombreado | — | [Código] |
 
 ### 4.2 Shaders de contorno (`selectObjectShader.gdshader`, `outline_solver.gdshader`)
@@ -78,13 +78,13 @@ El fuego de partículas (`GPUParticles3D`, 400 partículas por vasija) se abando
 
 ## 6. Mallas y tamaños de los archivos de escena
 
-Las mallas están incrustadas en los `.tscn`, salvo el templo tallado y la tarjeta del acantilado (Tarea 16) y la puerta del templo (Tarea 17), que son archivos OBJ en `app/meshes/carved/` creados por `Blender/tools/bake_carved.py` y `bake_doors.py`. El símbolo del templo en el muro sobre el Guardián se quitó en la Tarea 17 (`SYMBOL_ON = False` en `build_carved_poc.py`): ahora está en las puertas. Tarea 22: la fachada lleva las inscripciones y figuras del propietario (`templeInscriptions.png`, `templeWalls.png`, mapas UV hechos a mano), y sus 18 agujeros cuadrados al azar se cambiaron por 4 fijos (0,276 m, alineados con la parte alta de los canales de los mástiles). Los triángulos se leen de los archivos de escena y OBJ (solo la malla de render). [Código]
+Las mallas están incrustadas en los `.tscn`, salvo el templo tallado y la tarjeta del acantilado (Tarea 16) y la puerta del templo (Tarea 17), que son archivos OBJ en `app/meshes/carved/` creados por `Blender/tools/bake_carved.py` y `bake_doors.py`. El símbolo del templo en el muro sobre el Guardián se quitó en la Tarea 17 (`SYMBOL_ON = False` en `build_carved_poc.py`): ahora está en las puertas. Tarea 22: la fachada lleva las inscripciones y figuras del propietario (`templeInscriptions.png`, `templeWalls.png`, mapas UV hechos a mano), y sus 18 agujeros cuadrados al azar se cambiaron por 4 fijos (0,276 m, alineados con la parte alta de los canales de los mástiles). Los triángulos se leen de los archivos de escena y OBJ (solo la malla de render). [Código] Tarea 23: el casco y el collar del Guardián son archivos OBJ en `app/meshes/guardian/` creados por `bake_guardian.py`.
 
 | Elemento | Archivo (tamaño) | Triángulos | Instancias | Total |
 |---|---|---|---|---|
 | Vasija | `vase.tscn` (129 KB) | 2.176 + quad del fuego 2 | 34 | 74.052 |
-| Cabeza del Guardián | `guardian.tscn` (8,3 MB) | 20.000 (12.352 vértices, 20 blend shapes) | 1 | 20.000 |
-| Casco / collar del Guardián | `guardian.tscn` | 6.320 / 6.100 | 1 | 12.420 |
+| Cabeza del Guardián | `guardian.tscn` (7,5 MB) | 20.000 (12.352 vértices, 20 blend shapes) | 1 | 20.000 |
+| Casco / collar del Guardián | `app/meshes/guardian/helmet.obj`, `neckdress.obj` (Tarea 23) | 6.320 / 6.100 | 1 | 12.420 |
 | Templo | `meshes/carved/temple_carved.obj` (27 KB) | 329 | 1 | 329 |
 | Puertas del templo | `meshes/carved/temple_door.obj` (1 KB) | 12 | 2 | 24 |
 | Escalinata | `stairs.tscn` (23 KB) | 390 | 1 | 390 |
@@ -104,7 +104,7 @@ Límite conocido de la cabeza low-poly (Tarea 9): el interior de la boca abierta
 | `Blender/Nimortal.blend` | La escena completa, con los modelos low-poly y las texturas horneadas (propietario). |
 | `Blender/guardian.blend` | Solo el Guardián, cabeza densa original: 143.820 triángulos, 51 shape keys ARKit, acciones NLA `win`/`lose` (84 fotogramas a 24 fps = 3,5 s), sin texturas (propietario). |
 | `Blender/guardian_lowpoly.blend` | Salida de `decimate_guardian.py`: 20.000 triángulos, 10.047 vértices, 20 shape keys, NLA `win`/`lose`. |
-| `Blender/NimortalCarved.blend` | Templo tallado y acantilado (Tareas 16, 17 y 22): fuente del templo, la tarjeta del acantilado y las puertas horneados (`bake_carved.py`, `bake_doors.py`). La fachada está editada a mano (mapas UV de las inscripciones del propietario; agujeros movidos una vez con `facade_holes.py`, Tarea 22): `build_carved_poc.py` rechaza la construcción completa o `--temple-only` sin `--force`, que reconstruirían la fachada y perderían ese trabajo. `--cliff-only` y `--ground-only` siguen funcionando. |
+| `Blender/NimortalCarved.blend` | Templo tallado y acantilado (Tareas 16, 17 y 22) y, desde la Tarea 23, la referencia del Guardián (cabeza densa, casco, collar) con sus materiales de mármol blanco: fuente del templo, la tarjeta del acantilado, las puertas y el Guardián horneados (`bake_carved.py`, `bake_doors.py`, `bake_guardian.py`). La fachada está editada a mano (mapas UV de las inscripciones del propietario; agujeros movidos una vez con `facade_holes.py`, Tarea 22): `build_carved_poc.py` rechaza la construcción completa o `--temple-only` sin `--force`, que reconstruirían la fachada y perderían ese trabajo. `--cliff-only` y `--ground-only` siguen funcionando. |
 | `Blender/textures/` | Texturas horneadas; `textures/images/` guarda las imágenes de inscripciones y figuras del propietario. |
 
 Herramientas (Blender 5.3, headless; Tarea 9): [Código] [Prueba]
@@ -118,6 +118,17 @@ blender -b Blender/guardian_lowpoly.blend --python Blender/tools/export_guardian
 - `export_guardian_glb.py` silencia el NLA en memoria y exporta un `.glb` con las shape keys y una animación por acción (`export_animation_mode='ACTIONS'`, muestreo forzado, materiales provisionales: Godot usa su propio material sin sombreado).
 - Lecciones (Tarea 9): en modo glTF "NLA tracks", el exportador redujo la mayoría de las pistas de shape keys a una sola clave constante. Diezmar sin copiar los valores estáticos de las shape keys dejó una sonrisa siempre puesta. El modo ACTIONS con el NLA silenciado da animaciones idénticas a las originales (diferencia máxima 0,0 en 21 pistas).
 - **Paso manual:** `guardian.tscn` es una escena montada a mano, no una escena heredada del `.glb`. En la Tarea 9, su malla de la cabeza y sus animaciones se copiaron del `.glb` con scripts headless desechables (no se conservan en el proyecto). Tras guardar hicieron falta dos arreglos: los UID se restauraron a mano y las animaciones se renombraron (`playerWin` ← `lose`, `playerLose` ← `win`). Un Guardián nuevo necesita el mismo paso (documento 05, recomendación).
+
+Textura del Guardián (Tarea 23, 2026-12-24): [Código] [Prueba]
+
+```text
+blender -b Blender/NimortalCarved.blend --python Blender/tools/guardian_material.py -- [--veins grey|warm|mixed] [--save] [--render DIR]
+blender -b Blender/NimortalCarved.blend --python Blender/tools/bake_guardian.py -- [samples]
+```
+
+- `guardian_material.py` crea los tres materiales del Guardián: mármol blanco procedural (vetas de ruido en cresta, ocre dorado, en el espacio de objeto de `nimGuardian` para que las vetas sigan de una pieza a otra; 25 % en la cara; `VEIN_OFFSET` aparta las vetas de los símbolos) y los símbolos (`nimGuardianSign_smooth.png`, `vaseRelieve.png` mediante el `UVMap_simbolo` del propietario) tallados 4 mm y rellenos con el naranja de los grabados de las vasijas. Casco con sombreado suave, aristas de más de 35° marcadas.
+- `bake_guardian.py` da al casco y al collar un mapa UV "bake" con la zona del símbolo como isla propia a ≈ 4× la densidad de texel, hornea DIFFUSE (las piezas no se dan sombra entre sí: caras ocultas en Blender se ven en el juego) por una oclusión ambiental de 6 cm al 60 %, 2048² → 1024², y exporta ambas mallas como OBJ en espacio local. La cabeza se hornea en su propio mapa UV, que comparte la cabeza low-poly. Unos 4 min. El .blend no se guarda.
+- `merge_guardian.py` (de un solo uso, hecho) trajo el Guardián desde la copia del propietario a este archivo.
 
 Recursos de las páginas de ayuda (Tarea 20, 2026-12-24): [Código] [Prueba]
 

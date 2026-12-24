@@ -863,7 +863,7 @@ Reading:
 ## Set aside for later (2026-12-19)
 
 - ~~Temple doors: a more suitable texture~~ → done in Task 17 (2026-12-19).
-- Guardian: review its texture (user, 2026-12-19).
+- ~~Guardian: review its texture (user, 2026-12-19)~~ → done in Task 23 (2026-12-24).
 - Dark wedges beside the top stair in the entry view (accepted for now, 2026-12-19).
 - Temple texture packing: black islands waste space (remove more hidden faces, pack by visible area).
 - Stair textures and side-wall inscriptions or figures: the user experiments on copies of `NimortalCarved.blend` (the current file has no wall symbol since Task 17) and names the file to discuss and bake from (user, 2026-12-19).
@@ -1045,7 +1045,7 @@ Later (not started): first-launch intro from `CameraAnimated` with a "Watch intr
 
 ---
 
-# Task 23: Guardian texture with symbols — In progress
+# Task 23: Guardian texture with symbols — Completed [x] (2026-12-24, 0.1.1 in development)
 
 ## Origin
 
@@ -1078,6 +1078,13 @@ Later (not started): first-launch intro from `CameraAnimated` with a "Watch intr
 - [x] `Blender/tools/bake_guardian.py` (copy not saved): helmet / neckdress get a new "bake" UV map (smart project; the faces around the symbol — helmet 130, neckdress 12 — become one planar island at 3.9× texel density: helmet sign ≈ 1,950 px/m, helix ≈ 1,710 px/m, elsewhere ≈ 500 / 430 px/m); head baked on its own UV map (= the low-poly head's, median difference 0.0004). DIFFUSE bake 2048² → 1024² (`app/textures/guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, were 512²; masters `Blender/textures/baked/guardian_*.png`); OBJ export of helmet (6,320 tris) and neckdress (6,100 tris) to `app/meshes/guardian/` in local space (matches the old AABBs). 3–4 min.
 - [x] First bake: 3.6 % of the neckdress and 1.7 % of the helmet baked near-black (faces Blender keeps in deep shadow between head and neckdress are visible in the game: two black wedges beside the neck); the face was flat (the helmet ring shaded it). Fix: the three pieces cast no shadows in the bake, plus a 6 cm ambient-occlusion pass at 60 % for relief. Then 2 dark faces (0.0 %).
 - [x] `guardian.tscn`: helmet / neckdress meshes = the OBJs (old embedded meshes and their shadow meshes removed; 8.3 → 7.5 MB); materials unchanged (unshaded, same texture paths). Godot screenshots old vs new by Claude: symbols sharp (helmet sign ≈ 35 px in a 1280 × 720 close-up), no wedges; new look warmer and a little softer than the old bake. 19 tests pass. `build/nimortal-task23.apk` (60.5 MB) installed and launched on the A11; no errors in logcat; Guardian checked by Claude in the play view only (the close-up needs a finished game).
-- [ ] User: check on the A11 (play view and the end-of-game close-up); decide whether the copy replaces `NimortalCarved.blend` as master.
+- [x] User check on the A11 (2026-12-24): "The Guardian looks good"; the helix on the neck piece is too small to read even in the close-up, accepted ("I don't think there's anything else we can do"). Possible later: draw the helix larger on the pendant (design change).
+- [x] Master: the copy still had the pre-Task-22 facade (18 holes, 214 vertices) and the 4 squares (object-by-object comparison). Decision (user, 2026-12-24): option A — keep `NimortalCarved.blend` and bring the copy's Guardian into it: `Blender/tools/merge_guardian.py` (one-shot): nimGuardian, helmet, neckdress (copy positions, `guardianMarble_*`), `CameraGuardian`, the owner's earlier materials kept with a fake user (`helmetMaterial`, `neckdressMaterial`, `preview_marble.001`; the master's plain `preview_marble` stays, the stairs use it). Comparison after the merge: master = copy except the facade (Task 22) and the squares; check render from `CameraGuardian` matches. Backup of the old master in Claude's scratchpad. Tools now run on the master.
 
-- [ ] Docs EN/ES, `appStatus.md`; commit, push.
+- [x] Docs EN/ES (README, 02, 04 §4, §6, §7), `appStatus.md`; commit, push.
+
+## Result
+
+The Guardian is white marble with warm veins and orange carved symbols (helmet sign, neck-piece helix), baked to 1024² textures with large symbol islands; helmet and neck dress are OBJ meshes. Tools: `guardian_material.py`, `bake_guardian.py`, `merge_guardian.py`; `NimortalCarved.blend` stays master with the Guardian merged in. 19 tests pass; checked by the user on the A11. Commits `2cf1b31`, `98117ed`, `3353385`, `2df9bfe` and the closing commit.
+
+Open: helix on the neck piece small on the phone (accepted). The owner's `Blender/NimortalCarved_copy.blend` remains untracked as a scratch file; preview renders `GuardianRender*.png`, `GuardianVeins_grey_warm_mixed.png` in the project root are untracked.

@@ -131,3 +131,9 @@ The entire app is subject to review and potential complete restructuring. The fo
 - The help pages use the Grenze Gotisch font (free licence, included with the app). The settings window is larger (1020 × 620) for both tabs.
 - Checked by the owner on the Galaxy A11; texts reviewed by the owner.
 - The owner's drafts of the help pages were moved from `app/images/` to `drafts/` so they no longer go into the app.
+
+### Update 24/12/2026 (Task 23)
+
+- The Guardian is now white marble with warm golden veins. The temple sign on his helmet and the double helix on his neck piece are carved and filled with the same orange as the engravings on the vessels; the veins were moved so that none crosses a symbol.
+- The textures are sharper (twice the size), and the symbols got extra detail. The helmet sign reads well in the close-up; the helix on the neck piece is still small on the phone (the owner accepts it; drawing it larger would be a design change).
+- Checked by the owner on the Galaxy A11. The owner's Blender copy with these materials was merged into the main Blender file, keeping the facade of Task 22.

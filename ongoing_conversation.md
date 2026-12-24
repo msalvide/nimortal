@@ -691,3 +691,12 @@ Task 20: user check on the A11 and review of the new texts; where to keep the dr
 
 **Resume point**
 Task 20 done. Next candidates: Task 21 (music and sounds); first-launch intro from `CameraAnimated`; Task 16 "Set aside" list.
+
+### 2026-12-24 (afternoon) — Task 23
+
+- Set aside (user): music and sound sources (Task 21); new final-scene video `app/videos/finalScene_v02.mp4`.
+- Task 23 Guardian texture: decisions 1C (new look) → white marble; 2A (re-unwrap, large symbol islands, 1024²); 3A carved; warm veins moved off the symbols; symbols filled with the vessels' engraving orange. Baked, in game, checked by the user on the A11. Helix on the neck piece small, accepted.
+- Master: copy had the pre-Task-22 facade → option A (user): Guardian merged into `NimortalCarved.blend`. Completed and pushed.
+
+**Resume point**
+Task 23 done. Next candidates: Task 21 (audio; user is collecting sources); final-scene video `finalScene_v02.mp4`; first-launch intro from `CameraAnimated`; Task 16 "Set aside" list.

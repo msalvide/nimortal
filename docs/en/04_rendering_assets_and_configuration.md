@@ -50,7 +50,7 @@ Display: 1280 × 720 base viewport, `stretch/mode = "viewport"`, aspect `expand`
 | Temple doors (`templeDoor.tscn`) | unshaded; right door `uv1_offset` 0.5 (`temple.tscn`) | `templeDoorMaterial.png` 512 × 1024, both door fronts side by side (Cycles bake by `bake_doors.py`; Task 17) | [Code] |
 | Stairs | unshaded | `stairsMaterial.png` 1024² | [Code] |
 | Mountain card (in `main.tscn`) | unshaded | `mountainMaterial.png` 2048² (render from the game camera; Task 16) | [Code] |
-| Guardian head, helmet, neck dress | unshaded | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 512² each | [Code] |
+| Guardian head, helmet, neck dress | unshaded | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 1024² each (Task 23: white marble, warm veins, orange carved symbols; `bake_guardian.py`) | [Code] |
 | `mountainEntry` / `entryLight` | unshaded black / unshaded white | — | [Code] |
 
 ### 4.2 Outline shaders (`selectObjectShader.gdshader`, `outline_solver.gdshader`)
@@ -78,13 +78,13 @@ The particle fire (`GPUParticles3D`, 400 particles per vessel) was dropped in Ta
 
 ## 6. Meshes and scene file sizes
 
-Meshes are embedded in the `.tscn` files, except the carved temple and the cliff card (Task 16) and the temple door (Task 17), which are OBJ files in `app/meshes/carved/` made by `Blender/tools/bake_carved.py` and `bake_doors.py`. The temple symbol on the wall above the Guardian was removed in Task 17 (`SYMBOL_ON = False` in `build_carved_poc.py`): it is on the doors now. Task 22: the facade carries the owner's inscriptions and wall figures (`templeInscriptions.png`, `templeWalls.png`, hand-made UV maps), and its 18 random square holes were replaced by 4 fixed ones (0.276 m, in line with the tops of the flag-pole channels). Triangle counts are read from the scene and OBJ files (render mesh only). [Code]
+Meshes are embedded in the `.tscn` files, except the carved temple and the cliff card (Task 16) and the temple door (Task 17), which are OBJ files in `app/meshes/carved/` made by `Blender/tools/bake_carved.py` and `bake_doors.py`. The temple symbol on the wall above the Guardian was removed in Task 17 (`SYMBOL_ON = False` in `build_carved_poc.py`): it is on the doors now. Task 22: the facade carries the owner's inscriptions and wall figures (`templeInscriptions.png`, `templeWalls.png`, hand-made UV maps), and its 18 random square holes were replaced by 4 fixed ones (0.276 m, in line with the tops of the flag-pole channels). Triangle counts are read from the scene and OBJ files (render mesh only). [Code] Task 23: the Guardian helmet and neck dress are OBJ files in `app/meshes/guardian/` made by `bake_guardian.py`.
 
 | Element | File (size) | Triangles | Instances | Total |
 |---|---|---|---|---|
 | Vessel | `vase.tscn` (129 KB) | 2,176 + fire quad 2 | 34 | 74,052 |
-| Guardian head | `guardian.tscn` (8.3 MB) | 20,000 (12,352 vertices, 20 blend shapes) | 1 | 20,000 |
-| Guardian helmet / neck dress | `guardian.tscn` | 6,320 / 6,100 | 1 | 12,420 |
+| Guardian head | `guardian.tscn` (7.5 MB) | 20,000 (12,352 vertices, 20 blend shapes) | 1 | 20,000 |
+| Guardian helmet / neck dress | `app/meshes/guardian/helmet.obj`, `neckdress.obj` (Task 23) | 6,320 / 6,100 | 1 | 12,420 |
 | Temple | `meshes/carved/temple_carved.obj` (27 KB) | 329 | 1 | 329 |
 | Temple doors | `meshes/carved/temple_door.obj` (1 KB) | 12 | 2 | 24 |
 | Stairs | `stairs.tscn` (23 KB) | 390 | 1 | 390 |
@@ -104,7 +104,7 @@ Known limit of the low-poly head (Task 9): the inside of the open mouth shows a 
 | `Blender/Nimortal.blend` | The whole scene, with the low-poly models and baked textures (owner). |
 | `Blender/guardian.blend` | The Guardian only, original dense head: 143,820 triangles, 51 ARKit shape keys, NLA actions `win`/`lose` (84 frames at 24 fps = 3.5 s), no textures (owner). |
 | `Blender/guardian_lowpoly.blend` | Output of `decimate_guardian.py`: 20,000 triangles, 10,047 vertices, 20 shape keys, NLA `win`/`lose`. |
-| `Blender/NimortalCarved.blend` | Carved temple and cliff (Tasks 16, 17, 22): source of the baked temple, cliff card and doors (`bake_carved.py`, `bake_doors.py`). The facade is hand-edited (owner's inscription UV maps; holes moved once by `facade_holes.py`, Task 22): `build_carved_poc.py` refuses a full build or `--temple-only` without `--force`, which would rebuild the facade and lose that work. `--cliff-only` and `--ground-only` still run. |
+| `Blender/NimortalCarved.blend` | Carved temple and cliff (Tasks 16, 17, 22) and, since Task 23, the Guardian reference (dense head, helmet, neck dress) with its white-marble materials: source of the baked temple, cliff card, doors and Guardian (`bake_carved.py`, `bake_doors.py`, `bake_guardian.py`). The facade is hand-edited (owner's inscription UV maps; holes moved once by `facade_holes.py`, Task 22): `build_carved_poc.py` refuses a full build or `--temple-only` without `--force`, which would rebuild the facade and lose that work. `--cliff-only` and `--ground-only` still run. |
 | `Blender/textures/` | Baked textures; `textures/images/` holds the owner's inscription and figure images. |
 
 Tools (Blender 5.3, headless; Task 9): [Code] [Test]
@@ -118,6 +118,17 @@ blender -b Blender/guardian_lowpoly.blend --python Blender/tools/export_guardian
 - `export_guardian_glb.py` mutes the NLA in memory and exports a `.glb` with the shape keys and one animation per action (`export_animation_mode='ACTIONS'`, forced sampling, placeholder materials: Godot uses its own unshaded material).
 - Lessons (Task 9): in glTF "NLA tracks" mode, the exporter reduced most shape-key tracks to one constant key. Decimating without copying the static shape-key values left a smile always on. ACTIONS mode with the NLA muted gives animations identical to the originals (maximum difference 0.0 over 21 tracks).
 - **Manual step:** `guardian.tscn` is a hand-assembled scene, not an inherited `.glb` scene. In Task 9 its head mesh and animations were copied from the `.glb` with throwaway headless scripts (not kept in the project). Two fixes were needed after saving: the UIDs were restored by hand, and the animations were renamed (`playerWin` ← `lose`, `playerLose` ← `win`). A new Guardian needs the same step (document 05, recommendation).
+
+Guardian texture (Task 23, 2026-12-24): [Code] [Test]
+
+```text
+blender -b Blender/NimortalCarved.blend --python Blender/tools/guardian_material.py -- [--veins grey|warm|mixed] [--save] [--render DIR]
+blender -b Blender/NimortalCarved.blend --python Blender/tools/bake_guardian.py -- [samples]
+```
+
+- `guardian_material.py` builds the three Guardian materials: procedural white marble (ridged-noise veins, golden ochre, in `nimGuardian` object space so veins continue across the pieces; 25 % on the face; `VEIN_OFFSET` keeps veins off the symbols) and the symbols (`nimGuardianSign_smooth.png`, `vaseRelieve.png` through the owner's `UVMap_simbolo`) carved 4 mm and filled with the vessels' engraving orange. Helmet shade smooth, edges > 35° sharp.
+- `bake_guardian.py` gives helmet and neck dress a "bake" UV map with the symbol area as its own island at ≈ 4× texel density, bakes DIFFUSE (the pieces cast no shadows on each other: faces hidden in Blender are visible in the game) times a 6 cm ambient occlusion at 60 %, 2048² → 1024², and exports both meshes as OBJ in local space. The head is baked on its own UV map, which the low-poly head shares. About 4 min. The .blend is not saved.
+- `merge_guardian.py` (one-shot, done) brought the Guardian from the owner's copy into this file.
 
 Help page assets (Task 20, 2026-12-24): [Code] [Test]
 

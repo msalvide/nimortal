@@ -2,7 +2,7 @@
 
 Run on the file that carries the Guardian materials (guardian_material.py):
 
-    blender -b Blender/NimortalCarved_copy.blend --python Blender/tools/bake_guardian.py -- [samples]
+    blender -b Blender/NimortalCarved.blend --python Blender/tools/bake_guardian.py -- [samples]
 
 - helmet, neckdress: new UV map "bake" (smart project); the faces around the
   symbol become one planar island with SYMBOL_DENSITY × the texel density of

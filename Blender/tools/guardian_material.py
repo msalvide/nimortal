@@ -1,7 +1,7 @@
 """Guardian white marble with carved symbols (Task 23, 2026-12-24).
 
 Builds one material per Guardian piece (head, helmet, neckdress) in
-NimortalCarved_copy.blend:
+NimortalCarved.blend (merged from the owner's copy, 2026-12-24):
 - procedural white marble with fine grey veins, in the object space of
   nimGuardian, so veins run on across the three pieces (no UV seams);
   veins fainter on the face;
@@ -11,7 +11,7 @@ NimortalCarved_copy.blend:
 
 The previous materials are kept with a fake user (nothing of the owner's is lost).
 
-    blender -b Blender/NimortalCarved_copy.blend --python Blender/tools/guardian_material.py -- [--veins grey|warm|mixed] [--save] [--render DIR]
+    blender -b Blender/NimortalCarved.blend --python Blender/tools/guardian_material.py -- [--veins grey|warm|mixed] [--save] [--render DIR]
 """
 import math
 import sys

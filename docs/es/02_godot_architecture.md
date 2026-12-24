@@ -112,8 +112,8 @@ guardian (Node3D)
 └── nimGuardian (MeshInstance3D, escala 1.3, malla de la cabeza 20.000 triángulos / 12.352 vértices, 20 blend shapes,
     │            sin sombreado, guardianMaterial.png)
     ├── AnimationPlayer (root_node "../..", biblioteca: playerLose, playerWin)
-    ├── neckdress (MeshInstance3D, 6.100 triángulos, neckdressMaterial.png)
-    └── helmet (MeshInstance3D, 6.320 triángulos, helmetMaterial.png)
+    ├── neckdress (MeshInstance3D, 6.100 triángulos, meshes/guardian/neckdress.obj, neckdressMaterial.png)
+    └── helmet (MeshInstance3D, 6.320 triángulos, meshes/guardian/helmet.obj, helmetMaterial.png)
 ```
 
 - Las 20 blend shapes son las formas faciales ARKit que usan las animaciones (`jawOpen`, `mouthSmileLeft`, `eyeWideLeft`, …); las otras 31 de la cabeza original se eliminaron en la Tarea 9 porque ninguna animación las movía. [Código]
