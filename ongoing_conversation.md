@@ -687,3 +687,7 @@ Tasks 1–19 and 22 done. Next: Help menu (Task 20), user's choice A/B/C (A reco
 
 **Resume point**
 Task 20: user check on the A11 and review of the new texts; where to keep the drafts; then docs, close, push.
+- User (2026-12-24): "A11 checked, texts are fine, move the drafts to drafts/". Drafts moved to `drafts/` (not committed; `.import` files deleted). Docs EN/ES, `appStatus.md`, TASKS.md: Task 20 completed. Pushed.
+
+**Resume point**
+Task 20 done. Next candidates: Task 21 (music and sounds); first-launch intro from `CameraAnimated`; Task 16 "Set aside" list.

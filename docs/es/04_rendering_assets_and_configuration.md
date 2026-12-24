@@ -119,6 +119,15 @@ blender -b Blender/guardian_lowpoly.blend --python Blender/tools/export_guardian
 - Lecciones (Tarea 9): en modo glTF "NLA tracks", el exportador redujo la mayoría de las pistas de shape keys a una sola clave constante. Diezmar sin copiar los valores estáticos de las shape keys dejó una sonrisa siempre puesta. El modo ACTIONS con el NLA silenciado da animaciones idénticas a las originales (diferencia máxima 0,0 en 21 pistas).
 - **Paso manual:** `guardian.tscn` es una escena montada a mano, no una escena heredada del `.glb`. En la Tarea 9, su malla de la cabeza y sus animaciones se copiaron del `.glb` con scripts headless desechables (no se conservan en el proyecto). Tras guardar hicieron falta dos arreglos: los UID se restauraron a mano y las animaciones se renombraron (`playerWin` ← `lose`, `playerLose` ← `win`). Un Guardián nuevo necesita el mismo paso (documento 05, recomendación).
 
+Recursos de las páginas de ayuda (Tarea 20, 2026-12-24): [Código] [Prueba]
+
+| Archivo | Creado con | Notas |
+|---|---|---|
+| `app/images/help/legend.webp` | `blender -b Blender/NimortalCarved.blend --python Blender/tools/render_help.py` | Imagen fija 1600 × 900 desde `CameraRender`, Cycles CUDA, 96 muestras + denoise. WebP: Godot no pudo cargar el JPEG de Blender. Volver a renderizar si cambia el templo. |
+| `app/images/help/vessel_selected.png` | `<godot> --path app -s res://tests/tools/render_help_vessel.gd` (con ventana; headless no dibuja) | 360 × 720, transparente; vasija encendida y seleccionada. `tests/*` no se exporta. |
+| `app/images/hand.png` | propietario | Mano dibujada sobre la vasija. |
+| `app/fonts/GrenzeGotisch-VariableFont_wght.ttf` + `OFL.txt` | fuente elegida por el propietario; SIL Open Font License 1.1 | Solo la usan las páginas de ayuda. `OFL.txt` va en el APK (`include_filter`). |
+
 ## 8. Vídeo
 
 | Archivo | Códec | Resolución | Fotogramas/s | Duración | Usado |
@@ -167,7 +176,7 @@ Resultado en el A11, 2026-12-19 (Tarea 16, 3D al 75 %, cámara acercada, borde s
 | Versión | `version/name="0.1.1"` | [Código] |
 | Arquitecturas | Solo `armeabi-v7a`, porque el A11 usa Android de 32 bits. Una compilación para la tienda necesita también `arm64-v8a`. | [Código] [Prueba] |
 | Compilación Gradle | aún no se usa (APK de depuración simple) | [Código] |
-| Filtro de exportación | `all_resources` | [Código] |
+| Filtro de exportación | `all_resources`; "Android debug" incluye además `fonts/OFL.txt` (Tarea 20) | [Código] |
 | Exportación headless | `Godot_v4.5.1-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<nombre>.apk`, con el editor cerrado | [Prueba] |
 | Fotogramas/s sin código | `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotApp --esa command_line_params --print-fps` | [Prueba] |
 

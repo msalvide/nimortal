@@ -124,3 +124,10 @@ The entire app is subject to review and potential complete restructuring. The fo
 - The temple facade now carries the owner's inscriptions on both pylons and the two wall figures (the column of stars and the double helix), drawn by the owner in Blender.
 - The 18 small square holes scattered over the facade, which crossed the inscriptions, were replaced by 4 holes placed by the owner, in line with the tops of the flag-pole channels.
 - Checked by the owner in Blender and on the Galaxy A11.
+
+### Update 24/12/2026 (Task 20)
+
+- The Help tab now has three pages: The legend (the owner's text over a render of the temple), How to play (a lit vessel with a hand and five short lines) and Buttons (each button with what it does). Back / Next, a page counter and a finger swipe turn the pages; Help always opens on its first page. English and Spanish.
+- The help pages use the Grenze Gotisch font (free licence, included with the app). The settings window is larger (1020 × 620) for both tabs.
+- Checked by the owner on the Galaxy A11; texts reviewed by the owner.
+- The owner's drafts of the help pages were moved from `app/images/` to `drafts/` so they no longer go into the app.

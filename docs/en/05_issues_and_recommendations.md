@@ -17,7 +17,7 @@ Status on 2026-12-17. The owner's answers of 2026-12-08 are in `05_issues_and_re
 | D5 | `appStatus.md`: in `finalScene`, `quitButton` returns to the start screen. | Owner (2026-12-08): quit leaves the app, reset returns to the game; implemented in Task 3. | Resolved |
 | D6 | `appStatus.md`: outcome labels are invisible. | The owner commented out the lines that showed them; they may be replaced later. | Resolved |
 | D7 | `appStatus.md`: the app changes scene according to the outcome. | Only a win changes scene; a loss stays on the Guardian until reset. Owner confirmed; corrected in `appStatus.md`. | Resolved |
-| D8 | `appStatus.md`: `settingButton` non-functional. | Task 18: visible in the bottom-right corner. Task 19: window with tabs Settings (language) and Help (placeholder). | Owner's content list (2026-12-19): language (done), music and sounds (Task 21), Help pages (Task 20) |
+| D8 | `appStatus.md`: `settingButton` non-functional. | Task 18: visible in the bottom-right corner. Task 19: window with tabs Settings (language) and Help (placeholder). Task 20: Help pages done. | Owner's content list (2026-12-19): language (done), music and sounds (Task 21), Help pages (Task 20) |
 | D9 | `CLAUDE.md`: "…in XState." | Belonged to another project (owner); line removed from `CLAUDE.md` (Task 11). | Resolved |
 | D10 | Blender 5.3.0 in the stack, no `.blend` files. | `Blender/` now holds the sources and tools. | Resolved |
 | D11 | Name "Nimortal", version 0.1.1. | `config/name = "Nimortal"`; the version is set only in the export presets (`config/version` absent). | Partly |

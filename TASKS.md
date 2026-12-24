@@ -1013,7 +1013,7 @@ Noted, not acted on: inscriptions a little soft in the Guardian close-up (1024²
 
 ---
 
-# Task 20: Help pages — In progress
+# Task 20: Help pages — Completed [x] (2026-12-24, 0.1.1 in development)
 
 ## Origin
 
@@ -1033,5 +1033,12 @@ Noted, not acted on: inscriptions a little soft in the Guardian close-up (1024²
 - [x] Build: `app/scripts/help_pages.gd` on the Help node (pages built in code, English message ids, Grenze Gotisch weight 600 through the Help node's theme only); pages Legend (render, dark band, light text), How to play (vessel + hand, 5 lines), Buttons (5 icons = the lit button pictures); Back / Next, counter "n / 3", swipe ≥ 80 px; Help reopens on page 1. Window 680 × 420 → 1020 × 620 (not 1100: at 1280 px width 1100 covered the right button column). "Coming soon" removed; 18 new entries in `es.po` ("row" = "fila"; "vasija" throughout, the user's button texts said "recipientes"; "iluminados" → "encendidas").
 - [x] Tests: new `test_help.gd` (pages, Back / Next, counter, ends, swipe left / right / short drag, reopen on page 1; Spanish text for every help line, no "level", font has á é í ó ú ü ñ Á É Í Ó Ú Ñ ¿ ¡ •, licence file); `test_settings_placeholder` now picks a lit vessel clear of the window's buttons and tab bar (the bigger window covers the board). 19 pass. Mutations: swipe handler disconnected → navigation test fails; one Spanish entry broken → text test fails. Screenshots EN/ES at 1280 and 1560 × 720 checked by Claude.
 - [x] A11 (`build/nimortal-task20.apk`, 60.8 MB): Settings button → window → Help tab → legend page; a finger swipe turns to page 2 (adb, screenshots checked by Claude); no Godot errors in logcat.
-- [ ] User check on the A11 and review of the new texts (EN/ES).
-- [ ] Docs EN/ES, `appStatus.md`; commit, push.
+- [x] User check on the A11 and review of the new texts (2026-12-24): "A11 checked, texts are fine" (vasija / encendidas wording and the 1020 × 620 window accepted).
+- [x] Decision (user, 2026-12-24): drafts `NimHelp_page1/2.png` moved from `app/images/` to `drafts/` (not in the APK; their `.import` files deleted; drafts not committed).
+- [x] Docs EN/ES (README, 02, 04 §7 and §10, 05 D8), `appStatus.md`; commit, push.
+
+## Result
+
+The Help tab has three pages (The legend, How to play, Buttons) with Back / Next, counter and swipe, EN/ES, Grenze Gotisch with its licence shipped; settings window 1020 × 620. 19 tests pass; checked by the user on the A11 (`build/nimortal-task20.apk`, 60.8 MB). Commits `d82d94d` and the closing commit.
+
+Later (not started): first-launch intro from `CameraAnimated` with a "Watch intro" button in Help; Task 21 music and sounds.

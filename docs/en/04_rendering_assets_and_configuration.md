@@ -119,6 +119,15 @@ blender -b Blender/guardian_lowpoly.blend --python Blender/tools/export_guardian
 - Lessons (Task 9): in glTF "NLA tracks" mode, the exporter reduced most shape-key tracks to one constant key. Decimating without copying the static shape-key values left a smile always on. ACTIONS mode with the NLA muted gives animations identical to the originals (maximum difference 0.0 over 21 tracks).
 - **Manual step:** `guardian.tscn` is a hand-assembled scene, not an inherited `.glb` scene. In Task 9 its head mesh and animations were copied from the `.glb` with throwaway headless scripts (not kept in the project). Two fixes were needed after saving: the UIDs were restored by hand, and the animations were renamed (`playerWin` ← `lose`, `playerLose` ← `win`). A new Guardian needs the same step (document 05, recommendation).
 
+Help page assets (Task 20, 2026-12-24): [Code] [Test]
+
+| File | Made by | Notes |
+|---|---|---|
+| `app/images/help/legend.webp` | `blender -b Blender/NimortalCarved.blend --python Blender/tools/render_help.py` | 1600 × 900 still from `CameraRender`, Cycles CUDA, 96 samples + denoise. WebP: Godot could not load Blender's JPEG output. Re-render after temple changes. |
+| `app/images/help/vessel_selected.png` | `<godot> --path app -s res://tests/tools/render_help_vessel.gd` (windowed; headless draws nothing) | 360 × 720, transparent; lit, selected vessel. `tests/*` is not exported. |
+| `app/images/hand.png` | owner | Hand drawn over the vessel. |
+| `app/fonts/GrenzeGotisch-VariableFont_wght.ttf` + `OFL.txt` | owner's font choice; SIL Open Font License 1.1 | Used only by the Help pages. `OFL.txt` ships in the APK (`include_filter`). |
+
 ## 8. Video
 
 | File | Codec | Resolution | Frame rate | Duration | Used |
@@ -167,7 +176,7 @@ Result on the A11, 2026-12-19 (Task 16, 3D at 75 %, zoomed camera, soft fire edg
 | Version | `version/name="0.1.1"` | [Code] |
 | Architectures | `armeabi-v7a` only, because the A11 runs 32-bit Android. A store build needs `arm64-v8a` too. | [Code] [Test] |
 | Gradle build | not used yet (plain debug APK) | [Code] |
-| Export filter | `all_resources` | [Code] |
+| Export filter | `all_resources`; "Android debug" also includes `fonts/OFL.txt` (Task 20) | [Code] |
 | Headless export | `Godot_v4.5.1-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<name>.apk`, with the editor closed | [Test] |
 | Frame rate without code | `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotApp --esa command_line_params --print-fps` | [Test] |
 
