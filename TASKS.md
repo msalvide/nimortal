@@ -1042,3 +1042,34 @@ Noted, not acted on: inscriptions a little soft in the Guardian close-up (1024²
 The Help tab has three pages (The legend, How to play, Buttons) with Back / Next, counter and swipe, EN/ES, Grenze Gotisch with its licence shipped; settings window 1020 × 620. 19 tests pass; checked by the user on the A11 (`build/nimortal-task20.apk`, 60.8 MB). Commits `d82d94d` and the closing commit.
 
 Later (not started): first-launch intro from `CameraAnimated` with a "Watch intro" button in Help; Task 21 music and sounds.
+
+---
+
+# Task 23: Guardian texture with symbols — In progress
+
+## Origin
+
+- Task 16 "Set aside for later" (user, 2026-12-19): review the Guardian's texture.
+- User, 2026-12-24: in `NimortalCarved_copy.blend` (now in `Blender/`, untracked) the helmet carries the temple sign (`nimGuardianSign.png`) and the neckdress pendant the double helix (`vaseRelieve.png`), through a second UV map `UVMap_simbolo` and a Bump node; previews `GuardianRender.png`, `GuardianRender2.png` (marble_93, the vessels' texture, on head, helmet and neckdress).
+- Found (Claude, 2026-12-24): game helmet / neckdress meshes = the copy's (6,320 / 6,100 tris); unshaded, baked 512² textures. Under the game UV map the symbols would get ≈ 11 × 16 px (helmet) and ≈ 6 × 6 px (helix).
+
+## Decisions
+
+- 2026-12-24 (user): 1C — a new look, not the temple's texture and not the vessels' marble; material still to be chosen.
+- 2026-12-24 (user): 2A — re-unwrap helmet and neckdress with large UV islands for the symbols, bake 1024², replace the two meshes in `guardian.tscn`; head and animations unchanged.
+- 2026-12-24 (user): 3A — carved symbols.
+
+## Set aside (user, 2026-12-24)
+
+- Music and sound sources: to discuss (Task 21).
+- New final-scene video `app/videos/finalScene_v02.mp4`: possible edit or improvement, later.
+
+## Steps
+
+- [x] Read the copy's Guardian nodes; close-up renders of both symbols, as is and with a corrected node chain (2026-12-24).
+- [x] Decisions (user, 2026-12-24): white marble; carved symbols; Claude fixes the sign's edges and the nodes.
+- [x] Sign edges: `Blender/textures/images/nimGuardianSign_smooth.png` 2036 × 2108 (509 × 527 original kept): 4× upscale, blur, antialiased edge; same coverage (25.9 %).
+- [x] `Blender/tools/guardian_material.py` (applied with `--save` to the copy; backup of the 15:21 copy in Claude's scratchpad): one material per piece, procedural white marble (two ridged-noise vein layers, grey, in `nimGuardian` object space: veins continue across head, helmet and neckdress; face veins at 25 %); symbols carved (Bump inverted, 4 mm, chained after the marble bump; groove 30 % darker); old materials kept with a fake user; helmet shade smooth with 964 edges > 35° kept sharp. The remaining stripes on the helmet are its modelled 40–50° bevel rings. Preview `GuardianRender3_marble.png` (Cycles, `CameraGuardian`).
+- [ ] User: check the marble look.
+- [ ] Re-unwrap (bake UV map), bake, replace meshes and textures; screenshots; tests; A11.
+- [ ] Docs EN/ES, `appStatus.md`; commit, push.
