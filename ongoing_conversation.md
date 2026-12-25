@@ -851,4 +851,4 @@ Task 24: user check of the black band; then close the task and push.
 - Decisions (user): black band approved; `Blender/finalScene_cave_v3_lens45.blend` added to Git; the user's own pending edits stay uncommitted. Task 24 completed.
 
 **Resume point**
-Push to GitHub (waiting for the user's yes); then choose the next task.
+Task 24 closed and pushed to GitHub (2026-12-25). Choose the next task: Task 21 (music and sounds), first-launch introduction or store build.
