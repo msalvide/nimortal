@@ -25,8 +25,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
 GOLD = (1.0, .56, .20)
-# keyframes: position, pitch up; vertical field of view (as in fotograma1 / fotograma2)
-FOV, CAMERAS = 35.0, {'cam_start': ((0, -5.40, .37), 7.5), 'cam_end': ((0, -5.85, .42), 7.0)}
+# keyframes: position, pitch up; vertical field of view 
+# the camera moves towards the fountain: start = far (fotograma2), end = near (fotograma1)
+FOV, CAMERAS = 35.0, {'cam_start': ((0, -5.85, .42), 7.0), 'cam_end': ((0, -5.40, .37), 7.5)}
 # name: x, y, direction the statue faces
 PLACES = {'male_pose1': (-1.80, -1.05, (1, -.38)), 'female_pose1': (1.80, -1.05, (-1, -.38)),
           'female_pose2': (-1.42, 1.70, (.55, -1)), 'male_pose2': (1.42, 1.70, (-.55, -1))}

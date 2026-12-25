@@ -1108,6 +1108,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 - 2026-12-25 (user): `male_pose1` v3 approved (fingers together, smaller and deeper neckpiece, sash under it); poses of `male_pose2` and `female_pose2` fine.
 - 2026-12-25 (user): the three other statues approved; female cap lowered and widened to cover the scalp; `female_pose1` keeps the raised index, relaxed right hand closed; helmet stays open at the back; placement: both `pose1` in front, both `pose2` behind; old test files deleted.
 - 2026-12-25 (user): cave in warm sandstone, dark at the edges; statues in the Guardian's white marble with warm veins; orange-gold light and sparkles; wet floor with the reflection painted into the texture; stalactites, a few stalagmites and loose rocks; statue models and reference file committed to Git (LFS).
+- 2026-12-25 (user): the camera moves towards the fountain. In the clip the first frame is `fotograma2.jpeg` (far) and the last is `fotograma1.jpeg` (near).
 
 ## Plan (to confirm)
 

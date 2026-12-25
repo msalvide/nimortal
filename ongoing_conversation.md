@@ -764,3 +764,7 @@ Task 24, session 2: user's choices for the cave (colour, detail, sparkles, statu
 
 **Resume point**
 Task 24, session 2: user review of the cave draft; then the corrections, reduction and bake.
+
+**Correction (2026-12-25, camera direction)**
+- User: the movement goes towards the fountain; the names of the two draft images were swapped. Checked against `drafts/finalScene_v02.mp4`: first frame = `fotograma2.jpeg` (far), last frame = `fotograma1.jpeg` (near). The entry above has it the wrong way round: start is 5.85 m and end is 5.40 m from the fountain.
+- Swapped in `build_final_scene.py`, `finalScene_cave_draft.blend` (camera names) and the two draft images.
