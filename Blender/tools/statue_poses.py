@@ -9,8 +9,10 @@ from math import radians
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-MALE = dict(rig='rig', body='GEO-body_male_realistic', extras=('helmet.001', 'neckdress.001'), cx=-.61)
-FEMALE = dict(rig='rig.001', body='GEO-body_female_realistic.001', extras=('Cylinder', 'neckdress.002'), cx=.503)
+MALE = dict(rig='rig', body='GEO-body_male_realistic', extras=('helmet.001', 'neckdress.001'), cx=-.61,
+            collar=('neckdress.001', .72, (-.608, -.026, 1.560)))
+FEMALE = dict(rig='rig.001', body='GEO-body_female_realistic.001', extras=('Cylinder', 'neckdress.002'), cx=.503,
+              collar=('neckdress.002', .74, (.497, -.030, 1.392)))
 WHO = {'male_pose1': MALE, 'male_pose2': MALE, 'female_pose1': FEMALE, 'female_pose2': FEMALE}
 
 
@@ -69,6 +71,20 @@ class Arm:
         self.rotate('forearm_fk', Matrix.Rotation(ang * .5, 3, ax).to_quaternion())
         self.rotate('hand_fk', q())
 
+    def close(self):
+        """Fingers side by side, thumb along the hand."""
+        d, n = self.frame(); side = n.cross(d)
+        if side.dot(self.head('f_index.01') - self.head('f_pinky.01')) < 0: side = -side    # towards the index
+        mw = self.rig.matrix_world
+        def line(f):
+            return (mw @ self.pb[f'{f}.03.{self.s}'].tail - self.head(f + '.01'))
+        mid = line('f_middle'); mid = (mid - n * mid.dot(n)).normalized()
+        side = (side - mid * side.dot(mid)).normalized()
+        for f, inward in (('f_index', -.08), ('f_ring', .08), ('f_pinky', .19)):
+            v = line(f); flat = v - n * v.dot(n)
+            self.rotate(f + '.01', flat.rotation_difference(mid + side * inward))
+        self.rotate('thumb.01', line('thumb').rotation_difference(mid + side * .30 + n * .18))
+
     def curl(self, deg, fingers=('f_index', 'f_middle', 'f_ring', 'f_pinky')):
         for f in fingers:
             for i in (1, 2, 3):
@@ -86,8 +102,15 @@ def front_y(who, x, z):
     return best
 
 
+def fit_collar(who):
+    """Smaller neckpiece, close to the neck."""
+    n, k, loc = who['collar']; o = bpy.data.objects[n]
+    o.scale = o.scale * k; o.location = loc
+    bpy.context.view_layer.update()
+
+
 def pose(name):
-    who = WHO[name]; rig = bpy.data.objects[who['rig']]; cx = who['cx']
+    who = WHO[name]; fit_collar(who); rig = bpy.data.objects[who['rig']]; cx = who['cx']
     if name == 'female_pose1':
         return who                                 # as posed by the user in the reference file
     L, R = Arm(rig, 'L'), Arm(rig, 'R')
@@ -108,6 +131,7 @@ def pose(name):
             a.reach((cx + s * .024, y, 1.155), (s * .75, .25, -.7))
         for a, s in ((L, 1), (R, -1)):
             a.hand((0, -.30, .95), (-s, 0, 0))
+    L.close(); R.close()
     return who
 
 

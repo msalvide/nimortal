@@ -718,3 +718,14 @@ Task 24: user review of the test robe; then fix the points above, second male po
 
 **Resume point**
 Task 24: user review of the poses and the three answers; then robe faults and the other three statues.
+
+**Update (2026-12-25, hands and neckpiece)**
+- User feedback: fingers together (`hand.png`), attire must not pass through the neckpiece, neckpiece smaller and closer to the neck; poses of `pose2_previews.png` are fine.
+- Cause of the clipping: the neckpiece took no part in the robe script. Now the neckpiece is scaled (male 0.72, female 0.74) and the sash ends inside the thickness of its wall, so it looks tucked underneath (a cut, not a collision).
+- Also: sash folded first and trimmed last (clean edges), gap behind the belt closed, pinched hip folds closed; the settled skirts can be cached (third argument), about 35 s per run instead of 50.
+- `female_pose1` keeps the user's own hands (index finger raised); only its neckpiece changed.
+- Views: `drafts/male_pose1_robe_v2.png`, `drafts/poses_v2.png`; model `Blender/finalScene_male_pose1.blend` (all untracked).
+- Seen by Claude: small notches in the folds on top of the left shoulder, close up only.
+
+**Resume point**
+Task 24: user review of the hands, neckpiece and sash; open answers: placement, helmet back, female cap; then dress `male_pose2` and the two female statues.

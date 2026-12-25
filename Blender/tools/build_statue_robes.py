@@ -1,6 +1,9 @@
 """Task 24: dress the male statue (test robe) for the final scene.
 
-blender -b Blender/finalScene_reference_01.blend --python Blender/tools/build_statue_robes.py -- <out.blend> <render folder>
+blender -b Blender/finalScene_reference_01.blend --python Blender/tools/build_statue_robes.py -- <out.blend> <render folder> [cloth.blend]
+
+cloth.blend keeps the settled skirts (they do not depend on the arms): made if missing,
+reused if present. Delete it after changing the skirts or the legs.
 
 The source file is only read. Two pleated tubes (skirt, over-skirt) are settled with
 the cloth simulation; the sash is cut from the torso and folded by displacement.
@@ -15,7 +18,9 @@ from mathutils import Vector, noise
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from statue_poses import pose
 
-OUT, RENDERS = sys.argv[sys.argv.index('--') + 1:][:2]
+ARGS = sys.argv[sys.argv.index('--') + 1:]
+OUT, RENDERS = ARGS[:2]
+CACHE = ARGS[2] if len(ARGS) > 2 else None
 T0 = time.time()
 sc = bpy.context.scene
 BODY = bpy.data.objects['GEO-body_male_realistic']
@@ -117,7 +122,7 @@ def settle(o, frames):
 def finish(o, thick, smooth=0):
     if smooth:
         m = o.modifiers.new('smooth', 'SMOOTH'); m.factor = .5; m.iterations = smooth
-    if o.name in ('robe_skirt', 'robe_overskirt'):
+    if o.name == 'robe_skirt':
         o.modifiers.new('sub', 'SUBSURF').render_levels = 1
     m = o.modifiers.new('solid', 'SOLIDIFY'); m.thickness = thick; m.offset = 1
     for p in o.data.polygons:
@@ -125,15 +130,44 @@ def finish(o, thick, smooth=0):
 
 
 # ---------------------------------------------------------------- sash and belt
+def trim(verts, tris, field):
+    """Keep the part of a triangle mesh where field > 0, cut exactly along field = 0."""
+    out, cuts, V, F = [], {}, [Vector(v) for v in verts], list(map(float, field))
+    def cut(a, b):
+        k = (min(a, b), max(a, b))
+        if k not in cuts:
+            s = F[a] / (F[a] - F[b]); cuts[k] = len(V); V.append(V[a].lerp(V[b], s)); F.append(0.0)
+        return cuts[k]
+    for tri in tris:
+        poly = []
+        for a, b in zip(tri, (*tri[1:], tri[0])):
+            if F[a] > 0: poly.append(a)
+            if (F[a] > 0) != (F[b] > 0): poly.append(cut(a, b))
+        out += [(poly[0], poly[i], poly[i + 1]) for i in range(1, len(poly) - 1)]
+    used = sorted({i for f in out for i in f}); new = {o: n for n, o in enumerate(used)}
+    return [V[i] for i in used], [tuple(new[i] for i in f) for f in out], used
+
+
 def sash(body, arm, torso, centre):
+    # an oversized piece is folded first and trimmed last, so that its edges stay clean
     me = body.data.copy(); bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if arm[v.index] > .75 or not BELT_Z - .06 < v.co.z < 1.56], context='VERTS')
+    wl = bm.verts.layers.float.new('arm')
+    for v in bm.verts: v[wl] = arm[v.index]
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if arm[v.index] > .97 or not BELT_Z - .06 < v.co.z < 1.56], context='VERTS')
     cx = -.61
     # upper edge: from the left side of the neck down to the right ribs
     a, b = Vector((cx + .085, 0, 1.56)), Vector((cx - .19, 0, 1.20))
     d = (b - a).normalized(); n = Vector((-d.z, 0, d.x))
     if n.x < 0: n = -n
-    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=a, plane_no=-n, clear_outer=True)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=a - n * .05, plane_no=-n, clear_outer=True)
+    # the neckpiece lies on top: the cloth ends inside the thickness of its wall
+    wall = BVHTree.FromPolygons([NECK.matrix_world @ v.co for v in NECK.data.vertices], [p.vertices[:] for p in NECK.data.polygons])
+    axis = Vector((NECK.location.x, NECK.location.y - .01, 0))
+    def outside(co):                               # distance from the middle of the wall
+        o = Vector((axis.x, axis.y, co.z)); d = co - o; r = d.length; d.normalize()
+        near = wall.ray_cast(o, d, .4); far = wall.ray_cast(o + d * .4, -d, .4)
+        return .03 if near[0] is None or far[0] is None else r - (near[3] + .4 - far[3]) / 2
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if outside(v.co) < -.025], context='VERTS')
     # keep the piece connected to the belly
     seed = min(bm.verts, key=lambda v: (v.co - Vector((cx, -.15, 1.15))).length)
     seen, st = {seed}, [seed]
@@ -143,13 +177,6 @@ def sash(body, arm, torso, centre):
                 if w not in seen: seen.add(w); st.append(w)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v not in seen], context='VERTS')
     bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
-    for _ in range(40):                            # even out the cut edges
-        new = {}
-        for v in bm.verts:
-            if v.is_boundary and v.co.z > BELT_Z:
-                nb = [e.other_vert(v).co for e in v.link_edges if e.is_boundary]
-                if len(nb) == 2: new[v] = v.co * .5 + (nb[0] + nb[1]) * .25
-        for v, c in new.items(): v.co = c
     for _ in range(60):
         bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if not v.is_boundary], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
@@ -168,15 +195,29 @@ def sash(body, arm, torso, centre):
             if k > 1: v.co.x, v.co.y = centre + q * (1 + (k - 1) * w)
     for _ in range(6):
         bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if not v.is_boundary], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
+    for _ in range(4):
+        bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if not v.is_boundary], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
     s = Vector((cx + .17, 0, 1.60))
     for v in bm.verts:
         q = v.co - s
         ang = np.arctan2(q.x, -q.z); dist = Vector((q.x, 0, q.z)).length
         ph = ang * 34 + 3 * noise.noise(v.co * 5) + (0 if v.co.y < 0 else 2)
-        f = abs(np.sin(ph / 2)) ** .7
-        v.co += v.normal * (.012 + .016 * f * min(1, .35 + dist * 2))
-    bm.to_mesh(me); bm.free()
+        f = (.5 - .5 * np.cos(ph)) ** .8
+        v.co += v.normal * (.012 + .016 * f * min(1, .1 + dist * 2.5))
+    for _ in range(3):
+        bmesh.ops.smooth_vert(bm, verts=bm.verts[:], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    for _ in range(25):                            # smooth weights give a smooth armhole
+        new = [(v, (v[wl] + sum(e.other_vert(v)[wl] for e in v.link_edges) / len(v.link_edges)) / 2) for v in bm.verts if v.link_edges]
+        for v, w in new: v[wl] = w
+    bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.verts.index_update()
+    V, F = [v.co.copy() for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces]
+    hole = [.60 - v[wl] for v in bm.verts]; bm.free()
+    V, F, used = trim(V, F, [min(h, 1) if v.z > BELT_Z + .1 else 1 for h, v in zip(hole, V)])
+    V, F, _ = trim(V, F, [(v - a).dot(n) for v in V])
+    V, F, _ = trim(V, F, [outside(v) for v in V])
+    me = bpy.data.meshes.new('robe_sash'); me.from_pydata(V, [], F)
     o = bpy.data.objects.new('robe_sash', me); sc.collection.objects.link(o)
     return o
 
@@ -184,7 +225,7 @@ def sash(body, arm, torso, centre):
 def belt(co, centre):
     th = np.linspace(0, 2 * pi, 160, endpoint=False)
     r = hull_radius(co, centre, BELT_Z - .03, BELT_Z + .03, th)
-    prof = [(-.03, -.036), (.006, -.036), (.013, -.028), (.013, .028), (.006, .036), (-.05, .036)]
+    prof = [(-.03, -.036), (.006, -.036), (.013, -.028), (.013, .028), (.006, .036), (-.03, .034), (-.12, .015)]
     V, F, k = [], [], len(prof)
     for i, t in enumerate(th):
         V += [(centre[0] + (r[i] + a) * np.cos(t), centre[1] + (r[i] + a) * np.sin(t), BELT_Z + z) for a, z in prof]
@@ -215,32 +256,40 @@ legs = co[arm < .3]
 sl = legs[(legs[:, 2] > BELT_Z - .03) & (legs[:, 2] < BELT_Z + .03)]
 centre = (sl[:, :2].max(0) + sl[:, :2].min(0)) / 2
 log('body', len(co), 'waist centre', centre)
-legs_only = body.copy(); legs_only.data = body.data.copy(); sc.collection.objects.link(legs_only)
-bm = bmesh.new(); bm.from_mesh(legs_only.data); bm.verts.ensure_lookup_table()
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > BELT_Z + .1 or arm[v.index] > .3], context='VERTS')
-bm.to_mesh(legs_only.data); bm.free()
-m = legs_only.modifiers.new('dec', 'DECIMATE'); m.ratio = .25
-collider(legs_only)
-skirt = tube('robe_skirt', legs, centre, 288, 60, .010, lambda t: np.full_like(t, HEM_Z), 22, .019, .075, 3)
-settle(skirt, 24)
-for v in skirt.data.vertices:                      # statue-like flare, longer at the back
-    d = max(0, (BELT_Z - v.co.z) / (BELT_Z - HEM_Z)) ** 1.6
-    v.co.x = centre[0] + (v.co.x - centre[0]) * (1 + .20 * d)
-    v.co.y = centre[1] + (v.co.y - centre[1]) * (1 + (.34 if v.co.y > centre[1] else .10) * d)
-bpy.data.objects.remove(legs_only)
-collider(skirt, .008)
-sk = np.array([v.co for v in skirt.data.vertices])
-# hem: high over the right thigh, low on the left front
-hem = lambda t: .50 - .20 * np.cos(t + radians(35))
-over = tube('robe_overskirt', np.concatenate([legs, sk]), centre, 256, 44, .014, hem, 13, .013, .02, 8, swirl=1.8)
-settle(over, 22)
+if CACHE and os.path.exists(CACHE):
+    with bpy.data.libraries.load(CACHE) as (src, dst):
+        dst.objects = ['robe_skirt', 'robe_overskirt']
+    skirt, over = dst.objects
+    for o in (skirt, over): sc.collection.objects.link(o)
+    log('skirts from', CACHE)
+else:
+    legs_only = body.copy(); legs_only.data = body.data.copy(); sc.collection.objects.link(legs_only)
+    bm = bmesh.new(); bm.from_mesh(legs_only.data); bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > BELT_Z + .1 or arm[v.index] > .3], context='VERTS')
+    bm.to_mesh(legs_only.data); bm.free()
+    m = legs_only.modifiers.new('dec', 'DECIMATE'); m.ratio = .25
+    collider(legs_only)
+    skirt = tube('robe_skirt', legs, centre, 288, 60, .010, lambda t: np.full_like(t, HEM_Z), 22, .019, .075, 3)
+    settle(skirt, 24)
+    for v in skirt.data.vertices:                      # statue-like flare, longer at the back
+        d = max(0, (BELT_Z - v.co.z) / (BELT_Z - HEM_Z)) ** 1.6
+        v.co.x = centre[0] + (v.co.x - centre[0]) * (1 + .20 * d)
+        v.co.y = centre[1] + (v.co.y - centre[1]) * (1 + (.34 if v.co.y > centre[1] else .10) * d)
+    bpy.data.objects.remove(legs_only)
+    collider(skirt, .008)
+    sk = np.array([v.co for v in skirt.data.vertices])
+    # hem: high over the right thigh, low on the left front
+    hem = lambda t: .50 - .20 * np.cos(t + radians(35))
+    over = tube('robe_overskirt', np.concatenate([legs, sk]), centre, 256, 44, .014, hem, 13, .013, .02, 8, swirl=1.8)
+    settle(over, 22)
+    for m in list(skirt.modifiers): skirt.modifiers.remove(m)
+    if CACHE: bpy.data.libraries.write(CACHE, {skirt, over})
 sa, be = sash(body, arm, legs, centre), belt(np.concatenate([legs, [v.co for v in over.data.vertices]]), centre)
 for o, t, s in ((skirt, .006, 1), (over, .010, 2), (sa, .012, 0)):
     finish(o, t, s)
-for m in list(skirt.modifiers):
-    if m.type == 'COLLISION': m.id_data.modifiers.remove(m)
-m = sa.modifiers.new('remesh', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .005; m.use_smooth_shade = True
-m = sa.modifiers.new('soft', 'SMOOTH'); m.factor = .5; m.iterations = 8
+for o, size, soft in ((over, .004, 6),):                     # one clean skin: closes pinched folds
+    m = o.modifiers.new('remesh', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = size; m.use_smooth_shade = True
+    m = o.modifiers.new('soft', 'SMOOTH'); m.factor = .5; m.iterations = soft
 finish(be, .001)
 render([body, skirt, over, sa, be, HELMET, NECK])
 bpy.ops.wm.save_as_mainfile(filepath=OUT, copy=True, compress=True)
