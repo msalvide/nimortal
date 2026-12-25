@@ -270,7 +270,7 @@ small.scale(TEX, TEX)
 small.filepath_raw = os.path.join(APP_TEX, "templeMaterial.png")
 small.file_format = "PNG"
 small.save()
-print("WROTE", small.filepath_raw)
+print("WROTE", small.filepath_raw, "- now run fix_lintel_band.py (black band behind the Guardian)")
 # temple node's local space; only the bake UV map in the export
 for uvl in [u for u in temple.data.uv_layers if u.name != "bake"]:
     temple.data.uv_layers.remove(uvl)
