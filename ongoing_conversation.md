@@ -713,7 +713,7 @@ Task 24: user review of the test robe; then fix the points above, second male po
 
 **Update (2026-12-25, poses)**
 - User reviewed the test robe and named the four poses (see `TASKS.md` Task 24); asked whether the two new ones complicate the scene. Claude: no, four separate statues were already planned; the raised arm needs head room in the frame.
-- New `Blender/tools/statue_poses.py` (all poses; about 10 s per preview); `build_statue_robes.py` uses it. `male_pose1` dressed: `Blender/finalScene_male_pose1.blend`, `drafts/male_pose1_robe.png`. Bodies of `male_pose2` and `female_pose2`: `drafts/pose2_previews.png`. All untracked. `finalScene_statue_test.blend` not changed (Blender was open).
+- New `Blender/tools/statue_poses.py` (all poses; three previews in parallel took 32 s); `build_statue_robes.py` uses it. `male_pose1` dressed: `Blender/finalScene_male_pose1.blend`, `drafts/male_pose1_robe.png`. Bodies of `male_pose2` and `female_pose2`: `drafts/pose2_previews.png`. All untracked. `finalScene_statue_test.blend` not changed (Blender was open).
 - Still open: robe faults of the first test (not touched), raised arm very close to the collar rim in `male_pose2`; user answers on robe style, helmet back, female cap.
 
 **Resume point**
