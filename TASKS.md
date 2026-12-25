@@ -1091,7 +1091,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 
 ---
 
-# Task 24: Own final scene (statues around a fountain) — Planned (starts next session)
+# Task 24: Own final scene (statues around a fountain) — In progress (started 2026-12-25)
 
 ## Origin
 
@@ -1102,15 +1102,12 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 
 - 2026-12-24 (user): option B — build the ending in Godot: statues, cave and fountain base modelled in Blender and baked into textures (pipeline of Tasks 16 and 23); fountain as a Godot shader with rising sparkles; Godot camera moves between two keyframes (as in the clip). Replaces the video.
 - 2026-12-24 (user): Greek-key motifs on the robes may be replaced by something that fits the game better, or left out; to discuss.
-
-## Open questions (next session)
-
-- Origin / licence of the two base bodies.
-- Robe details (motifs or none), caps, the four poses (two per body, as in the frames).
-- What happens to `finalScene_v02.mp4` (untracked inside `app/`: may be packed into the APK).
+- 2026-12-25 (user): the base bodies are Blender's "Human Base Meshes" (CC0 according to CG Channel, 2023-06-28; the licence text in the bundle itself not checked).
+- 2026-12-25 (user): 2A plain robes, folds only, no motifs; 3A the female keeps the tall cap; 4A four poses, two per body, as in `fotograma1/2.jpeg`; 5A `finalScene_v02.mp4` moved from `app/videos/` to `drafts/`.
 
 ## Plan (to confirm)
 
+- [ ] Session 1, first step: one test robe on the male body, reviewed by the user before the other three.
 - [ ] Session 1: robes (cloth simulation on each posed body, applied) and poses for four statues.
 - [ ] Session 2: cave, fountain base, floor; decimate statues (≈ 8,000 tris each) and bake.
 - [ ] Session 3: `finalScene.tscn` in 3D: camera move, fountain shader, fade and reset button kept; A11 frame-rate check; docs.

@@ -1,0 +1,264 @@
+"""Task 24: dress the male statue (test robe) for the final scene.
+
+blender -b Blender/finalScene_reference_01.blend --python Blender/tools/build_statue_robes.py -- <out.blend> <render folder>
+
+The source file is only read. Two pleated tubes (skirt, over-skirt) are settled with
+the cloth simulation; the sash is cut from the torso and folded by displacement.
+The statue faces -Y; its left side is +X.
+"""
+import bpy, bmesh, sys, time
+import numpy as np
+from mathutils.bvhtree import BVHTree
+from math import radians, pi
+from mathutils import Vector, Matrix, noise
+
+OUT, RENDERS = sys.argv[sys.argv.index('--') + 1:][:2]
+T0 = time.time()
+sc = bpy.context.scene
+BODY, RIG = bpy.data.objects['GEO-body_male_realistic'], bpy.data.objects['rig']
+HELMET, NECK = bpy.data.objects['helmet.001'], bpy.data.objects['neckdress.001']
+BELT_Z, HEM_Z = 1.13, 0.045
+ARM_GROUPS = ('upper_arm', 'forearm', 'hand', 'palm', 'thumb', 'f_index', 'f_middle', 'f_ring', 'f_pinky')
+
+
+def log(*a):
+    print(f'[robe {time.time() - T0:5.1f}s]', *a, flush=True)
+
+
+# ---------------------------------------------------------------- pose
+def pose_male():
+    pb = RIG.pose.bones
+    log('IK_FK', {b.name: b['IK_FK'] for b in pb if 'IK_FK' in b})
+    for b in pb:                       # open left hand
+        if b.name.endswith('.L') and b.name.startswith(('f_', 'thumb')):
+            b.matrix_basis = Matrix()
+    def turn(name, axis, deg):         # world-axis rotation about the bone head
+        b = pb[name]
+        bpy.context.view_layer.update()
+        m = RIG.matrix_world @ b.matrix
+        h = m.to_translation()
+        r = Matrix.Translation(h) @ Matrix.Rotation(radians(deg), 4, axis) @ Matrix.Translation(-h)
+        b.matrix = RIG.matrix_world.inverted() @ r @ m
+        bpy.context.view_layer.update()
+    turn('upper_arm_fk.L', 'Y', -8)    # arm a little away from the hip
+    turn('forearm_fk.L', 'X', -85)     # forearm forward
+    turn('forearm_fk.L', 'Z', 25)      # and outward
+
+
+# ---------------------------------------------------------------- body copy
+def frozen_body():
+    for m in BODY.modifiers:
+        if m.type == 'MULTIRES':
+            m.levels = m.render_levels = 1
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(BODY.evaluated_get(dg), depsgraph=dg)
+    me.transform(BODY.matrix_world)
+    o = bpy.data.objects.new('statue_male_body', me)
+    sc.collection.objects.link(o)
+    idx = {g.index for g in BODY.vertex_groups if any(a in g.name for a in ARM_GROUPS)}
+    arm = np.array([sum(g.weight for g in v.groups if g.group in idx) for v in me.vertices])
+    co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co)
+    return o, co.reshape(-1, 3), arm
+
+
+def hull_radius(co, centre, z0, z1, th):
+    """Radius of the convex outline of the points in a height slice, per angle."""
+    p = co[(co[:, 2] > z0) & (co[:, 2] < z1)][:, :2] - centre
+    phi = np.linspace(0, 2 * pi, 181)[:-1]
+    h = (p @ np.array([np.cos(phi), np.sin(phi)])).max(0)
+    c = np.cos(phi[None] - th[:, None])
+    return np.where(c > .05, h[None] / np.maximum(c, .05), 9).min(1)
+
+
+# ---------------------------------------------------------------- tubes
+def tube(name, co, centre, nu, nv, gap, hem, pleats, amp, flare, seed, swirl=0.0, top=BELT_Z):
+    th = np.linspace(0, 2 * pi, nu, endpoint=False)
+    zs = np.linspace(top, HEM_Z, 60)
+    prof, run = [], None
+    for z in zs:                                   # never narrower than what is above it
+        r = hull_radius(co, centre, z - .03, z + .03, th)
+        run = r if run is None else np.maximum(run * .998, r)
+        prof.append(run)
+    prof = np.array(prof)
+    rng = np.random.default_rng(seed)
+    warp = sum(rng.uniform(.6, 1.2) / k * np.sin(k * th + rng.uniform(0, 6.28)) for k in (2, 3, 5))
+    hem_z = hem(th)
+    verts = []
+    for j in range(nv):
+        v = j / (nv - 1)
+        z = top + (hem_z - top) * v
+        depth = (top - z) / (top - HEM_Z)
+        base = np.array([np.interp(-zi, -zs, prof[:, i]) for i, zi in enumerate(z)])
+        ph = pleats * (th + warp / 3) + swirl * depth
+        f = np.sin(ph) + .35 * np.sin(2 * ph + 1 + 2 * depth)
+        f = np.sign(f) * np.abs(f) ** .8
+        a = amp * (.06 + .94 * depth ** .6) * (1 + .4 * np.sin(3 * th + seed))
+        r = base + gap + flare * depth + a * (f + 1)
+        verts.append(np.stack([centre[0] + r * np.cos(th), centre[1] + r * np.sin(th), z], 1))
+    verts = np.concatenate(verts)
+    faces = [(j * nu + i, (j + 1) * nu + i, (j + 1) * nu + (i + 1) % nu, j * nu + (i + 1) % nu)
+             for j in range(nv - 1) for i in range(nu)]
+    me = bpy.data.meshes.new(name); me.from_pydata(verts.tolist(), [], faces)
+    o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
+    g = o.vertex_groups.new(name='pin')
+    for j in range(4):
+        g.add(list(range(j * nu, (j + 1) * nu)), [1, 1, .7, .3][j], 'REPLACE')
+    return o
+
+
+def collider(o, thick=.006):
+    m = o.modifiers.new('col', 'COLLISION')
+    o.collision.thickness_outer = thick
+    o.collision.cloth_friction = 15
+
+
+def settle(o, frames):
+    m = o.modifiers.new('cloth', 'CLOTH'); s = m.settings
+    s.quality = 5; s.mass = .3; s.air_damping = 3
+    s.tension_stiffness = s.compression_stiffness = 25; s.shear_stiffness = 8
+    s.bending_stiffness = .6
+    s.vertex_group_mass = 'pin'
+    m.collision_settings.collision_quality = 3
+    m.collision_settings.distance_min = .005
+    m.point_cache.frame_start, m.point_cache.frame_end = 1, frames
+    for f in range(1, frames + 1):
+        sc.frame_set(f)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg)
+    o.modifiers.clear(); o.data = me
+    sc.frame_set(1)
+    log('settled', o.name, len(me.vertices), 'verts')
+
+
+def finish(o, thick, smooth=0):
+    if smooth:
+        m = o.modifiers.new('smooth', 'SMOOTH'); m.factor = .5; m.iterations = smooth
+    if o.name in ('robe_skirt', 'robe_overskirt'):
+        o.modifiers.new('sub', 'SUBSURF').render_levels = 1
+    m = o.modifiers.new('solid', 'SOLIDIFY'); m.thickness = thick; m.offset = 1
+    for p in o.data.polygons:
+        p.use_smooth = True
+
+
+# ---------------------------------------------------------------- sash and belt
+def sash(body, arm, torso, centre):
+    me = body.data.copy(); bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if arm[v.index] > .75 or not BELT_Z - .06 < v.co.z < 1.56], context='VERTS')
+    cx = -.61
+    # upper edge: from the left side of the neck down to the right ribs
+    a, b = Vector((cx + .085, 0, 1.56)), Vector((cx - .19, 0, 1.20))
+    d = (b - a).normalized(); n = Vector((-d.z, 0, d.x))
+    if n.x < 0: n = -n
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=a, plane_no=-n, clear_outer=True)
+    # keep the piece connected to the belly
+    seed = min(bm.verts, key=lambda v: (v.co - Vector((cx, -.15, 1.15))).length)
+    seen, st = {seed}, [seed]
+    while st:
+        for e in st.pop().link_edges:
+            for w in e.verts:
+                if w not in seen: seen.add(w); st.append(w)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v not in seen], context='VERTS')
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
+    for _ in range(40):                            # even out the cut edges
+        new = {}
+        for v in bm.verts:
+            if v.is_boundary and v.co.z > BELT_Z:
+                nb = [e.other_vert(v).co for e in v.link_edges if e.is_boundary]
+                if len(nb) == 2: new[v] = v.co * .5 + (nb[0] + nb[1]) * .25
+        for v, c in new.items(): v.co = c
+    for _ in range(60):
+        bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if not v.is_boundary], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bm.normal_update()
+    skin = BVHTree.FromPolygons([v.co for v in body.data.vertices], [p.vertices[:] for p in body.data.polygons])
+    for v in bm.verts:                             # cloth never under the skin
+        hit, nrm, _, _ = skin.find_nearest(v.co)
+        d = (v.co - hit).dot(nrm)
+        if d < .004: v.co += nrm * (.004 - d)
+    for _ in range(4):
+        bmesh.ops.smooth_vert(bm, verts=bm.verts[:], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    for v in bm.verts:                             # cloth spans the hollows of belly and back
+        w = min(1, max(0, (1.45 - v.co.z) / .15)) * .85
+        if w:
+            q = np.array(v.co[:2]) - centre
+            k = hull_radius(torso, centre, v.co.z - .02, v.co.z + .02, np.array([np.arctan2(q[1], q[0])]))[0] / np.hypot(*q)
+            if k > 1: v.co.x, v.co.y = centre + q * (1 + (k - 1) * w)
+    for _ in range(6):
+        bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if not v.is_boundary], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bm.normal_update()
+    s = Vector((cx + .17, 0, 1.60))
+    for v in bm.verts:
+        q = v.co - s
+        ang = np.arctan2(q.x, -q.z); dist = Vector((q.x, 0, q.z)).length
+        ph = ang * 34 + 3 * noise.noise(v.co * 5) + (0 if v.co.y < 0 else 2)
+        f = abs(np.sin(ph / 2)) ** .7
+        v.co += v.normal * (.012 + .016 * f * min(1, .35 + dist * 2))
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new('robe_sash', me); sc.collection.objects.link(o)
+    return o
+
+
+def belt(co, centre):
+    th = np.linspace(0, 2 * pi, 160, endpoint=False)
+    r = hull_radius(co, centre, BELT_Z - .03, BELT_Z + .03, th)
+    prof = [(-.03, -.036), (.006, -.036), (.013, -.028), (.013, .028), (.006, .036), (-.05, .036)]
+    V, F, k = [], [], len(prof)
+    for i, t in enumerate(th):
+        V += [(centre[0] + (r[i] + a) * np.cos(t), centre[1] + (r[i] + a) * np.sin(t), BELT_Z + z) for a, z in prof]
+        F += [(i * k + j, ((i + 1) % 160) * k + j, ((i + 1) % 160) * k + j + 1, i * k + j + 1) for j in range(k - 1)]
+    me = bpy.data.meshes.new('robe_belt'); me.from_pydata(V, [], F)
+    o = bpy.data.objects.new('robe_belt', me); sc.collection.objects.link(o)
+    return o
+
+
+# ---------------------------------------------------------------- render
+def render(objs):
+    for o in sc.objects:
+        if o.type == 'MESH': o.hide_render = o not in objs
+    sc.render.engine = 'BLENDER_WORKBENCH'
+    sh = sc.display.shading; sh.light = 'STUDIO'; sh.color_type = 'SINGLE'; sh.show_cavity = True; sh.show_shadows = True
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 640, 1100, 100
+    cam = sc.camera; cam.data.type = 'ORTHO'; cam.data.ortho_scale = 2.15; cam.rotation_mode = 'QUATERNION'
+    for n, d in {'front': (0, -1), 'right': (-.75, -.66), 'left': (.75, -.66), 'back': (.3, 1)}.items():
+        v = Vector((*d, .05)).normalized()
+        cam.location = Vector((-.61, 0, 1.0)) + v * 5
+        cam.rotation_quaternion = (-v).to_track_quat('-Z', 'Y')
+        sc.render.filepath = f'{RENDERS}/robe_{n}.png'; bpy.ops.render.render(write_still=True)
+
+
+pose_male()
+body, co, arm = frozen_body()
+legs = co[arm < .3]
+sl = legs[(legs[:, 2] > BELT_Z - .03) & (legs[:, 2] < BELT_Z + .03)]
+centre = (sl[:, :2].max(0) + sl[:, :2].min(0)) / 2
+log('body', len(co), 'waist centre', centre)
+legs_only = body.copy(); legs_only.data = body.data.copy(); sc.collection.objects.link(legs_only)
+bm = bmesh.new(); bm.from_mesh(legs_only.data); bm.verts.ensure_lookup_table()
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > BELT_Z + .1 or arm[v.index] > .3], context='VERTS')
+bm.to_mesh(legs_only.data); bm.free()
+m = legs_only.modifiers.new('dec', 'DECIMATE'); m.ratio = .25
+collider(legs_only)
+skirt = tube('robe_skirt', legs, centre, 288, 60, .010, lambda t: np.full_like(t, HEM_Z), 22, .019, .075, 3)
+settle(skirt, 24)
+for v in skirt.data.vertices:                      # statue-like flare, longer at the back
+    d = max(0, (BELT_Z - v.co.z) / (BELT_Z - HEM_Z)) ** 1.6
+    v.co.x = centre[0] + (v.co.x - centre[0]) * (1 + .20 * d)
+    v.co.y = centre[1] + (v.co.y - centre[1]) * (1 + (.34 if v.co.y > centre[1] else .10) * d)
+bpy.data.objects.remove(legs_only)
+collider(skirt, .008)
+sk = np.array([v.co for v in skirt.data.vertices])
+# hem: high over the right thigh, low on the left front
+hem = lambda t: .50 - .20 * np.cos(t + radians(35))
+over = tube('robe_overskirt', np.concatenate([legs, sk]), centre, 256, 44, .014, hem, 13, .013, .02, 8, swirl=1.8)
+settle(over, 22)
+sa, be = sash(body, arm, legs, centre), belt(np.concatenate([legs, [v.co for v in over.data.vertices]]), centre)
+for o, t, s in ((skirt, .006, 1), (over, .010, 2), (sa, .012, 0)):
+    finish(o, t, s)
+for m in list(skirt.modifiers):
+    if m.type == 'COLLISION': m.id_data.modifiers.remove(m)
+m = sa.modifiers.new('remesh', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .005; m.use_smooth_shade = True
+m = sa.modifiers.new('soft', 'SMOOTH'); m.factor = .5; m.iterations = 8
+finish(be, .001)
+render([body, skirt, over, sa, be, HELMET, NECK])
+bpy.ops.wm.save_as_mainfile(filepath=OUT, copy=True, compress=True)
+log('done')
