@@ -1111,6 +1111,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 - 2026-12-25 (user): the camera moves towards the fountain. In the clip the first frame is `fotograma2.jpeg` (far) and the last is `fotograma1.jpeg` (near).
 - 2026-12-25 (user): cave draft approved with corrections (veins, stalagmites, sparkle colour); veins on the robes, almost none on faces and arms; camera move of 45 cm; walls slightly brighter; push to GitHub.
 - 2026-12-25 (user): baked look approved; camera move of 8 s with slow start and stop; afterwards the camera stays, the sparkles keep rising and the reset button appears.
+- 2026-12-25 (user, second round; replaces the sandstone, marble and gold choices above): all stalagmites removed; cool white light with grey rock; statues between white marble and the aged stone of variant 4; colour controls (light colour, tint, brightness) in Godot. Lens undecided: 35, 45 or 48 degrees.
 
 ## Plan (to confirm)
 

@@ -799,3 +799,12 @@ Task 24: user check on the A11 (win a game, watch the ending); decision about th
 
 **Resume point**
 Task 24: user's choice of lens, light, stone and stalagmites; then new bake, Godot update, A11 check.
+
+**Update (2026-12-25, second look of the cave)**
+- Decisions (user): 1A, 3A, 5A; 4A with less weathered statues; lens undecided between the present one and 45 to 48 (see `TASKS.md` Task 24).
+- The lens numbers are vertical angles in degrees, not millimetres: 35 = 38 mm, 45 = 29 mm, 48 = 27 mm, clip 59 = 21 mm (full-frame equivalents).
+- `build_final_scene.py`: new light, rock and `statue_stone`, no stalagmites, option for the lens (35, 45, 48) with its own camera distance and statue places. Renders `drafts/cave_v3_lenses.png` and `cave_v3_lens*.png`; scene `Blender/finalScene_cave_v3_lens45.blend` (untracked).
+- The game still has the gold version. `bake_final_scene.py` still has limits set for 35 degrees: adapt them if a wider lens is chosen.
+
+**Resume point**
+Task 24: user picks the lens and approves the look; then bake, Godot (with colour controls), tests, A11.

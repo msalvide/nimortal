@@ -1,36 +1,41 @@
 """Task 24, session 2: draft of the final scene (cave, fountain, floor, four statues).
 
-blender -b --factory-startup --python Blender/tools/build_final_scene.py -- <statue folder> <out.blend> <render folder> [percent]
+blender -b --factory-startup --python Blender/tools/build_final_scene.py -- <statue folder> <out.blend> <render folder> [percent] [lens]
 
 <statue folder> holds the meshes written by statue_join.py. Units are metres; the fountain
 stands at the origin and the camera looks along +Y (Blender Z up).
-Decisions (user, 2026-12-25): warm sandstone cave, statues in the Guardian's white marble,
-orange-gold fountain, wet floor (reflection to be painted into the texture later).
+Decisions (user, 2026-12-25, second round): grey rock and cool white light as in the old clip,
+statues in lightly weathered stone, no stalagmites, wet floor. The lens is a vertical angle in degrees.
 """
-import bpy, os, random, sys, time
+import bpy, random, sys, time
 import numpy as np
 from math import cos, pi, radians, sin
 from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-import guardian_material as gm
 
 A = sys.argv[sys.argv.index('--') + 1:]
 STATUES, OUT, RENDERS = A[:3]
 PERCENT = int(A[3]) if len(A) > 3 else 50
+LENS = int(A[4]) if len(A) > 4 else 35
 T0 = time.time()
 random.seed(24)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
-GOLD = (1.0, .56, .20)
-# keyframes: position, pitch up; vertical field of view 
-# the camera moves towards the fountain: start = far (fotograma2), end = near (fotograma1)
-FOV, CAMERAS = 35.0, {'cam_start': ((0, -5.85, .42), 7.0), 'cam_end': ((0, -5.40, .37), 7.5)}
+LIGHT = (.80, .91, 1.0)
+# Per lens: end of the move (distance, height, pitch up), length of the move, front statue (x, y), rear statue (x, y).
+# A wider lens stands closer, so that the figures keep their size and tower more.
+LAYOUTS = {35: ((5.40, .37, 7.5), .45, (1.80, -1.05), (1.42, 1.70)),
+           45: ((4.05, .36, 10.0), .38, (1.76, -.80), (1.30, 1.30)),
+           48: ((3.75, .35, 11.0), .35, (1.73, -.65), (1.25, 1.10))}
+(DIST, HEIGHT, PITCH), MOVE, FRONT, REAR = LAYOUTS[LENS]
+FOV = float(LENS)
+# the camera moves towards the fountain: start = far, end = near
+CAMERAS = {'cam_start': ((0, -DIST - MOVE, HEIGHT + .05), PITCH - .5), 'cam_end': ((0, -DIST, HEIGHT), PITCH)}
 # name: x, y, direction the statue faces
-PLACES = {'male_pose1': (-1.80, -1.05, (1, -.38)), 'female_pose1': (1.80, -1.05, (-1, -.38)),
-          'female_pose2': (-1.42, 1.70, (.55, -1)), 'male_pose2': (1.42, 1.70, (-.55, -1))}
+PLACES = {'male_pose1': (-FRONT[0], FRONT[1], (1, -.38)), 'female_pose1': (FRONT[0], FRONT[1], (-1, -.38)),
+          'female_pose2': (-REAR[0], REAR[1], (.55, -1)), 'male_pose2': (REAR[0], REAR[1], (-.55, -1))}
 
 
 def log(*a):
@@ -94,6 +99,9 @@ def rock(name, dark, light, scale=1.0, wet=False):
     colour = cr.outputs['Result']
     h = N('Math', {'operation': 'ADD'}); nt.links.new(fine, h.inputs[0]); nt.links.new(layers, h.inputs[1])
     h2 = N('Math', {'operation': 'MULTIPLY_ADD'}); nt.links.new(crack, h2.inputs[0]); h2.inputs[1].default_value = .4; nt.links.new(h.outputs[0], h2.inputs[2]); h = h2
+    for s, k in ((2.6, .9), (7.0, .45)):           # broken faces: tilted planes with sharp edges
+        v = N('TexVoronoi', Vector=warp.outputs['Result'], Scale=s * scale).outputs['Distance']
+        f = N('Math', {'operation': 'MULTIPLY_ADD'}); nt.links.new(v, f.inputs[0]); f.inputs[1].default_value = k; nt.links.new(h.outputs[0], f.inputs[2]); h = f
     strength = .9
     b = N('BsdfPrincipled', Roughness=.9)
     if wet:                                        # shallow puddles: darker, smooth, flat
@@ -102,7 +110,7 @@ def rock(name, dark, light, scale=1.0, wet=False):
         d = N('Mix', {'data_type': 'RGBA', 'blend_type': 'MULTIPLY'}); nt.links.new(pud, d.inputs['Factor'])
         nt.links.new(colour, d.inputs['A']); d.inputs['B'].default_value = (.32, .28, .25, 1); colour = d.outputs['Result']
         strength = N('MapRange', Value=pud, To_Min=.5, To_Max=.03).outputs['Result']
-    bump = N('Bump', Height=h.outputs[0], Distance=.10, Strength=strength)
+    bump = N('Bump', Height=h.outputs[0], Distance=.17, Strength=strength)
     nt.links.new(colour, b.inputs['Base Color']); nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
     nt.links.new(b.outputs[0], N('OutputMaterial').inputs['Surface'])
     return m
@@ -111,7 +119,7 @@ def rock(name, dark, light, scale=1.0, wet=False):
 def glow(name, strength, edge=None, halo=None):
     """Light that does not hide what is behind it; edge: only the rim of the shape shines."""
     m, nt, N = nodes(name)
-    add = N('AddShader'); em = N('Emission', Color=(*GOLD, 1), Strength=strength)
+    add = N('AddShader'); em = N('Emission', Color=(*LIGHT, 1), Strength=strength)
     if edge or halo:                               # halo: bright in the middle, nothing at the rim
         face = N('LayerWeight', Blend=.5).outputs['Facing']
         if halo: face = N('MapRange', Value=face, To_Min=1, To_Max=0).outputs['Result']
@@ -120,6 +128,38 @@ def glow(name, strength, edge=None, halo=None):
         nt.links.new(s.outputs[0], em.inputs['Strength'])
     nt.links.new(em.outputs[0], add.inputs[0]); nt.links.new(N('BsdfTransparent').outputs[0], add.inputs[1])
     nt.links.new(add.outputs[0], N('OutputMaterial').inputs['Surface'])
+    return m
+
+
+def statue_stone(name, veins):
+    """Between the Guardian's white marble and aged stone: pale, mottled, darker in the folds."""
+    m, nt, N = nodes('stone_' + name)
+    def math(op, a, b):
+        n = N('Math', {'operation': op})
+        for s, v in zip(n.inputs, (a, b)):
+            if isinstance(v, bpy.types.NodeSocket): nt.links.new(v, s)
+            else: s.default_value = v
+        return n.outputs[0]
+    def mix(f, a, b, kind='MIX'):
+        n = N('Mix', {'data_type': 'RGBA', 'blend_type': kind})
+        for k, v in (('Factor', f), ('A', a), ('B', b)):
+            if isinstance(v, bpy.types.NodeSocket): nt.links.new(v, n.inputs[k])
+            else: n.inputs[k].default_value = v
+        return n.outputs['Result']
+    P = N('TexCoord').outputs['Object']
+    patches = N('MapRange', Value=N('TexNoise', Vector=P, Scale=5.0, Detail=9.0, Roughness=.65, Distortion=.4).outputs['Fac'], From_Min=.42, From_Max=.66).outputs['Result']
+    streaks = N('MapRange', Value=N('TexNoise', Vector=N('Mapping', Vector=P, Scale=(9, 9, 1.1)).outputs['Vector'], Detail=6.0, Scale=1.0).outputs['Fac'], From_Min=.5, From_Max=.72).outputs['Result']
+    grain = N('TexNoise', Vector=P, Scale=60.0, Detail=6.0, Roughness=.7).outputs['Fac']
+    col = mix(patches, (.60, .585, .52, 1), (.34, .34, .275, 1))
+    col = mix(math('MULTIPLY', streaks, .45), col, (.20, .20, .165, 1))
+    line = math('ABSOLUTE', math('SUBTRACT', N('TexNoise', Vector=P, Scale=2.2, Detail=5.0, Distortion=1.2).outputs['Fac'], .5), 0)
+    col = mix(math('MULTIPLY', N('MapRange', Value=line, From_Max=.012, To_Min=1, To_Max=0).outputs['Result'], veins), col, (.24, .17, .10, 1))
+    col = mix(1.0, col, N('MapRange', Value=grain, To_Min=.75, To_Max=1.2).outputs['Result'], 'MULTIPLY')
+    ao = N('AmbientOcclusion', {'samples': 8}, Distance=.10).outputs['AO']
+    col = mix(1.0, col, N('MapRange', Value=ao, From_Min=.2, From_Max=.85, To_Min=.35).outputs['Result'], 'MULTIPLY')
+    bump = N('Bump', Height=math('ADD', grain, patches), Distance=.006, Strength=.5)
+    b = N('BsdfPrincipled', Roughness=.62); nt.links.new(col, b.inputs['Base Color']); nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    nt.links.new(b.outputs[0], N('OutputMaterial').inputs['Surface'])
     return m
 
 
@@ -138,8 +178,8 @@ def cave(mat):
             ry = 5.0 if d.y > 0 else 9.0
             p = Vector((5.0 * d.x * side, ry * d.y * side, 5.3 * h))
             q = p + Vector((0, 0, 7))
-            push = .75 * ridged(q, .42) + .38 * ridged(q + Vector((9, 0, 0)), 1.05) + .16 * ridged(q, 2.6) + .06 * noise.noise(q * 7)
-            f = noise.voronoi(q * .95 + .25 * noise.noise_vector(q * 1.7))[0]; push += .55 * min(.5, f[1] - f[0]) + .10 * ridged(q, 5.0)
+            push = .75 * ridged(q, .42) + .38 * ridged(q + Vector((9, 0, 0)), 1.05) + .26 * ridged(q, 2.3) + .06 * noise.noise(q * 7)
+            f = noise.voronoi(q * .95 + .25 * noise.noise_vector(q * 1.7))[0]; push += .55 * min(.5, f[1] - f[0]) + .15 * ridged(q, 4.6)
             inward = (Vector((0, 0, 1.6)) - p).normalized()
             p += inward * push * (.35 + .65 * min(1, h * 3 + .3))
             V.append((p.x, p.y, p.z if j else -.15))
@@ -182,10 +222,6 @@ def formations(shell, mat):
             hit = t.ray_cast(Vector((x, y, 2.0)), Vector((0, 0, 1)))[0]
             if hit is None or hypot2(x, y) < .8: continue
             spike(f'stalactite_{n}', (x, y, hit.z + .12), random.uniform(.35, 1.0) * (1.35 if k == 0 else 1), random.uniform(.07, .16), True, mat, .10); n += 1
-    for k, (x, y, h, r) in enumerate(((-3.25, .3, 1.05, .24), (-2.95, -.35, .5, .15), (-3.3, 1.7, .8, .2), (3.3, .5, .9, .22), (3.0, -.3, .42, .14),
-                                      (3.25, 1.9, .7, .18), (-2.62, -2.75, .75, .2), (-2.36, -2.95, .34, .11), (2.7, -2.7, .55, .17), (2.45, -2.95, .26, .1),
-                                      (-.75, 3.35, .45, .13), (.7, 3.45, .6, .15))):
-        spike(f'stalagmite_{k}', (x, y, -.03), h, r, False, mat, .03)
 
 
 def hypot2(x, y):
@@ -216,30 +252,30 @@ def fountain(stone):
     lathe('fountain_disc', [(0, .035), (1.02, .035), (1.05, .02), (1.05, -.05)], 96, stone)
     lathe('fountain_base', [(0, .32), (.49, .32), (.51, .30), (.51, .18), (.60, .18), (.62, .16), (.62, 0)], 96, stone)
     shell = lathe('fountain_shell', [(.44, .32), (.40, 5.6)], 96, glow('fountain_glass', 1.1, 5.0), True)
-    core = lathe('fountain_core', [(.36, .32), (.32, 5.6)], 64, glow('fountain_haze', .11, halo=.8), True)
-    halo = lathe('fountain_halo', [(1.15, .0), (1.15, 5.6)], 64, glow('fountain_aura', .13, halo=5.0), True)
+    core = lathe('fountain_core', [(.36, .32), (.32, 5.6)], 64, glow('fountain_haze', .055, halo=.8), True)
+    halo = lathe('fountain_halo', [(1.15, .0), (1.15, 5.6)], 64, glow('fountain_aura', .075, halo=5.0), True)
     V, F = [], []
     for k in range(1000):                          # sparkles: small rhombs turned to the camera
         a, r = random.uniform(0, 2 * pi), .37 * random.random() ** .5
         z = .36 + 4.9 * random.random() ** 1.15; s = random.uniform(.012, .034); x, y = r * cos(a), r * sin(a); w = s * random.uniform(.45, .7)
         i = len(V); V += [(x - w, y, z), (x, y, z - s), (x + w, y, z), (x, y, z + s)]; F.append((i, i + 1, i + 2, i + 3))
     m, nt, N = nodes('fountain_sparkle')
-    nt.links.new(N('Emission', Color=(1, .36, .055, 1), Strength=1.25).outputs[0], N('OutputMaterial').inputs['Surface'])
+    nt.links.new(N('Emission', Color=(.95, .98, 1, 1), Strength=1.6).outputs[0], N('OutputMaterial').inputs['Surface'])
     sp = obj('fountain_sparkles', V, F, m, False)
     for o in (shell, core, halo, sp):
         o.visible_shadow = False; o.visible_diffuse = False
-    for z, e in ((.7, 44), (1.4, 52), (2.2, 52), (3.1, 48), (4.1, 40)):
-        l = bpy.data.lights.new('fountain_light', 'POINT'); l.energy = e; l.color = GOLD; l.shadow_soft_size = .33
+    for z, e in ((.7, 58), (1.4, 68), (2.2, 68), (3.1, 60), (4.1, 46)):
+        l = bpy.data.lights.new('fountain_light', 'POINT'); l.energy = e; l.color = LIGHT; l.shadow_soft_size = .33
         o = bpy.data.objects.new('fountain_light', l); o.location = (0, 0, z); sc.collection.objects.link(o)
 
 
 def lights():
     # weak warm fill from the camera side, so that the fronts of the statues can be read
-    l = bpy.data.lights.new('fill', 'AREA'); l.energy = 34; l.color = (1, .80, .60); l.size = 4
+    l = bpy.data.lights.new('fill', 'AREA'); l.energy = 20; l.color = (.75, .87, 1); l.size = 4
     o = bpy.data.objects.new('fill', l); o.location = (0, -6.2, 3.6); sc.collection.objects.link(o)
     o.rotation_euler = (Vector((0, 0, 1.0)) - o.location).to_track_quat('-Z', 'Y').to_euler()
     w = bpy.data.worlds.new('cave'); sc.world = w; w.use_nodes = True
-    w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .33, .2, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .035
+    w.node_tree.nodes['Background'].inputs[0].default_value = (.3, .37, .45, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .02
 
 
 # ---------------------------------------------------------------- statues, cameras, render
@@ -248,12 +284,9 @@ def statues(stone):
         with bpy.data.libraries.load(f'{STATUES}/{name}.blend') as (src, dst): dst.objects = [name]
         o = dst.objects[0]; sc.collection.objects.link(o)
         o.location = (x, y, .07); o.rotation_euler = (0, 0, Vector((0, -1)).angle_signed(Vector(d)) * -1)
-        ref = bpy.data.objects.new('veins_' + name, None); sc.collection.objects.link(ref)
-        ref.parent = o; ref.scale = (1.2, 1.2, 1.2)
-        gm.REF = ref.name
-        for s in o.material_slots:                 # veins on the robes, almost none on face and arms
+        for s in o.material_slots:                 # faint veins on the robes, none on face and arms
             skin = s.material.name.startswith('skin')
-            s.material = gm.build(name + ('_skin' if skin else '_robe'), .10 if skin else 1.0, None)
+            s.material = statue_stone(name + ('_skin' if skin else '_robe'), 0.0 if skin else .55)
         p = lathe('plinth_' + name, [(0, .07), (.44, .07), (.46, .055), (.46, -.05)], 64, stone); p.location = (x, y, 0)
 
 
@@ -278,11 +311,11 @@ def render():
     sc.camera = bpy.data.objects['cam_start']
 
 
-wall = rock('cave_sandstone', (.23, .13, .062), (.72, .48, .26))
+wall = rock('cave_rock', (.045, .045, .046), (.46, .45, .43))
 shell = cave(wall); log('cave')
-floor(rock('cave_floor', (.13, .08, .045), (.36, .24, .135), wet=True))
+floor(rock('cave_floor', (.05, .05, .053), (.22, .22, .22), wet=True))
 formations(shell, wall); rocks(wall)
-base = rock('fountain_stone', (.20, .12, .06), (.42, .28, .16), 2.0)
+base = rock('fountain_stone', (.018, .019, .021), (.085, .087, .09), 2.0)
 fountain(base); lights(); statues(base); cameras(); log('scene', len(sc.objects), 'objects')
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True); log('saved')
 render()
