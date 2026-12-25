@@ -1,0 +1,133 @@
+"""Task 24: arm poses of the final-scene statues (used by build_statue_robes.py).
+
+Preview without robes, source file only read:
+blender -b Blender/finalScene_reference_01.blend --python Blender/tools/statue_poses.py -- <pose> <render folder>
+Statues face -Y, their left side is +X. Arms are placed in FK from a wrist target.
+"""
+import bpy, sys
+from math import radians
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+MALE = dict(rig='rig', body='GEO-body_male_realistic', extras=('helmet.001', 'neckdress.001'), cx=-.61)
+FEMALE = dict(rig='rig.001', body='GEO-body_female_realistic.001', extras=('Cylinder', 'neckdress.002'), cx=.503)
+WHO = {'male_pose1': MALE, 'male_pose2': MALE, 'female_pose1': FEMALE, 'female_pose2': FEMALE}
+
+
+class Arm:
+    def __init__(self, rig, side):
+        self.rig, self.s, self.pb = rig, side, rig.pose.bones
+        self.pb['upper_arm_parent.' + side]['IK_FK'] = 1.0
+        for b in self.pb:
+            if b.name.endswith('.' + side) and b.name.startswith(('f_', 'thumb', 'upper_arm_fk', 'forearm_fk', 'hand_fk')):
+                b.matrix_basis = Matrix()
+        self.up()
+
+    def up(self):
+        self.rig.update_tag(); bpy.context.view_layer.update()
+
+    def head(self, n):
+        return self.rig.matrix_world @ self.pb[f'{n}.{self.s}'].head
+
+    def rotate(self, n, q):
+        b = self.pb[f'{n}.{self.s}']; mw = self.rig.matrix_world
+        m = mw @ b.matrix; h = Matrix.Translation(m.to_translation())
+        b.matrix = mw.inverted() @ h @ q.to_matrix().to_4x4() @ h.inverted() @ m
+        self.up()
+
+    def aim(self, n, tip, d):
+        self.rotate(n, (self.head(tip) - self.head(n)).rotation_difference(Vector(d)))
+
+    def directions(self, upper, fore):
+        self.aim('upper_arm_fk', 'forearm_fk', upper); self.aim('forearm_fk', 'hand_fk', fore)
+
+    def reach(self, wrist, pole):
+        """Bend the elbow so that the wrist lands on a point; the elbow goes towards pole."""
+        s, e, w = (self.head(n) for n in ('upper_arm_fk', 'forearm_fk', 'hand_fk'))
+        a, b = (e - s).length, (w - e).length
+        d = Vector(wrist) - s; l = min(d.length, (a + b) * .999); d.normalize()
+        x = (a * a - b * b + l * l) / (2 * l); p = Vector(pole); p = (p - d * p.dot(d)).normalized()
+        elbow = s + d * x + p * max(0, a * a - x * x) ** .5
+        self.directions(elbow - s, s + d * l - elbow)
+
+    def frame(self):
+        d = (self.head('f_middle.01') - self.head('hand_fk')).normalized()
+        a = self.head('f_index.01') - self.head('f_pinky.01')
+        n = d.cross(a) * (1 if self.s == 'L' else -1)
+        return d, n.normalized()
+
+    def hand(self, fingers, palm):
+        def basis(d, n):
+            d = Vector(d).normalized(); n = Vector(n); n = (n - d * n.dot(d)).normalized()
+            return Matrix((d, n, d.cross(n))).transposed()
+        q = lambda: (basis(fingers, palm) @ basis(*self.frame()).transposed()).to_quaternion()
+        # half of the twist goes to the forearm, so that the wrist does not collapse
+        ax = (self.head('hand_fk') - self.head('forearm_fk')).normalized()
+        d, n = self.frame(); t = Vector(palm)
+        n, t = (v - ax * v.dot(ax) for v in (n, t))
+        ang = n.angle(t) * (1 if n.cross(t).dot(ax) > 0 else -1)
+        self.rotate('forearm_fk', Matrix.Rotation(ang * .5, 3, ax).to_quaternion())
+        self.rotate('hand_fk', q())
+
+    def curl(self, deg, fingers=('f_index', 'f_middle', 'f_ring', 'f_pinky')):
+        for f in fingers:
+            for i in (1, 2, 3):
+                b = self.pb[f'{f}.0{i}.{self.s}']; b.matrix_basis = Matrix.Rotation(radians(deg), 4, 'X') @ b.matrix_basis
+        self.up()
+
+
+def front_y(who, x, z):
+    o = bpy.data.objects[who['body']]; dg = bpy.context.evaluated_depsgraph_get(); e = o.evaluated_get(dg)
+    t = BVHTree.FromObject(e, dg); inv = o.matrix_world.inverted()
+    best = None
+    for dx in (0, .04, .08):                       # from inside the chest outwards: arms cannot be hit first
+        h = t.ray_cast(inv @ Vector((x + dx, -.03, z)), (inv.to_3x3() @ Vector((0, -1, 0))).normalized())[0]
+        if h: y = (o.matrix_world @ h).y; best = y if best is None else min(best, y)
+    return best
+
+
+def pose(name):
+    who = WHO[name]; rig = bpy.data.objects[who['rig']]; cx = who['cx']
+    if name == 'female_pose1':
+        return who                                 # as posed by the user in the reference file
+    L, R = Arm(rig, 'L'), Arm(rig, 'R')
+    if name == 'male_pose1':                       # statue.jpeg
+        z = 1.33
+        R.reach((cx - .045, front_y(who, cx - .02, z) - .055, z), (-.8, .1, -.6))
+        R.hand((1, -.02, .16), (0, 1, 0))
+        L.directions((.42, -.25, -.87), (.62, -.62, .48))
+        L.hand((.5, -.62, .45), (-.25, .3, 1))
+    elif name == 'male_pose2':
+        R.directions((-.76, -.32, .56), (-.06, -.14, 1))
+        R.hand((-.04, -.05, 1), (.25, -1, 0))
+        L.directions((.17, .02, -1), (.09, -.13, -1))
+        L.hand((.03, -.10, -1), (-1, .1, 0)); L.curl(8)
+    elif name == 'female_pose2':
+        y = front_y(who, cx, 1.18) - .10
+        for a, s in ((L, 1), (R, -1)):
+            a.reach((cx + s * .024, y, 1.155), (s * .75, .25, -.7))
+        for a, s in ((L, 1), (R, -1)):
+            a.hand((0, -.30, .95), (-s, 0, 0))
+    return who
+
+
+def preview(name, out):
+    who = pose(name); sc = bpy.context.scene
+    show = (who['body'], *who['extras'])
+    for o in sc.objects:
+        if o.type == 'MESH': o.hide_render = o.name not in show
+        for m in o.modifiers:
+            if m.type == 'MULTIRES': m.render_levels = 1
+    sc.render.engine = 'BLENDER_WORKBENCH'
+    sh = sc.display.shading; sh.light = 'STUDIO'; sh.color_type = 'SINGLE'; sh.show_cavity = True
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 480, 800, 100
+    cam = sc.camera; cam.data.type = 'ORTHO'; cam.data.ortho_scale = 2.4; cam.rotation_mode = 'QUATERNION'
+    for n, d in {'front': (0, -1), 'right': (-.75, -.66), 'left': (.75, -.66)}.items():
+        v = Vector((*d, .05)).normalized()
+        cam.location = Vector((who['cx'], 0, 1.1)) + v * 5
+        cam.rotation_quaternion = (-v).to_track_quat('-Z', 'Y')
+        sc.render.filepath = f'{out}/{name}_{n}.png'; bpy.ops.render.render(write_still=True)
+
+
+if __name__ == '__main__':
+    preview(*sys.argv[sys.argv.index('--') + 1:][:2])

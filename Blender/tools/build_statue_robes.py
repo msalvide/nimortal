@@ -6,16 +6,19 @@ The source file is only read. Two pleated tubes (skirt, over-skirt) are settled 
 the cloth simulation; the sash is cut from the torso and folded by displacement.
 The statue faces -Y; its left side is +X.
 """
-import bpy, bmesh, sys, time
+import bpy, bmesh, os, sys, time
 import numpy as np
 from mathutils.bvhtree import BVHTree
 from math import radians, pi
-from mathutils import Vector, Matrix, noise
+from mathutils import Vector, noise
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from statue_poses import pose
 
 OUT, RENDERS = sys.argv[sys.argv.index('--') + 1:][:2]
 T0 = time.time()
 sc = bpy.context.scene
-BODY, RIG = bpy.data.objects['GEO-body_male_realistic'], bpy.data.objects['rig']
+BODY = bpy.data.objects['GEO-body_male_realistic']
 HELMET, NECK = bpy.data.objects['helmet.001'], bpy.data.objects['neckdress.001']
 BELT_Z, HEM_Z = 1.13, 0.045
 ARM_GROUPS = ('upper_arm', 'forearm', 'hand', 'palm', 'thumb', 'f_index', 'f_middle', 'f_ring', 'f_pinky')
@@ -23,26 +26,6 @@ ARM_GROUPS = ('upper_arm', 'forearm', 'hand', 'palm', 'thumb', 'f_index', 'f_mid
 
 def log(*a):
     print(f'[robe {time.time() - T0:5.1f}s]', *a, flush=True)
-
-
-# ---------------------------------------------------------------- pose
-def pose_male():
-    pb = RIG.pose.bones
-    log('IK_FK', {b.name: b['IK_FK'] for b in pb if 'IK_FK' in b})
-    for b in pb:                       # open left hand
-        if b.name.endswith('.L') and b.name.startswith(('f_', 'thumb')):
-            b.matrix_basis = Matrix()
-    def turn(name, axis, deg):         # world-axis rotation about the bone head
-        b = pb[name]
-        bpy.context.view_layer.update()
-        m = RIG.matrix_world @ b.matrix
-        h = m.to_translation()
-        r = Matrix.Translation(h) @ Matrix.Rotation(radians(deg), 4, axis) @ Matrix.Translation(-h)
-        b.matrix = RIG.matrix_world.inverted() @ r @ m
-        bpy.context.view_layer.update()
-    turn('upper_arm_fk.L', 'Y', -8)    # arm a little away from the hip
-    turn('forearm_fk.L', 'X', -85)     # forearm forward
-    turn('forearm_fk.L', 'Z', 25)      # and outward
 
 
 # ---------------------------------------------------------------- body copy
@@ -226,7 +209,7 @@ def render(objs):
         sc.render.filepath = f'{RENDERS}/robe_{n}.png'; bpy.ops.render.render(write_still=True)
 
 
-pose_male()
+pose('male_pose1')
 body, co, arm = frozen_body()
 legs = co[arm < .3]
 sl = legs[(legs[:, 2] > BELT_Z - .03) & (legs[:, 2] < BELT_Z + .03)]
