@@ -1,5 +1,5 @@
 extends "res://tests/game_test.gd"
-## UI (Task 13; layout and button states updated Tasks 16 and 18): layout on wide screens, taps reach the vessels, final-scene video, exit/reset/settings follow the input lock, settings placeholder screen.
+## UI (Task 13; layout and button states updated Tasks 16 and 18): layout on wide screens, taps reach the vessels, final scene, exit/reset/settings follow the input lock, settings placeholder screen.
 
 const SIZES := [Vector2i(1280, 720), Vector2i(1560, 720), Vector2i(1600, 720)]
 
@@ -56,15 +56,17 @@ func test_tap_reaches_vessel() -> void:
 	check(not main.deleteButton.disabled, "delete button not enabled after selecting a vessel")
 
 
-func test_final_video_covers_screen() -> void:
+## Task 24 (2026-12-25): 3D final scene instead of the video.
+func test_final_scene_layout() -> void:
 	await load_main()
 	scene_manager().go_to_finalScene()
 	var final = await wait_for_scene("finalScene")
+	check(tree.root.get_camera_3d() == final.get_node("world/Camera3D"), "the final scene's camera is not the current one")
+	for part in ["cave", "props", "statues", "light", "sparkles"]:
+		var node: MeshInstance3D = final.get_node("world/" + part)
+		check(node.mesh != null and node.mesh.get_faces().size() > 0, "final scene: %s has no mesh" % part)
 	for size in SIZES:
 		await _resize(size)
-		var r: Rect2 = final.get_node("videoFrame/VideoStreamPlayer").get_global_rect()
-		check(r.position.x <= 0.5 and r.position.y <= 0.5 and r.end.x >= size.x - 0.5 and r.end.y >= size.y - 0.5,
-				"%s: video rect %s does not cover the screen" % [size, r])
 		var reset_row: Rect2 = final.get_node("CanvasLayer").get_child(0).get_node("HBoxContainer").get_global_rect()
 		check(absf(reset_row.get_center().x - size.x / 2.0) < 1.0, "%s: final reset button not centred" % [size])
 	await _resize(SIZES[0])

@@ -1,7 +1,15 @@
-[gd_scene load_steps=6 format=3 uid="uid://cl6nd4ma1kqq7"]
+[gd_scene load_steps=21 format=3 uid="uid://cl6nd4ma1kqq7"]
 
 [ext_resource type="Script" uid="uid://dgnyce7djwk6a" path="res://scripts/finalScene.gd" id="1_41gd5"]
-[ext_resource type="VideoStream" uid="uid://cx7iygadw4wu1" path="res://videos/0001-0240.ogv" id="2_6s7t2"]
+[ext_resource type="Shader" path="res://shaders/projected_bake.gdshader" id="s1"]
+[ext_resource type="Shader" path="res://shaders/fountain_light.gdshader" id="s2"]
+[ext_resource type="Shader" path="res://shaders/fountain_sparkles.gdshader" id="s3"]
+[ext_resource type="ArrayMesh" path="res://meshes/finalScene/cave.obj" id="m_cave"]
+[ext_resource type="Texture2D" path="res://textures/finalScene_cave.png" id="t_cave"]
+[ext_resource type="ArrayMesh" path="res://meshes/finalScene/props.obj" id="m_props"]
+[ext_resource type="Texture2D" path="res://textures/finalScene_props.png" id="t_props"]
+[ext_resource type="ArrayMesh" path="res://meshes/finalScene/statues.obj" id="m_statues"]
+[ext_resource type="Texture2D" path="res://textures/finalScene_statues.png" id="t_statues"]
 
 [sub_resource type="Animation" id="Animation_dytmj"]
 length = 0.001
@@ -64,6 +72,46 @@ _data = {
 &"fade_in": SubResource("Animation_qvjjc")
 }
 
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.3, 0.17, 0.06, 1)
+background_intensity = 1.0
+
+[sub_resource type="ShaderMaterial" id="mat_cave"]
+render_priority = 0
+shader = ExtResource("s1")
+shader_parameter/picture = ExtResource("t_cave")
+shader_parameter/projector_position = Vector3(0, 0.395, 5.625)
+shader_parameter/projector_pitch_deg = 7.25
+shader_parameter/tan_half = Vector2(0.808052, 0.404026)
+
+[sub_resource type="ShaderMaterial" id="mat_props"]
+render_priority = 0
+shader = ExtResource("s1")
+shader_parameter/picture = ExtResource("t_props")
+shader_parameter/projector_position = Vector3(0, 0.395, 5.625)
+shader_parameter/projector_pitch_deg = 7.25
+shader_parameter/tan_half = Vector2(0.808052, 0.404026)
+
+[sub_resource type="ShaderMaterial" id="mat_statues"]
+render_priority = 0
+shader = ExtResource("s1")
+shader_parameter/picture = ExtResource("t_statues")
+shader_parameter/projector_position = Vector3(0, 0.395, 5.625)
+shader_parameter/projector_pitch_deg = 7.25
+shader_parameter/tan_half = Vector2(0.808052, 0.404026)
+
+[sub_resource type="ShaderMaterial" id="mat_light"]
+render_priority = 0
+shader = ExtResource("s2")
+
+[sub_resource type="ShaderMaterial" id="mat_sparkles"]
+render_priority = 1
+shader = ExtResource("s3")
+
+[sub_resource type="QuadMesh" id="quad_light"]
+size = Vector2(2.3, 3.6)
+
 [node name="finalScene" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -78,22 +126,36 @@ libraries = {
 &"": SubResource("AnimationLibrary_6cbdr")
 }
 
-[node name="videoFrame" type="AspectRatioContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-ratio = 1.7778
-stretch_mode = 3
+[node name="world" type="Node3D" parent="."]
 
-[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="videoFrame"]
-layout_mode = 2
-stream = ExtResource("2_6s7t2")
-autoplay = true
-expand = true
+[node name="Camera3D" type="Camera3D" parent="world"]
+transform = Transform3D(1, 0, 0, 0, 0.992546, -0.121869, 0, 0.121869, 0.992546, 0, 0.42, 5.85)
+environment = SubResource("env")
+current = true
+fov = 35.0
+near = 0.1
+far = 30.0
+
+[node name="cave" type="MeshInstance3D" parent="world"]
+material_override = SubResource("mat_cave")
+mesh = ExtResource("m_cave")
+
+[node name="props" type="MeshInstance3D" parent="world"]
+material_override = SubResource("mat_props")
+mesh = ExtResource("m_props")
+
+[node name="statues" type="MeshInstance3D" parent="world"]
+material_override = SubResource("mat_statues")
+mesh = ExtResource("m_statues")
+
+[node name="light" type="MeshInstance3D" parent="world"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+material_override = SubResource("mat_light")
+mesh = SubResource("quad_light")
+
+[node name="sparkles" type="MeshInstance3D" parent="world"]
+material_override = SubResource("mat_sparkles")
+custom_aabb = AABB(-0.5, 0.3, -0.5, 1, 3.3, 1)
 
 [node name="ColorRect" type="ColorRect" parent="."]
 layout_mode = 1
@@ -105,10 +167,4 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Timer" type="Timer" parent="."]
-wait_time = 8.0
-one_shot = true
-
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
-
-[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

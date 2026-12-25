@@ -779,3 +779,15 @@ Task 24, session 2: user review of the cave draft; then the corrections, reducti
 
 **Resume point**
 Task 24: user review of `drafts/cave_baked_start.png` and `cave_baked_end.png`; then session 3, `finalScene.tscn` in Godot.
+
+**Update (2026-12-25, final scene in Godot)**
+- Decisions (user): 1A, 2A, 3A (see `TASKS.md` Task 24).
+- `finalScene.tscn` and `finalScene.gd` rebuilt: the video player is replaced by a 3D world (3 baked meshes, light column, 700 rising sparkles). Camera from 5.85 m to 5.40 m in 8 s, then the reset button fades in; exit is available all the time. New shaders `projected_bake`, `fountain_light`, `fountain_sparkles`; meshes in `app/meshes/finalScene/`, textures `app/textures/finalScene_*.png`.
+- Found and fixed: with additive blending ALBEDO is added directly to the screen colours (no linear conversion); `use_physical_light_units` makes the background 30,000 times brighter unless `background_intensity` is set (a hole in the cave mesh showed white).
+- Tests: `test_final_video_covers_screen` replaced by `test_final_scene_layout`; new `test_final_scene.gd` (direction of the move, length, reset button). 20 pass.
+- A11 (`build/nimortal-task24.apk`, 65.3 MB, installed): final scene opened directly with `--esa command_line_params "--print-fps,--scene,res://scenes/finalScene.tscn"`: 60 fps in 20 of 22 readings, 52 and 57 in the first two seconds. Reset tap returns to the game.
+- Older and harmless: the reset tap logs `can_process ... !is_inside_tree()`; `nimortal-task23.apk` does the same.
+- Not checked: the whole path from a won game on the phone. The old video `app/videos/0001-0240.ogv` is no longer used but is still in the app (7.6 MB).
+
+**Resume point**
+Task 24: user check on the A11 (win a game, watch the ending); decision about the old video; then docs EN/ES and `appStatus.md`.

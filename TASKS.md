@@ -1110,6 +1110,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 - 2026-12-25 (user): cave in warm sandstone, dark at the edges; statues in the Guardian's white marble with warm veins; orange-gold light and sparkles; wet floor with the reflection painted into the texture; stalactites, a few stalagmites and loose rocks; statue models and reference file committed to Git (LFS).
 - 2026-12-25 (user): the camera moves towards the fountain. In the clip the first frame is `fotograma2.jpeg` (far) and the last is `fotograma1.jpeg` (near).
 - 2026-12-25 (user): cave draft approved with corrections (veins, stalagmites, sparkle colour); veins on the robes, almost none on faces and arms; camera move of 45 cm; walls slightly brighter; push to GitHub.
+- 2026-12-25 (user): baked look approved; camera move of 8 s with slow start and stop; afterwards the camera stays, the sparkles keep rising and the reset button appears.
 
 ## Plan (to confirm)
 
@@ -1117,6 +1118,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 - [x] `male_pose2`, `female_pose1`, `female_pose2` dressed and approved (2026-12-25).
 - [x] Session 1: robes (cloth simulation on each posed body, applied) and poses for four statues.
 - [x] Session 2, first step: cave draft with the four statues, both camera positions (2026-12-25); approved by the user with corrections.
-- [x] Session 2, second step: corrections, reduced meshes (47,000 triangles) and baked textures (2026-12-25); user review of the baked images pending.
+- [x] Session 2, second step: corrections, reduced meshes (47,000 triangles) and baked textures (2026-12-25); approved by the user.
 - [ ] Session 2: cave, fountain base, floor; decimate statues (≈ 8,000 tris each) and bake.
-- [ ] Session 3: `finalScene.tscn` in 3D: camera move, fountain shader, fade and reset button kept; A11 frame-rate check; docs.
+- [x] Session 3, first step: `finalScene.tscn` in 3D (camera move, fountain shaders, fade, reset button after the move); 20 tests pass; A11 60 fps (2026-12-25). User check on the phone pending.
+- [ ] Session 3, remaining (video file, docs EN/ES, `appStatus.md`): `finalScene.tscn` in 3D: camera move, fountain shader, fade and reset button kept; A11 frame-rate check; docs.
