@@ -5,20 +5,22 @@ blender -b Blender/finalScene_reference_01.blend --python Blender/tools/statue_p
 Statues face -Y, their left side is +X. Arms are placed in FK from a wrist target.
 """
 import bpy, sys
-from math import radians
+import numpy as np
+from math import pi, radians
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 MALE = dict(rig='rig', body='GEO-body_male_realistic', extras=('helmet.001', 'neckdress.001'), cx=-.61,
             collar=('neckdress.001', .72, 1.35, (-.608, .005, 1.580)))
-FEMALE = dict(rig='rig.001', body='GEO-body_female_realistic.001', extras=('Cylinder', 'neckdress.002'), cx=.503,
+FEMALE = dict(rig='rig.001', body='GEO-body_female_realistic.001', extras=('statue_cap', 'neckdress.002'), cx=.503,
               collar=('neckdress.002', .74, 1.25, (.497, -.010, 1.407)))
 WHO = {'male_pose1': MALE, 'male_pose2': MALE, 'female_pose1': FEMALE, 'female_pose2': FEMALE}
 
 
 class Arm:
-    def __init__(self, rig, side):
+    def __init__(self, rig, side, keep=False):
         self.rig, self.s, self.pb = rig, side, rig.pose.bones
+        if keep: return                            # leave the arm as it is posed
         self.pb['upper_arm_parent.' + side]['IK_FK'] = 1.0
         for b in self.pb:
             if b.name.endswith('.' + side) and b.name.startswith(('f_', 'thumb', 'upper_arm_fk', 'forearm_fk', 'hand_fk')):
@@ -109,8 +111,44 @@ def fit_collar(who):
     bpy.context.view_layer.update()
 
 
+def fit_cap():
+    """Female cap: frozen copy whose rim runs from the hairline to the nape, above the ears."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    def frozen(n):
+        o = bpy.data.objects[n]
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg); me.transform(o.matrix_world)
+        co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co)
+        return me, co.reshape(-1, 3)
+    me, C = frozen('Cylinder'); hm, H = frozen(FEMALE['body']); bpy.data.meshes.remove(hm)
+    c = np.array([.503, -.048]); H = H[(H[:, 2] > 1.55) & (np.hypot(*(H[:, :2] - c).T) < .13)]
+    th = np.linspace(-pi, pi, 73)
+    d = C[:, :2] - c; r = np.hypot(*d.T); a = np.arctan2(d[:, 1], d[:, 0])
+    # present rim: lowest height and outer radius per direction
+    k = np.clip(np.round((a + pi) / (2 * pi) * 72).astype(int), 0, 72) % 72
+    rim_z = np.array([C[k == i, 2].min() for i in range(72)])
+    rim_r = np.array([r[(k == i) & (C[:, 2] < rim_z[i] + .012)].max() for i in range(72)])
+    phi = np.linspace(-pi, pi, 181)[:-1]
+    hull = ((H[:, :2] - c) @ np.array([np.cos(phi), np.sin(phi)])).max(0)
+    q = np.cos(phi[None] - th[:72, None]); head = np.where(q > .05, hull[None] / np.maximum(q, .05), 9).min(1) + .008
+    def soft(x):
+        for _ in range(4): x = (np.roll(x, 1) + 2 * x + np.roll(x, -1)) / 4
+        return np.append(x, x[0])
+    rim_z, rim_r, head = soft(rim_z), soft(rim_r), soft(head)
+    goal = 1.578 + (head * np.sin(th) + c[1] + .145) / .192 * (1.512 - 1.578)
+    at = lambda x: np.interp(a, th, x)
+    s = np.clip((C[:, 2] - at(rim_z)) / .24, 0, 1); w = 1 - s                # added, not multiplied: keeps the flare
+    C[:, :2] = c + d * (1 + at(head - rim_r) * w / np.maximum(r, .02))[:, None]
+    C[:, 2] += (at(goal) - at(rim_z)) * w - .012 * (1 - w)
+    me.vertices.foreach_set('co', C.ravel()); me.update()
+    for p in me.polygons: p.use_smooth = True
+    me.set_sharp_from_angle(angle=radians(35))
+    o = bpy.data.objects.new('statue_cap', me); bpy.context.scene.collection.objects.link(o)
+
+
 def pose(name):
-    who = WHO[name]; fit_collar(who); rig = bpy.data.objects[who['rig']]; cx = who['cx']
+    who = WHO[name]; fit_collar(who)
+    if who is FEMALE: fit_cap()
+    rig = bpy.data.objects[who['rig']]; cx = who['cx']
     if name == 'female_pose1':
         # as posed by the user in the reference file; hanging arm 4 cm away from the skirt
         pb = rig.pose.bones
@@ -121,6 +159,7 @@ def pose(name):
             b = pb['upper_arm_fk.R']; m = rig.matrix_world @ b.matrix; h = Matrix.Translation(m.to_translation())
             b.matrix = rig.matrix_world.inverted() @ h @ Matrix.Rotation(radians(5), 4, 'Y') @ h.inverted() @ m
         bpy.context.view_layer.update()
+        Arm(rig, 'R', keep=True).close()           # the raised index of the left hand stays
         return who
     L, R = Arm(rig, 'L'), Arm(rig, 'R')
     if name == 'male_pose1':                       # statue.jpeg

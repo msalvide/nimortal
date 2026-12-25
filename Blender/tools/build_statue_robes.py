@@ -26,7 +26,6 @@ sc = bpy.context.scene
 W = WHO[NAME]
 MALE = NAME.startswith('male')
 BODY, CX = bpy.data.objects[W['body']], W['cx']
-EXTRAS = [bpy.data.objects[n] for n in W['extras']]
 NECK = bpy.data.objects[W['collar'][0]]
 # belt and hem heights; top of the cloth; height where it starts to follow the skin only;
 # point the folds fan out from (beside the neck); height and slope of the over-skirt hem
@@ -276,6 +275,7 @@ def render(objs):
 
 
 pose(NAME)
+EXTRAS = [bpy.data.objects[n] for n in W['extras']]
 body, co, arm = frozen_body()
 legs = co[arm < .3]
 sl = legs[(legs[:, 2] > BELT_Z - .03) & (legs[:, 2] < BELT_Z + .03)]

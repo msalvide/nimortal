@@ -747,3 +747,10 @@ Task 24: user approval of `male_pose1` v3; open answers: `female_pose1` hands, p
 
 **Resume point**
 Task 24: user review of the three new statues and the open answers; then session 2 (cave, fountain base, floor; decimate statues to about 8,000 triangles each and bake).
+
+**Update (2026-12-25, statues finished)**
+- Decisions (user): 1A–6A (see `TASKS.md` Task 24). Done: cap rim from the hairline to the nape, above the ears (`fit_cap()` in `statue_poses.py`), right hand of `female_pose1` closed; `finalScene_statue_test.blend` and `finalScene_male_pose1.blend` deleted (untracked files, replaced by `finalScene_male_pose1_v3.blend`).
+- Views: `drafts/four_statues.png`, `drafts/female_cap.png`, `drafts/female_pose1_robe.png`, `drafts/female_pose2_robe.png`.
+
+**Resume point**
+Task 24, session 2: user's choices for the cave (colour, detail, sparkles, statue stone, committing the models); then cave, fountain base and floor; then reduce and bake.
