@@ -4,12 +4,12 @@ shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, shadows_disabled;
 
 // Both colours are linear values, without the source_color hint.
-uniform vec3 light_colour = vec3(1.0, 0.56, 0.20);
+uniform vec3 light_colour = vec3(0.80, 0.91, 1.0);
 // Colour behind the column; the glow is added to it in linear light, as in Blender.
-uniform vec3 behind = vec3(0.073, 0.030, 0.0086);
+uniform vec3 behind = vec3(0.020, 0.021, 0.022);
 uniform float glass = 2.2;
-uniform float haze = 0.22;
-uniform float halo = 0.26;
+uniform float haze = 0.11;
+uniform float halo = 0.15;
 
 varying vec2 at;  // metres: x from the axis, y above the floor
 

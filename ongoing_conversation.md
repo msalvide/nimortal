@@ -808,3 +808,15 @@ Task 24: user's choice of lens, light, stone and stalagmites; then new bake, God
 
 **Resume point**
 Task 24: user picks the lens and approves the look; then bake, Godot (with colour controls), tests, A11.
+
+**Update (2026-12-25, second look in the game)**
+- Decisions (user): 1A (45 degrees), 2A.
+- Baked at 45 degrees (`Blender/final_scene_bake/`, 47,000 triangles; 0.12 % and 0.17 % of the pixels differ from the full scene). Camera 4.43 m to 4.05 m in 8 s.
+- New `app/scripts/finalSceneLook.gd` on the node `world` of `finalScene.tscn`: `light_colour`, `scene_tint`, `scene_brightness`, live in the editor and animatable.
+- Mistake found and fixed: `tan_half` was left at the old lens and the pictures landed in the wrong place, while all tests passed. New `test_values_match_the_bake` compares the scene with `projector.json` (fails with the old value). 22 tests pass.
+- A11 (`build/nimortal-task24b.apk`, installed, final scene opened directly): 60 fps in 24 of 25 readings, 49 in the first second; no errors in the log.
+- Editor: the scene opens without errors (headless); the sliders were tested by script, not by hand in the editor.
+- Not checked: the whole path from a won game on the phone.
+
+**Resume point**
+Task 24: user check on the A11 and of the colour controls; decision about the old video; then docs EN/ES, `appStatus.md`, push.

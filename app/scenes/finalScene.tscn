@@ -1,6 +1,7 @@
-[gd_scene load_steps=21 format=3 uid="uid://cl6nd4ma1kqq7"]
+[gd_scene load_steps=22 format=3 uid="uid://cl6nd4ma1kqq7"]
 
 [ext_resource type="Script" uid="uid://dgnyce7djwk6a" path="res://scripts/finalScene.gd" id="1_41gd5"]
+[ext_resource type="Script" path="res://scripts/finalSceneLook.gd" id="look"]
 [ext_resource type="Shader" path="res://shaders/projected_bake.gdshader" id="s1"]
 [ext_resource type="Shader" path="res://shaders/fountain_light.gdshader" id="s2"]
 [ext_resource type="Shader" path="res://shaders/fountain_sparkles.gdshader" id="s3"]
@@ -74,32 +75,32 @@ _data = {
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
-background_color = Color(0.3, 0.17, 0.06, 1)
+background_color = Color(0.12, 0.125, 0.13, 1)
 background_intensity = 1.0
 
 [sub_resource type="ShaderMaterial" id="mat_cave"]
 render_priority = 0
 shader = ExtResource("s1")
 shader_parameter/picture = ExtResource("t_cave")
-shader_parameter/projector_position = Vector3(0, 0.395, 5.625)
-shader_parameter/projector_pitch_deg = 7.25
-shader_parameter/tan_half = Vector2(0.808052, 0.404026)
+shader_parameter/projector_position = Vector3(0, 0.385, 4.24)
+shader_parameter/projector_pitch_deg = 9.75
+shader_parameter/tan_half = Vector2(1.063419, 0.531709)
 
 [sub_resource type="ShaderMaterial" id="mat_props"]
 render_priority = 0
 shader = ExtResource("s1")
 shader_parameter/picture = ExtResource("t_props")
-shader_parameter/projector_position = Vector3(0, 0.395, 5.625)
-shader_parameter/projector_pitch_deg = 7.25
-shader_parameter/tan_half = Vector2(0.808052, 0.404026)
+shader_parameter/projector_position = Vector3(0, 0.385, 4.24)
+shader_parameter/projector_pitch_deg = 9.75
+shader_parameter/tan_half = Vector2(1.063419, 0.531709)
 
 [sub_resource type="ShaderMaterial" id="mat_statues"]
 render_priority = 0
 shader = ExtResource("s1")
 shader_parameter/picture = ExtResource("t_statues")
-shader_parameter/projector_position = Vector3(0, 0.395, 5.625)
-shader_parameter/projector_pitch_deg = 7.25
-shader_parameter/tan_half = Vector2(0.808052, 0.404026)
+shader_parameter/projector_position = Vector3(0, 0.385, 4.24)
+shader_parameter/projector_pitch_deg = 9.75
+shader_parameter/tan_half = Vector2(1.063419, 0.531709)
 
 [sub_resource type="ShaderMaterial" id="mat_light"]
 render_priority = 0
@@ -127,12 +128,13 @@ libraries = {
 }
 
 [node name="world" type="Node3D" parent="."]
+script = ExtResource("look")
 
 [node name="Camera3D" type="Camera3D" parent="world"]
-transform = Transform3D(1, 0, 0, 0, 0.992546, -0.121869, 0, 0.121869, 0.992546, 0, 0.42, 5.85)
+transform = Transform3D(1, 0, 0, 0, 0.986286, -0.165048, 0, 0.165048, 0.986286, 0, 0.41, 4.43)
 environment = SubResource("env")
 current = true
-fov = 35.0
+fov = 45.0
 near = 0.1
 far = 30.0
 

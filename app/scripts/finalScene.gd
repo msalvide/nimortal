@@ -3,15 +3,16 @@ extends Control
 ## towards the fountain between the four statues; when it stops, the reset
 ## button appears and the sparkles keep rising.
 ## Everything is baked for this camera path (shaders/projected_bake.gdshader):
-## changing the path needs a new bake with Blender/tools/bake_final_scene.py.
+## changing the path or the lens needs a new bake with Blender/tools/bake_final_scene.py.
+## Colours and brightness: node "world", scripts/finalSceneLook.gd.
 
 const UI := preload("res://scenes/UI_finalScene.tscn")
 
 ## Camera path, from Blender/final_scene_bake/projector.json: far, then near.
-const START_POSITION := Vector3(0, 0.42, 5.85)
-const START_PITCH_DEG := 7.0
-const END_POSITION := Vector3(0, 0.37, 5.40)
-const END_PITCH_DEG := 7.5
+const START_POSITION := Vector3(0, 0.41, 4.43)
+const START_PITCH_DEG := 9.5
+const END_POSITION := Vector3(0, 0.36, 4.05)
+const END_PITCH_DEG := 10.0
 const MOVE_S := 8.0
 const BUTTON_FADE_S := 0.8
 

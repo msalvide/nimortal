@@ -3,10 +3,10 @@ shader_type spatial;
 // each corner carries its rhomb's centre (VERTEX), its corner offset (UV) and
 // COLOR = speed, twinkle phase, twinkle rate.
 // ALPHA puts them in the transparent pass, after the light column (render_priority 1),
-// so that its haze does not wash out their gold.
+// so that its haze does not wash out their colour.
 render_mode unshaded, cull_disabled, shadows_disabled;
 
-uniform vec3 sparkle_colour : source_color = vec3(1.0, 0.70, 0.28);
+uniform vec3 sparkle_colour : source_color = vec3(0.95, 0.98, 1.0);
 uniform float bottom = 0.34;
 uniform float top = 3.5;
 

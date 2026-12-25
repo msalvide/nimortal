@@ -2,7 +2,7 @@
 
 blender -b --factory-startup <scene.blend> --python Blender/tools/bake_final_scene.py -- <out folder> [percent] [samples]
 
-The camera of the scene moves only 45 cm, so every layer (cave, props, statues) is rendered
+The camera of the scene moves less than half a metre, so every layer (cave, props, statues) is rendered
 once from a projector half way and projected back on reduced meshes. In the game the shader
 computes the picture position from the 3D position (values in projector.json), so the meshes
 need no UVs. Writes <layer>.png, <layer>.obj (Godot axes), projector.json and check renders.
@@ -17,7 +17,8 @@ OUT, PERCENT = A[0], int(A[1]) if len(A) > 1 else 100
 SAMPLES = int(A[2]) if len(A) > 2 else 64
 T0 = time.time(); sc = bpy.context.scene
 CAMS = [bpy.data.objects['cam_start'], bpy.data.objects['cam_end']]
-SIZE, FOV = (2048, 1024), 44.0
+SIZE = (2048, 1024)
+FOV = CAMS[0].data.angle_y * 57.29578 + 11     # picture a little larger than any view of the move
 STATUES = ('male_pose1', 'male_pose2', 'female_pose1', 'female_pose2')
 # triangles kept per layer (each statue on its own), before the hidden faces are removed
 BUDGET = {'cave': 6000, 'props': 9000, 'statues': 8000}
@@ -83,7 +84,7 @@ def render_layers():
     for l in BUDGET:
         for o in MESHES: o.visible_camera = LAYER[o] == l      # the others still cast light, shadows, reflections
         sc.render.filepath = f'{OUT}/{l}.png'; bpy.ops.render.render(write_still=True)
-        images[l] = bleed(f'{OUT}/{l}.png', .03 if l == 'cave' else 0.0); log('layer', l)
+        images[l] = bleed(f'{OUT}/{l}.png', .012 if l == 'cave' else 0.0); log('layer', l)
     for o in MESHES: o.visible_camera = True
     sc.render.film_transparent = False
     return images
@@ -102,7 +103,7 @@ def reduce(objs, budget, name):
         m = f.calc_center_median()
         for e, inv in eyes:
             q = inv @ m
-            if q.z < -.3 and abs(q.x / q.z) < .92 and abs(q.y / q.z) < .45 and f.normal.dot((e - m).normalized()) > margin: return True
+            if q.z < -.3 and abs(q.x / q.z) < TX * .98 and abs(q.y / q.z) < TY * .98 and f.normal.dot((e - m).normalized()) > margin: return True
         return False
     bm.normal_update()
     if name == 'cave_low':                             # the dome is seen from inside: which way do its normals look?
