@@ -147,3 +147,4 @@ The entire app is subject to review and potential complete restructuring. The fo
 - The old video was deleted from the app (it stays in the Git history). Debug APK: 57.8 MB.
 - In the game: the fire now starts inside the vessels, without a gap at the rim; the Guardian rests on the front of the lintel, with the symbol of his neck piece hanging in front of it; the black band behind him is now shaded stone.
 - The ending, the fire and the Guardian's position were approved by the owner on the Galaxy A11.
+- Next, by the owner: audio resources for the music and sounds (Task 21).

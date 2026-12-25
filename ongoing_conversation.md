@@ -852,3 +852,13 @@ Task 24: user check of the black band; then close the task and push.
 
 **Resume point**
 Task 24 closed and pushed to GitHub (2026-12-25). Choose the next task: Task 21 (music and sounds), first-launch introduction or store build.
+
+**Session closed (2026-12-25)**
+- Done today: Task 24 (3D final scene) completed, documented and pushed (`9fc5079`). The commit with these closing notes is local.
+- Next (user): audio resources, if ready. Task 21 is written in `TASKS.md` with its open questions; nothing is decided yet.
+- If the audio is not ready: first-launch introduction, or the store build for Google Play (Claude's recommendation).
+- Uncommitted on this PC only, the user's own edits, left as they are by decision 3A: `Blender/Nimortal.blend`, `app/project.godot`, `app/scenes/main.tscn`, `app/scenes/vase.tscn`, `app/scripts/vase.gd`.
+- Still unchecked: cold start time since Task 16; the Guardian close-up after a game on the A11 with the last build (`build/nimortal-task24e.apk`, installed).
+
+**Resume point**
+Start Task 21 (`TASKS.md`, last section): ask for the audio files and go through the open questions.

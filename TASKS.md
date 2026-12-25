@@ -1132,3 +1132,36 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 ## Result
 
 The game ends in our own 3D scene: four statues around a fountain of light in a cave, 60 fps on the A11. The video is deleted (debug APK 57.8 MB). Colours, brightness and sparkle speed are scene parameters. Also fixed: the gap between vessels and fire, the Guardian's place on the lintel and the black band behind him. 23 tests pass. Approved by the user on 2026-12-25. Not checked: cold start time; the Guardian close-up after a game on the phone with the last build; the rebuild commands of document 04 section 8 run again from start to end.
+
+# Task 21: Music and sounds — Not started (planned for the next session)
+
+## Origin
+
+- Planned with the settings window (Task 19, 2026-12-19): music, volume, sounds on/off, saved in the autoload `Settings` (`user://settings.cfg`).
+- User, 2026-12-25: will try to have some audio resources ready for the next session.
+
+## State of the project (checked 2026-12-25)
+
+- The game has no audio yet: no audio player in any scene or script of `app/`.
+
+## Decisions
+
+- None yet.
+
+## Open questions for the user
+
+1. Which files, where do they come from and under which licence? The app is meant for Google Play, so each file needs a licence that allows commercial use, and credits if it asks for them.
+2. Which moments get a sound? Candidates: select a vessel, put out a fire, solver's turn, buttons, Guardian (win / loss), temple doors, final scene (fountain).
+3. Music: one track for the whole game, or a different one for the final scene?
+4. Settings: one switch or volume for everything, or music and sounds separately?
+
+## Proposal (Claude, to confirm)
+
+- WAV for short sounds, OGG for music and long loops; two audio buses, Music and Sounds.
+- The user's original files go in a folder outside `app/`, so that only the ones in use reach the APK.
+
+## Steps
+
+- [ ] User: audio files with source and licence of each.
+- [ ] Listen to and check the files (length, volume, loops); answer the questions above.
+- [ ] Buses, players and settings; tests; check on the A11; documentation.
