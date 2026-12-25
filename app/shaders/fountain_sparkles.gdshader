@@ -7,12 +7,14 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 
 uniform vec3 sparkle_colour : source_color = vec3(0.95, 0.98, 1.0);
+// Seconds of rise so far; finalSceneLook.gd adds to it, so that the speed can change without jumps.
+uniform highp float rise = 0.0;
 uniform float bottom = 0.34;
 uniform float top = 3.5;
 
 void vertex() {
 	float height = top - bottom;
-	float y = mod(VERTEX.y - bottom + TIME * mix(0.10, 0.32, COLOR.r), height);
+	float y = mod(VERTEX.y - bottom + rise * mix(0.10, 0.32, COLOR.r), height);
 	float size = 0.75 + 0.25 * sin(6.2832 * (COLOR.g + TIME * mix(0.2, 0.7, COLOR.b)));
 	size *= smoothstep(0.0, 0.12, y) * smoothstep(0.0, 0.12, height - y);
 	VERTEX = vec3(VERTEX.x, bottom + y, VERTEX.z) + vec3(UV * size, 0.0);

@@ -68,3 +68,21 @@ func test_values_match_the_bake() -> void:
 		var c: Dictionary = bake.cameras[end[0]]
 		check(end[1].distance_to(Vector3(c.position[0], c.position[1], c.position[2])) < 0.001, "%s: position" % end[0])
 		check(absf(end[2] - c.pitch_up_deg) < 0.01, "%s: pitch" % end[0])
+
+
+## The sparkles rise faster with a higher sparkle_speed, without jumping when it changes.
+func test_sparkle_speed() -> void:
+	scene_manager().go_to_finalScene()
+	await tree.process_frame
+	var final = await wait_for_scene("finalScene")
+	var world: Node3D = final.get_node("world")
+	var m: ShaderMaterial = world.get_node("sparkles").material_override
+	var rates: Array[float] = []
+	for speed in [1.0, 4.0]:
+		world.sparkle_speed = speed
+		var before: float = m.get_shader_parameter("rise")
+		var t0 := Time.get_ticks_usec()
+		await wait(0.4)
+		rates.append((m.get_shader_parameter("rise") - before) / ((Time.get_ticks_usec() - t0) / 1_000_000.0))
+	check(absf(rates[0] - 1.0) < 0.2, "speed 1 gives a rate of %.2f" % rates[0])
+	check(absf(rates[1] - 4.0) < 0.8, "speed 4 gives a rate of %.2f" % rates[1])

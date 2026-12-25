@@ -820,3 +820,11 @@ Task 24: user picks the lens and approves the look; then bake, Godot (with colou
 
 **Resume point**
 Task 24: user check on the A11 and of the colour controls; decision about the old video; then docs EN/ES, `appStatus.md`, push.
+
+**Update (2026-12-25, vessel fire and sparkle speed)**
+- Vessel fire: the flame started just under the rim in the middle of the mouth, but the near rim is lower on the screen, so the opening showed. It now starts 0.08 lower (`vase.tscn`, 1.56 to 1.48) and narrows at its base to the mouth (`base_pinch` 0.25 in `quadMeshShader.gdshader`). Checked on the A11: `drafts/vessel_fire_a11.png`.
+- Sparkles: `sparkle_speed` on the node `world` of `finalScene.tscn`, default 3 (three times faster than before); it can change or be animated without jumps, and the sparkles now also show in the editor.
+- 23 tests pass (new `test_sparkle_speed`). A11: final scene 60 fps in 17 of 19 readings (51 and 53 at the start); game 53 to 58, before 55 to 58. Those readings were taken just before a last one-line fix (start position of the sparkles); the installed `build/nimortal-task24c.apk` has it.
+
+**Resume point**
+Task 24: user check of both changes; decision about the old video; then docs EN/ES, `appStatus.md`, push.

@@ -24,6 +24,12 @@ uniform float fire_time = 0.0; // Lo controlaremos por script
 uniform float cone_base_width : hint_range(0.3, 2.0) = 1.0;
 uniform float cone_top_width : hint_range(0.3, 2.0) = 1.0;
 
+// The lowest part of the flame narrows to the mouth of the vessel (2026-12-25), so
+// that it can start inside the opening without showing beside it.
+// base_pinch: width taken away at the very base (0 = none); base_pinch_height: part of the flame.
+uniform float base_pinch : hint_range(0.0, 0.6) = 0.0;
+uniform float base_pinch_height : hint_range(0.01, 0.3) = 0.08;
+
 // Random fade (Task 15): 0 = pure bottom-to-top cut (original), 1 = random
 // patches only. fade_seed shifts the random pattern per vessel (set by vase.gd).
 uniform float fade_random : hint_range(0.0, 1.0) = 0.0;
@@ -62,6 +68,7 @@ void fragment() {
 	float fire_noise = texture(noise_texture,uv).r;
 	// Cone: the outline narrows from the base (UV.y = 1) to the top (UV.y = 0).
 	float cone_width = mix(cone_top_width, cone_base_width, UV.y);
+	cone_width *= 1.0 - base_pinch * smoothstep(1.0 - base_pinch_height, 1.0, UV.y);
 	float mask = texture(mask_texture, vec2(0.5 + (UV.x - 0.5) / cone_width, uv.y)).r;
 
     // --- 1. CONTROL DE LA FORMA DE LA LLAMA (NO SE INVIERTE) ---
