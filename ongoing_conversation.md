@@ -846,3 +846,9 @@ Task 24: user check of the Guardian; decision about the black band; then docs EN
 
 **Resume point**
 Task 24: user check of the black band; then close the task and push.
+
+**Update (2026-12-25, Task 24 closed)**
+- Decisions (user): black band approved; `Blender/finalScene_cave_v3_lens45.blend` added to Git; the user's own pending edits stay uncommitted. Task 24 completed.
+
+**Resume point**
+Push to GitHub (waiting for the user's yes); then choose the next task.

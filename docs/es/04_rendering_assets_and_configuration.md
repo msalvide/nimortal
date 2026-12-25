@@ -166,7 +166,7 @@ blender -b --factory-startup --python Blender/tools/build_final_scene.py -- <sta
 blender -b --factory-startup <scene.blend> --python Blender/tools/bake_final_scene.py -- Blender/final_scene_bake
 ```
 
-- `<pose>` es `male_pose1`, `male_pose2`, `female_pose1` o `female_pose2`; las poses están en `statue_poses.py`. El archivo de escena del tercer paso no está en Git: se construye a partir de las estatuas.
+- `<pose>` es `male_pose1`, `male_pose2`, `female_pose1` o `female_pose2`; las poses están en `statue_poses.py`. El tercer paso escribe el archivo de escena; el que se usa en el juego es `Blender/finalScene_cave_v3_lens45.blend`.
 - Después, copiar las imágenes y mallas de `Blender/final_scene_bake/` a `app/textures/finalScene_*.png` y `app/meshes/finalScene/`. Si cambió la cámara o la lente, copiar los valores de `projector.json` a los tres materiales, la cámara y `finalScene.gd`; `test_final_scene.gd` falla si no coinciden.
 - Aspecto (propietario, 2026-12-25): luz blanca fría, roca gris, estatuas entre mármol blanco y piedra envejecida, vetas tenues solo en las túnicas, suelo mojado, sin estalagmitas. Los colores, el brillo y la velocidad de los destellos se cambian en Godot (documento 02 §3.7).
 - Lecciones: en el renderizador Compatibility, `blend_add` suma ALBEDO directamente a los colores de la pantalla, así que el shader de luz calcula él mismo la diferencia. Con unidades físicas de luz activadas, el fondo se multiplica por 30.000 salvo que `background_intensity` sea 1.

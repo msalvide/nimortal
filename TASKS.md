@@ -1091,7 +1091,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 
 ---
 
-# Task 24: Own final scene (statues around a fountain) — In progress (started 2026-12-25)
+# Task 24: Own final scene (statues around a fountain) — Completed [x] (2026-12-25, v0.1.1)
 
 ## Origin
 
@@ -1116,6 +1116,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 - 2026-12-25 (user): final scene looks good; asked for faster sparkles with the speed as a scene parameter, and to close the gap between the rim of the vessels and their fire.
 - 2026-12-25 (user): ending and vessel fire approved on the A11; old video deleted from the project (it stays in the Git history); Guardian to be lowered a little and moved forward, so that the neck symbol hangs in front of the lintel.
 - 2026-12-25 (user): Guardian position approved; black band behind the Guardian to be fixed; then the documentation.
+- 2026-12-25 (user): black band fix approved; cave scene file `Blender/finalScene_cave_v3_lens45.blend` added to Git; the user's own pending edits stay uncommitted.
 
 ## Plan (to confirm)
 
@@ -1127,3 +1128,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 - [x] Session 2: cave, fountain base, floor; decimate statues (≈ 8,000 tris each) and bake.
 - [x] Session 3, first step: `finalScene.tscn` in 3D (camera move, fountain shaders, fade, reset button after the move); 20 tests pass; A11 60 fps (2026-12-25). User check on the phone pending.
 - [x] Session 3, remaining (2026-12-25; video file, docs EN/ES, `appStatus.md`): `finalScene.tscn` in 3D: camera move, fountain shader, fade and reset button kept; A11 frame-rate check; docs.
+
+## Result
+
+The game ends in our own 3D scene: four statues around a fountain of light in a cave, 60 fps on the A11. The video is deleted (debug APK 57.8 MB). Colours, brightness and sparkle speed are scene parameters. Also fixed: the gap between vessels and fire, the Guardian's place on the lintel and the black band behind him. 23 tests pass. Approved by the user on 2026-12-25. Not checked: cold start time; the Guardian close-up after a game on the phone with the last build; the rebuild commands of document 04 section 8 run again from start to end.

@@ -166,7 +166,7 @@ blender -b --factory-startup --python Blender/tools/build_final_scene.py -- <sta
 blender -b --factory-startup <scene.blend> --python Blender/tools/bake_final_scene.py -- Blender/final_scene_bake
 ```
 
-- `<pose>` is `male_pose1`, `male_pose2`, `female_pose1` or `female_pose2`; the poses are in `statue_poses.py`. The scene file of the third step is not in Git: it is built from the statues.
+- `<pose>` is `male_pose1`, `male_pose2`, `female_pose1` or `female_pose2`; the poses are in `statue_poses.py`. The third step writes the scene file; the one used in the game is `Blender/finalScene_cave_v3_lens45.blend`.
 - Then copy the pictures and meshes from `Blender/final_scene_bake/` to `app/textures/finalScene_*.png` and `app/meshes/finalScene/`. If the camera or the lens changed, copy the values of `projector.json` into the three materials, the camera and `finalScene.gd`; `test_final_scene.gd` fails if they do not match.
 - Look (owner, 2026-12-25): cool white light, grey rock, statues between white marble and aged stone, faint veins on the robes only, wet floor, no stalagmites. Colours, brightness and sparkle speed are changed in Godot (document 02 §3.7).
 - Lessons: in the Compatibility renderer, `blend_add` adds ALBEDO directly to the screen colours, so the light shader works out the difference itself. With physical light units on, the background is multiplied by 30,000 unless `background_intensity` is 1.
