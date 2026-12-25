@@ -729,3 +729,11 @@ Task 24: user review of the poses and the three answers; then robe faults and th
 
 **Resume point**
 Task 24: user review of the hands, neckpiece and sash; open answers: placement, helmet back, female cap; then dress `male_pose2` and the two female statues.
+
+**Update (2026-12-25, neckpiece depth)**
+- User: after the uniform scaling the back of the neckpiece sat inside the body; idea: raise it a little and scale it front to back. Done: width as before, depth x 1.35 and + 2 cm (male), x 1.25 and + 1.5 cm (female), front kept on the chest. Part of the back half inside the body: male 46 % to 16 %, female 41 % to 17 % (the rest is the lower rim seated in the shoulders).
+- Sash now reaches the neckpiece (height limit raised) and its folds are spread over the shoulder: the notches of v2 are gone.
+- Views `drafts/male_pose1_robe_v3.png`, `drafts/female_neckpiece_v3.png`; model `Blender/finalScene_male_pose1_v3.blend` (new name: Blender was open). Untracked.
+
+**Resume point**
+Task 24: user approval of `male_pose1` v3; open answers: `female_pose1` hands, placement, helmet back, female cap; then dress `male_pose2` and the two female statues.

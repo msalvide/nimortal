@@ -10,9 +10,9 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 MALE = dict(rig='rig', body='GEO-body_male_realistic', extras=('helmet.001', 'neckdress.001'), cx=-.61,
-            collar=('neckdress.001', .72, (-.608, -.026, 1.560)))
+            collar=('neckdress.001', .72, 1.35, (-.608, .005, 1.580)))
 FEMALE = dict(rig='rig.001', body='GEO-body_female_realistic.001', extras=('Cylinder', 'neckdress.002'), cx=.503,
-              collar=('neckdress.002', .74, (.497, -.030, 1.392)))
+              collar=('neckdress.002', .74, 1.25, (.497, -.010, 1.407)))
 WHO = {'male_pose1': MALE, 'male_pose2': MALE, 'female_pose1': FEMALE, 'female_pose2': FEMALE}
 
 
@@ -103,9 +103,9 @@ def front_y(who, x, z):
 
 
 def fit_collar(who):
-    """Smaller neckpiece, close to the neck."""
-    n, k, loc = who['collar']; o = bpy.data.objects[n]
-    o.scale = o.scale * k; o.location = loc
+    """Smaller neckpiece, close to the neck; deeper front to back (its local X), so that the back stays outside the body."""
+    n, k, depth, loc = who['collar']; o = bpy.data.objects[n]
+    o.scale = o.scale * k; o.scale.x *= depth; o.location = loc
     bpy.context.view_layer.update()
 
 

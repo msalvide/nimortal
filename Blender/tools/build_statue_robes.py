@@ -153,7 +153,7 @@ def sash(body, arm, torso, centre):
     me = body.data.copy(); bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
     wl = bm.verts.layers.float.new('arm')
     for v in bm.verts: v[wl] = arm[v.index]
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if arm[v.index] > .97 or not BELT_Z - .06 < v.co.z < 1.56], context='VERTS')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if arm[v.index] > .97 or not BELT_Z - .06 < v.co.z < 1.63], context='VERTS')
     cx = -.61
     # upper edge: from the left side of the neck down to the right ribs
     a, b = Vector((cx + .085, 0, 1.56)), Vector((cx - .19, 0, 1.20))
@@ -199,11 +199,11 @@ def sash(body, arm, torso, centre):
     for _ in range(4):
         bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if not v.is_boundary], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
-    s = Vector((cx + .17, 0, 1.60))
+    s = Vector((cx + .17, 0, 1.68))
     for v in bm.verts:
         q = v.co - s
         ang = np.arctan2(q.x, -q.z); dist = Vector((q.x, 0, q.z)).length
-        ph = ang * 34 + 3 * noise.noise(v.co * 5) + (0 if v.co.y < 0 else 2)
+        ph = ang * 40 + 3 * noise.noise(v.co * 5) + (0 if v.co.y < 0 else 2)
         f = (.5 - .5 * np.cos(ph)) ** .8
         v.co += v.normal * (.012 + .016 * f * min(1, .1 + dist * 2.5))
     for _ in range(3):
