@@ -1114,6 +1114,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 - 2026-12-25 (user, second round; replaces the sandstone, marble and gold choices above): all stalagmites removed; cool white light with grey rock; statues between white marble and the aged stone of variant 4; colour controls (light colour, tint, brightness) in Godot. Lens undecided: 35, 45 or 48 degrees.
 - 2026-12-25 (user): lens of 45 degrees; second look approved for the bake and the game, with colour controls.
 - 2026-12-25 (user): final scene looks good; asked for faster sparkles with the speed as a scene parameter, and to close the gap between the rim of the vessels and their fire.
+- 2026-12-25 (user): ending and vessel fire approved on the A11; old video deleted from the project (it stays in the Git history); Guardian to be lowered a little and moved forward, so that the neck symbol hangs in front of the lintel.
 
 ## Plan (to confirm)
 

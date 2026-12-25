@@ -828,3 +828,12 @@ Task 24: user check on the A11 and of the colour controls; decision about the ol
 
 **Resume point**
 Task 24: user check of both changes; decision about the old video; then docs EN/ES, `appStatus.md`, push.
+
+**Update (2026-12-25, Guardian on the lintel, old video deleted)**
+- Decisions (user): ending and vessel fire approved; 2A (delete `app/videos/0001-0240.ogv`). APK 65.3 to 57.8 MB.
+- Guardian (`main.tscn`): x 7.0885 to 7.8185 (0.73 forward), y 7.613 to 7.583 (0.03 down). Before, the bust stood behind its own baked shadow, over the dark back half of the lintel, with the neck symbol inside the stone. Images: `drafts/guardian_lintel_before_a11.png` (user's lost game), `guardian_lintel_before_after.png`, `guardian_lintel_a11.png`.
+- 23 tests pass; A11 (`build/nimortal-task24d.apk`, installed) 55 to 58 fps in the game. The close-up after a game was checked on the PC only.
+- Seen, not changed: black band behind the bust. The back of the lintel top and the floor of the niche are at the same height, so it was probably baked without light; it needs a temple re-bake or a texture touch-up.
+
+**Resume point**
+Task 24: user check of the Guardian; decision about the black band; then docs EN/ES, `appStatus.md`, push, close.
