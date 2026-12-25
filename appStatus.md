@@ -138,3 +138,12 @@ The entire app is subject to review and potential complete restructuring. The fo
 - The textures are sharper (twice the size), and the symbols got extra detail. The helmet sign reads well in the close-up; the helix on the neck piece is still small on the phone (the owner accepts it; drawing it larger would be a design change).
 - Checked by the owner on the Galaxy A11. The owner's Blender copy with these materials was merged into the main Blender file, keeping the facade of Task 22.
 - Next (owner, 2026-12-24): our own final scene instead of the video — four statues around a fountain of light in a cave, built in Blender and shown live in the game, with a rising fountain (Task 24, from the next session).
+
+### Update 25/12/2026 (Task 24)
+
+- The ending is now our own 3D scene instead of the video: a cave with four marble statues around a fountain of light. The camera moves slowly towards the fountain for 8 seconds; then it stays, the sparkles keep rising and the reset button appears.
+- The statues, the cave and the light were made in Blender and painted into pictures, so the scene runs without lights: 60 fps on the Galaxy A11.
+- Colour of the light, tint, brightness and speed of the sparkles can be changed in Godot (node `world` of `finalScene.tscn`) without going back to Blender.
+- The old video was deleted from the app (it stays in the Git history). Debug APK: 57.8 MB.
+- In the game: the fire now starts inside the vessels, without a gap at the rim; the Guardian rests on the front of the lintel, with the symbol of his neck piece hanging in front of it; the black band behind him is now shaded stone.
+- The ending, the fire and the Guardian's position were approved by the owner on the Galaxy A11.

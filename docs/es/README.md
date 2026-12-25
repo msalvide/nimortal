@@ -13,7 +13,7 @@ Esta documentación describe la aplicación **tal como está implementada**. Se 
 | 01 | [Visión general y estructura del proyecto](01_overview_and_structure.md) | Qué hace la app, jerarquía de directorios, puntos de entrada, convenciones de nombres, inventario de recursos |
 | 02 | [Arquitectura Godot](02_godot_architecture.md) | `project.godot`, autoloads, escenas y jerarquías de nodos, scripts, señales, UI, animación, flujo entre escenas |
 | 03 | [Lógica del juego y algoritmo de Nim](03_game_logic_and_algorithm.md) | Modelo del tablero, selección, turnos, fin de partida, tableros por defecto y aleatorio, teoría de Bouton y su implementación |
-| 04 | [Renderizado, recursos y configuración](04_rendering_assets_and_configuration.md) | Ajustes del renderizador, materiales, shaders, fuego, mallas, herramientas de Blender, vídeo, rendimiento, exportación Android, requisitos |
+| 04 | [Renderizado, recursos y configuración](04_rendering_assets_and_configuration.md) | Ajustes del renderizador, materiales, shaders, fuego, mallas, herramientas de Blender, escena final, rendimiento, exportación Android, requisitos |
 | 05 | [Problemas, discrepancias y recomendaciones](05_issues_and_recommendations.md) | Discrepancias y su resolución, defectos con su estado, preguntas abiertas, recomendaciones |
 | 06 | [Presupuesto artístico del rediseño low-poly](06_art_budget.md) | Límites de luces, materiales, triángulos y texturas en el teléfono de referencia, y el resultado medido |
 
@@ -45,11 +45,11 @@ Cada afirmación importante lleva una de estas etiquetas:
 | Nombre | `config/name = "Nimortal"`; la versión 0.1.1 solo está en los presets de exportación | [Código] |
 | Escena principal | `res://scenes/main.tscn` (`res://tests/perf_probe/perf_probe.tscn` con la etiqueta de característica `perfprobe`) | [Código] |
 | Autoloads | `Settings`, `EventBus`, `SceneManager` | [Código] |
-| Scripts | 6 archivos GDScript, 536 líneas (`main.gd`: 336); 3 shaders; pruebas del proyecto (lanzador + 4 archivos de prueba) y el perf probe en `tests/` | [Código] |
+| Scripts | 9 archivos GDScript, 1.003 líneas (`main.gd`: 351); 6 shaders; pruebas del proyecto (lanzador + 7 archivos de prueba) y el perf probe en `tests/` | [Código] |
 | Tablero | 4 filas, 34 vasijas; capacidades 9, 8, 9, 8 contando desde la cámara (orden del código 8, 9, 8, 9) | [Código] |
 | Tablero por defecto | 7, 6, 3, 2 activas contando desde la cámara; nim-suma 0 (segura) | [Código] [Sim] |
 | Solver | Estrategia de nim-suma de Bouton; jugada aleatoria si el tablero es seguro | [Código] [Sim] |
-| Escena | Sin luces; todas las superficies sin sombreado (unshaded) con texturas horneadas; ≈ 108 k triángulos | [Código] |
-| Teléfono de referencia (2026-12-19) | 47 fps en la vista principal con el 3D al 75 % (60 fps en el primer plano del Guardián), arranque en frío ≈ 5,1 s, APK de depuración 58,4 MB (Tarea 16), pantalla completa en 19,5:9 | [Prueba] |
+| Escena | Sin luces; todas las superficies sin sombreado (unshaded) con texturas horneadas; ≈ 111 k triángulos; escena final ≈ 48 k | [Código] |
+| Teléfono de referencia (2026-12-25) | 57–59 fps en la vista principal con el 3D al 75 %, 60 fps en la escena final, arranque en frío ≈ 5,1 s (Tarea 16), APK de depuración 57,8 MB (Tarea 24), pantalla completa en 19,5:9 | [Prueba] |
 | Repositorio | GitHub privado `msalvide/nimortal`, rama `main`, Git LFS para binarios | [Código] |
-| Tamaño del proyecto | `app/` 55 MB sin la caché `.godot/` (938 MB) | [Código] |
+| Tamaño del proyecto | `app/` 60 MB sin la caché `.godot/` (938 MB) | [Código] |

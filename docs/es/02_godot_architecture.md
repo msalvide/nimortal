@@ -77,7 +77,7 @@ main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outli
 ├── mountain (MeshInstance3D, tarjeta low-poly `meshes/carved/mountain_card.obj` en espacio de mundo (transformación identidad), sin sombreado, mountainMaterial.png 2048²; horneada por `Blender/tools/bake_carved.py`, Tarea 16)
 ├── temple (instancia de temple.tscn, escala 1.3, en (6.30, 4.86, 0))
 ├── stairs (instancia de stairs.tscn, en (8.88, 0.07, 0))
-└── guardian (instancia de guardian.tscn, en (7.09, 7.61, 0); bajado en la Tarea 16 para que el busto apoye en el dintel)
+└── guardian (instancia de guardian.tscn, en (7.82, 7.58, 0); desde la Tarea 24 el busto apoya en la parte delantera del dintel y el símbolo del collar cuelga por delante)
 ```
 
 [Código] No hay luces ni `WorldEnvironment`: todos los materiales son sin sombreado y la iluminación está horneada en las texturas (rediseño del propietario, 2026-12-17). Se eliminaron la vasija extra del 2026-12-05 y el `floor`.
@@ -92,7 +92,7 @@ vase (Node3D) ─ vase.gd; export selection_outline_material = ShaderMaterial(se
     ├── CollisionShape3D   (ConvexPolygonShape3D)
     └── vaseFatuo (MeshInstance3D, 2.176 triángulos,
         │          surface_material_override/0 = StandardMaterial3D sin sombreado, vaseMaterial.png, local a la escena)
-        └── fatuo (MeshInstance3D, QuadMesh, escala 1.2 × 1.8, y = 1.56,
+        └── fatuo (MeshInstance3D, QuadMesh, escala 1.2 × 1.8, y = 1.48 (la llama empieza dentro de la boca, Tarea 24),
                    material_override = ShaderMaterial(quadMeshShader.gdshader), local a la escena)
 ```
 
@@ -152,17 +152,22 @@ guardian (Node3D)
 ```text
 finalScene (Control, pantalla completa)
 ├── transition (AnimationPlayer: RESET, fade_in 2 s)
-├── videoFrame (AspectRatioContainer, pantalla completa, proporción 16:9, cubrir)
-│   └── VideoStreamPlayer (stream 0001-0240.ogv, autoplay, expand; en pantallas más anchas se recorta arriba y abajo)
+├── world (Node3D, script finalSceneLook.gd: los parámetros de la escena)
+│   ├── Camera3D (lente de 45° verticales; fondo con el color medio de la roca)
+│   ├── cave, props, statues (MeshInstance3D, meshes/finalScene/*.obj, projected_bake.gdshader)
+│   ├── light (un rectángulo plano, fountain_light.gdshader)
+│   └── sparkles (malla creada por código, fountain_sparkles.gdshader)
 ├── ColorRect (negro, pantalla completa, lo usa fade_in)
-├── Timer (8 s, one-shot) → finalScene._on_timer_timeout (pausa el vídeo)
 └── CanvasLayer           ← UI_finalScene.tscn se añade aquí en ejecución
 ```
 
 - `UI_finalScene.tscn` reutiliza `UI.gd` y solo tiene `resetButton` (vuelve al juego, anclado abajo al centro) y `quitButton` (sale de la app) — decisión del propietario 2026-12-08. Desde la Tarea 16 ambos muestran su imagen iluminada. [Código] [Prueba]
 - Imágenes de los botones (Tarea 16, propietario 2026-12-19): salir y reset muestran la imagen iluminada (`*Pressed.png`) cuando un toque funciona y la oscura (`*Normal.png`) mientras están desactivados; `UI.gd` los oscurece al 75 % mientras se mantienen pulsados. Delete se ilumina cuando hay algo seleccionado; random es un interruptor (iluminado cuando está activo). Los hijos `light` (TextureRect) nunca se muestran. [Código] [Prueba]
 - Las raíces de la UI ocupan toda la pantalla; la raíz `UI` del juego ignora el ratón (`mouse_filter = ignore`), así que los toques siguen llegando a las vasijas (Tarea 13, comprobado con un clic real). [Código] [Prueba]
-- El vídeo (10 s) se pausa a los 8 s a propósito (propietario, 2026-12-08). [Código]
+- `finalScene.gd` mueve la cámara de (0, 0.41, 4.43), inclinación 9,5°, a (0, 0.36, 4.05), inclinación 10°, en 8 s con inicio y final lentos (seno). Después la cámara se queda quieta, los destellos siguen subiendo y aparece el botón de reset (0,8 s); el botón de salir está desde el principio (propietario, 2026-12-25). [Código] [Prueba]
+- **Parámetros de la escena** (nodo `world`, `finalSceneLook.gd`, un script `@tool`: los cambios se ven al momento en el editor y se pueden animar): `light_colour` (fuente, destellos y la luz sobre la cueva y las estatuas), `scene_tint` (color adicional sobre la cueva y las estatuas), `scene_brightness` (0–3, 1 = como se horneó), `sparkle_speed` (0–10, 3 por defecto; 1 = 0,10–0,32 m/s). Ninguno necesita un horneado nuevo. La velocidad se acumula en un valor `rise`, así que cambiarla no produce saltos. [Código] [Prueba]
+- El recorrido de la cámara y la lente (45° verticales) quedan fijados por el horneado: cambiarlos exige volver a ejecutar `bake_final_scene.py` (documento 04 §8). [Código]
+- Los 700 destellos son una sola malla que crea `finalSceneLook.gd` al empezar; se retira antes de que el editor guarde, así que no está en el archivo de escena. [Código] [Prueba]
 
 ## 4. Scripts
 
@@ -172,11 +177,13 @@ finalScene (Control, pantalla completa)
 | `sceneManager.gd` | autoload | 68 | Escenas en caché, cambio de escena, salida única, botón Atrás de Android (sección 2.2). |
 | `main.gd` | `main` | 351 | Controlador del juego (este documento y el documento 03). |
 | `vase.gd` | `vase` | 98 | Vasija: fuego, contorno, clic (sección 3.2). |
-| `UI.gd` | `UI`, `UI_finalScene` | 57 | Botones → señales de `EventBus`; ventana de ajustes (abrir, cerrar, botones de idioma). |
+| `UI.gd` | `UI`, `UI_finalScene` | 58 | Botones → señales de `EventBus`; ventana de ajustes (abrir, cerrar, botones de idioma). |
 | `settings.gd` | autoload `Settings` | 44 | Ajustes del jugador en `user://settings.cfg`; idioma (sección 2.3). |
-| `finalScene.gd` | `finalScene` | 28 | Crea la UI, fundido de entrada, temporizador de 8 s, reset → `SceneManager.go_to_main()`. |
+| `finalScene.gd` | `finalScene` | 51 | Crea la UI, fundido de entrada, movimiento de cámara de 8 s y después muestra el botón de reset; reset → `SceneManager.go_to_main()`. |
+| `finalSceneLook.gd` | `finalScene/world` | 97 | Colores, brillo, malla y velocidad de los destellos (sección 3.7). |
+| `help_pages.gd` | `UI` (pestaña Help) | 227 | Las tres páginas de ayuda (Tarea 20). |
 | `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Prueba de fps (documento 04 §9); no forma parte de la compilación del juego. |
-| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (se ejecutan con `-s`) | — | Pruebas del proyecto (Tarea 14): lanzador, utilidades comunes, 17 pruebas en 5 archivos. No forman parte de la compilación del juego. |
+| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (se ejecutan con `-s`) | — | Pruebas del proyecto (Tarea 14): lanzador, utilidades comunes, 23 pruebas en 7 archivos. No forman parte de la compilación del juego. |
 
 Mapa de funciones de `main.gd`:
 
@@ -211,12 +218,11 @@ Conexiones declaradas en los archivos de escena: [Código]
 | `vase.tscn` | `Area3D.input_event` | `vase._on_area_3d_input_event` |
 | `UI.tscn` | 4 × `pressed` (random, delete, reset, quit) | `UI._on_*_pressed` |
 | `UI_finalScene.tscn` | 2 × `pressed` (reset, quit) | `UI._on_*_pressed` |
-| `finalScene.tscn` | `Timer.timeout` | `finalScene._on_timer_timeout` |
 
 Conexiones hechas por código: [Código]
 
 - `main.gd`: 3 señales de `EventBus`; `guardian/nimGuardian/AnimationPlayer.animation_finished`; en `_play()`, `timerSymbolsOff.timeout → _on_timer_symbols_off_timeout.bind(endGame)` en **cada turno del solver**, de un solo uso (`CONNECT_ONE_SHOT`, B14); `finished` de los tweens de cámara (lambdas).
-- `finalScene.gd`: `EventBus.Reset`. `sceneManager.gd`: `EventBus.Quit`.
+- `finalScene.gd`: `EventBus.Reset`; `finished` del tween de cámara → `_show_reset_button`. `sceneManager.gd`: `EventBus.Quit`.
 - `await lastPutOut.fire_out` en `_symbolsPlayerDelete` (espera única a una señal de la vasija).
 
 ## 6. Secuencia de un turno (flujo de eventos)
@@ -281,7 +287,7 @@ B5 corregido (Tarea 12, 2026-12-17): como la entrada queda bloqueada durante tod
 ### 7.1 Cambio de escena
 
 1. Al inicio, el motor instancia `main.tscn`; `SceneManager` ya ha precargado ambas escenas. [Código]
-2. En una victoria, `go_to_finalScene()` → `change_scene_to_packed(FINAL_SCENE)`: `main` se libera con sus conexiones; `finalScene._ready()` crea su UI, reproduce `fade_in` y arranca el temporizador de 8 s. [Código] [Prueba]
+2. En una victoria, `go_to_finalScene()` → `change_scene_to_packed(FINAL_SCENE)`: `main` se libera con sus conexiones; `finalScene._ready()` crea su UI, reproduce `fade_in` e inicia el movimiento de cámara de 8 s. [Código] [Prueba]
 3. Reset en la escena final → `go_to_main()`: se crea un `main` nuevo a partir del `PackedScene` en caché (29 ms en PC). [Prueba]
 4. Una segunda victoria vuelve a ejecutar el `_ready()` de la escena final (B6 corregido). [Prueba]
 5. Salir desde cualquier sitio → solo `SceneManager.quit_app()` (B3 corregido). [Prueba]
@@ -293,6 +299,8 @@ B5 corregido (Tarea 12, 2026-12-17): como la entrada queda bloqueada durante tod
 | `AnimationPlayer` | `main/transition` | `fade_out` (5 s, capa negra) antes de la escena final; `fade_in` (3 s) y `RESET` existen pero no se reproducen en `main`. | [Código] |
 | `AnimationPlayer` | `guardian/nimGuardian/AnimationPlayer` | Animaciones faciales (blend shapes) + rotación de la cabeza. | [Código] |
 | `AnimationPlayer` | `finalScene/transition` | `fade_in` (2 s). | [Código] |
+| `Tween` (código) | `finalScene.gd` | Movimiento de cámara (8 s, `TRANS_SINE`), aparición del botón de reset. | [Código] |
+| Shader + `_process` | `finalSceneLook.gd`, `fountain_sparkles.gdshader` | Destellos que suben. | [Código] |
 | `Tween` (código) | `main.gd` | Movimientos de cámara (`TRANS_BACK`/`TRANS_CIRC`), apertura/cierre de puertas. | [Código] |
 | Shader + `_process` | `vase.gd`, `quadMeshShader.gdshader` | Movimiento del fuego y disolución de 1,0 s al encender o apagar un fuego. | [Código] |
 

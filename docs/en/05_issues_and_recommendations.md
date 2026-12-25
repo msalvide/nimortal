@@ -42,7 +42,7 @@ Status on 2026-12-17. The owner's answers of 2026-12-08 are in `05_issues_and_re
 | B13 | Low | `!a == b` relies on Godot 4 precedence. | **Fixed** (Task 14): `isymbol != ind`. | [Code] |
 | B14 | Low | `timerSymbolsOff` connected and disconnected every turn. | **Fixed** (Task 14): one-shot connection (`CONNECT_ONE_SHOT`), no manual disconnect. | [Code] |
 | B15 | Low | Final scene: fade rectangle covered part of the screen; offsets from an old 2560×1440 layout; `settingButton` off-canvas; final-scene reset button not centred. | **Fixed** (Task 13): full-screen fade and video, reset button anchored bottom-centre; `settingButton` see D8. Checked by the owner in the editor and on the A11. | [Test] |
-| B16 | Low | Video paused at 8 s of 10 s. | **Not a defect**: intentional (owner). | [Code] |
+| B16 | Low | Video paused at 8 s of 10 s. | **Not a defect**: intentional (owner). No longer applies: the video was replaced in Task 24. | [Code] |
 | B17 | Low | Safe-branch highlight intensity. | **Fixed** (Task 6); highlights are now outlines with one red. | [Code] |
 | B18 | Low | Dead code and debug output. | **Fixed** (Tasks 10 and 14): unused variables, the unused handler `_randomButton`, all `print`s and the commented-out code in `main.gd` and `quadMeshShader.gdshader` removed. Left: `quitButton` and two locals in `_addVases`, harmless. | [Code] |
 | B19 | Low | Unused assets and orphan `.import` files. | **Fixed** (owner's redesign, Task 10). | [Code] |
@@ -86,13 +86,12 @@ Answered on 2026-12-08 (`05_issues_and_recommendations_response.md`):
 | 4 | Should the random toggle reset at once? | No, keep the toggle. |
 | 5 | Quit in the final scene? | Quit leaves the app; reset returns to the start. |
 | 6 | Should the result label be visible? | No; it will be replaced or removed later. |
-| 7 | Is pausing the video at 8 s intentional? | Yes; the video is a temporary solution. |
+| 7 | Is pausing the video at 8 s intentional? | Yes; the video was a temporary solution, replaced by the 3D final scene on 2026-12-25 (Task 24). |
 
 Still open:
 
 1. What should the settings button offer (sound, language, help)?
-2. What will replace the video in the final scene?
-3. When should the store build (release package, AAB, both ABIs) be prepared?
+2. When should the store build (release package, AAB, both ABIs) be prepared?
 
 ## 5. Recommendations (advisory only)
 
@@ -113,7 +112,7 @@ Nothing here is authorised until the owner chooses it as a task.
 
 ### 5.3 Maintainability
 
-1. **Done (Task 14):** project tests in `app/tests/` (12 tests, one runner; document 04 §12). Run them before every release (playbook §8).
+1. **Done (Task 14):** project tests in `app/tests/` (23 tests since Task 24, one runner; document 04 §12). Run them before every release (playbook §8).
 2. Make the Guardian import repeatable (B28): a small headless Godot script in the project that copies mesh and animations from `nimGuardian.glb` into `guardian.tscn`, or an inherited scene from the `.glb`.
 3. Clean the LFS rules (B29) at a convenient moment.
 4. Add localisation (EN/ES) when user-visible texts are added (playbook §8).

@@ -46,12 +46,13 @@ Display: 1280 × 720 base viewport, `stretch/mode = "viewport"`, aspect `expand`
 | Owner | Material | Texture | Label |
 |---|---|---|---|
 | Vessel (`vase.tscn`) | `StandardMaterial3D`, unshaded, **local to scene** | `vaseMaterial.png` 1024² | [Code] |
-| Temple (`temple.tscn`) | unshaded | `templeMaterial.png` 1024² (Cycles bake, lighting included; Task 16) | [Code] |
+| Temple (`temple.tscn`) | unshaded | `templeMaterial.png` 1024² (Cycles bake, lighting included; Task 16). The back of the lintel top and the niche floor are painted by `fix_lintel_band.py`: they lie at the same height, so the bake left them black (Task 24) | [Code] |
 | Temple doors (`templeDoor.tscn`) | unshaded; right door `uv1_offset` 0.5 (`temple.tscn`) | `templeDoorMaterial.png` 512 × 1024, both door fronts side by side (Cycles bake by `bake_doors.py`; Task 17) | [Code] |
 | Stairs | unshaded | `stairsMaterial.png` 1024² | [Code] |
 | Mountain card (in `main.tscn`) | unshaded | `mountainMaterial.png` 2048² (render from the game camera; Task 16) | [Code] |
 | Guardian head, helmet, neck dress | unshaded | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 1024² each (Task 23: white marble, warm veins, orange carved symbols; `bake_guardian.py`) | [Code] |
 | `mountainEntry` / `entryLight` | unshaded black / unshaded white | — | [Code] |
+| Final scene: cave, props, statues | `projected_bake.gdshader`, unshaded | `finalScene_cave.png`, `finalScene_props.png`, `finalScene_statues.png`, 2048 × 1024 each (section 8) | [Code] |
 
 ### 4.2 Outline shaders (`selectObjectShader.gdshader`, `outline_solver.gdshader`)
 
@@ -69,7 +70,7 @@ The alpha of `outline_color` (0.49) is not used: the shader writes `ALBEDO` only
 A `spatial`, `unshaded` shader on one quad per vessel (`fatuo`), with a **local** `ShaderMaterial` per vessel (Task 6). [Code]
 
 - **Billboard around the vertical axis** (Task 6, B24): `MODELVIEW_MATRIX` is rebuilt from the model position and scale only, like Godot's "Y-Billboard". The vessel's random rotation therefore does not turn the flame, and the flame stays upright. [Code] [Test]
-- **Flame:** a noise texture scrolled by `fire_time` (driven by `vase.gd`), shaped by a mask curve and `fire_filter`/`fire_power`, coloured between `edge_color` and `base_color`. Since Task 15 the outline is conical: `cone_base_width` 1.3 at the base, `cone_top_width` 0.6 at the top (owner, 2026-12-17). [Code] [Test] Since Task 16 the side edge is soft (owner, 2026-12-19, version 2 of 3): `edge_brightness` 1.0 keeps the colour bright up to the edge (it was darkened by the mask while the opacity stayed near full, which drew a dark violet rim) and `edge_fade` 0.5 fades the opacity over the outer half of the mask. Both default to 0 (the old look). No measurable cost on the A11 (47.6 → 47.3 fps). [Code] [Test]
+- **Flame:** a noise texture scrolled by `fire_time` (driven by `vase.gd`), shaped by a mask curve and `fire_filter`/`fire_power`, coloured between `edge_color` and `base_color`. Since Task 15 the outline is conical: `cone_base_width` 1.3 at the base, `cone_top_width` 0.6 at the top (owner, 2026-12-17). [Code] [Test] Since Task 16 the side edge is soft (owner, 2026-12-19, version 2 of 3): `edge_brightness` 1.0 keeps the colour bright up to the edge (it was darkened by the mask while the opacity stayed near full, which drew a dark violet rim) and `edge_fade` 0.5 fades the opacity over the outer half of the mask. Both default to 0 (the old look). No measurable cost on the A11 (47.6 → 47.3 fps). [Code] [Test] Since Task 24 the lowest 8 % of the flame narrows to the opening (`base_pinch` 0.25, `base_pinch_height` 0.08) and the quad sits 0.08 lower, so no gap shows between the rim and the fire. [Code] [Test]
 - **Dissolve:** `dissolve_amount` 0 = full fire, 1 = no fire; `dissolve_invert` chooses the direction (lighting vs going out). Since Task 15 the bottom-to-top cut is mixed with a static random pattern per vessel (`fade_random` 0.5, `fade_noise_scale` 1.5, `fade_seed` set by `vase.gd`) with soft edges (`dissolve_softness` 0.3), so soft patches vanish while the fade rises. `vase.gd` moves it over 1.0 s (was 1.5 s) and slows the flame down as it fades. All values chosen by the owner on 2026-12-17 from comparison renders. [Code] [Test]
 
 ## 5. Fire (history)
@@ -78,7 +79,7 @@ The particle fire (`GPUParticles3D`, 400 particles per vessel) was dropped in Ta
 
 ## 6. Meshes and scene file sizes
 
-Meshes are embedded in the `.tscn` files, except the carved temple and the cliff card (Task 16) and the temple door (Task 17), which are OBJ files in `app/meshes/carved/` made by `Blender/tools/bake_carved.py` and `bake_doors.py`. The temple symbol on the wall above the Guardian was removed in Task 17 (`SYMBOL_ON = False` in `build_carved_poc.py`): it is on the doors now. Task 22: the facade carries the owner's inscriptions and wall figures (`templeInscriptions.png`, `templeWalls.png`, hand-made UV maps), and its 18 random square holes were replaced by 4 fixed ones (0.276 m, in line with the tops of the flag-pole channels). Triangle counts are read from the scene and OBJ files (render mesh only). [Code] Task 23: the Guardian helmet and neck dress are OBJ files in `app/meshes/guardian/` made by `bake_guardian.py`.
+Meshes are embedded in the `.tscn` files, except the carved temple and the cliff card (Task 16) and the temple door (Task 17), which are OBJ files in `app/meshes/carved/` made by `Blender/tools/bake_carved.py` and `bake_doors.py`. The temple symbol on the wall above the Guardian was removed in Task 17 (`SYMBOL_ON = False` in `build_carved_poc.py`): it is on the doors now. Task 22: the facade carries the owner's inscriptions and wall figures (`templeInscriptions.png`, `templeWalls.png`, hand-made UV maps), and its 18 random square holes were replaced by 4 fixed ones (0.276 m, in line with the tops of the flag-pole channels). Triangle counts are read from the scene and OBJ files (render mesh only). [Code] Task 23: the Guardian helmet and neck dress are OBJ files in `app/meshes/guardian/` made by `bake_guardian.py`. Task 24: the final scene uses three OBJ files in `app/meshes/finalScene/` (section 8).
 
 | Element | File (size) | Triangles | Instances | Total |
 |---|---|---|---|---|
@@ -104,7 +105,10 @@ Known limit of the low-poly head (Task 9): the inside of the open mouth shows a 
 | `Blender/Nimortal.blend` | The whole scene, with the low-poly models and baked textures (owner). |
 | `Blender/guardian.blend` | The Guardian only, original dense head: 143,820 triangles, 51 ARKit shape keys, NLA actions `win`/`lose` (84 frames at 24 fps = 3.5 s), no textures (owner). |
 | `Blender/guardian_lowpoly.blend` | Output of `decimate_guardian.py`: 20,000 triangles, 10,047 vertices, 20 shape keys, NLA `win`/`lose`. |
-| `Blender/NimortalCarved.blend` | Carved temple and cliff (Tasks 16, 17, 22) and, since Task 23, the Guardian reference (dense head, helmet, neck dress) with its white-marble materials: source of the baked temple, cliff card, doors and Guardian (`bake_carved.py`, `bake_doors.py`, `bake_guardian.py`). The facade is hand-edited (owner's inscription UV maps; holes moved once by `facade_holes.py`, Task 22): `build_carved_poc.py` refuses a full build or `--temple-only` without `--force`, which would rebuild the facade and lose that work. `--cliff-only` and `--ground-only` still run. |
+| `Blender/NimortalCarved.blend` | Carved temple and cliff (Tasks 16, 17, 22) and, since Task 23, the Guardian reference (dense head, helmet, neck dress) with its white-marble materials: source of the baked temple, cliff card, doors and Guardian (`bake_carved.py`, `bake_doors.py`, `bake_guardian.py`). After every `bake_carved.py`, run `fix_lintel_band.py` once (Task 24). The facade is hand-edited (owner's inscription UV maps; holes moved once by `facade_holes.py`, Task 22): `build_carved_poc.py` refuses a full build or `--temple-only` without `--force`, which would rebuild the facade and lose that work. `--cliff-only` and `--ground-only` still run. |
+| `Blender/finalScene_reference_01.blend` | The two base bodies (male, female) with their rigs, helmet, tall cap and neck pieces (owner; Blender's Human Base Meshes). |
+| `Blender/finalScene_male_pose1_v3.blend`, `finalScene_male_pose2.blend`, `finalScene_female_pose1.blend`, `finalScene_female_pose2.blend` | The four dressed statues, made by `build_statue_robes.py` and approved by the owner (Task 24). |
+| `Blender/final_scene_bake/` | Result of `bake_final_scene.py`: pictures, meshes and `projector.json` (camera values). |
 | `Blender/textures/` | Baked textures; `textures/images/` holds the owner's inscription and figure images. |
 
 Tools (Blender 5.3, headless; Task 9): [Code] [Test]
@@ -139,13 +143,33 @@ Help page assets (Task 20, 2026-12-24): [Code] [Test]
 | `app/images/hand.png` | owner | Hand drawn over the vessel. |
 | `app/fonts/GrenzeGotisch-VariableFont_wght.ttf` + `OFL.txt` | owner's font choice; SIL Open Font License 1.1 | Used only by the Help pages. `OFL.txt` ships in the APK (`include_filter`). |
 
-## 8. Video
+## 8. Final scene (Task 24)
 
-| File | Codec | Resolution | Frame rate | Duration | Used |
-|---|---|---|---|---|---|
-| `videos/0001-0240.ogv` | Theora | 1280 × 720 | 24 fps | 10.0 s (240 frames) | yes, `finalScene` |
+A cave with four statues around a fountain of light, live 3D without lights. It replaced the video `0001-0240.ogv`, deleted on 2026-12-25 (still in the Git history). [Code] [Test]
 
-The `finalScene` timer pauses playback at 8 s, on purpose (owner, 2026-12-08). The owner considers the video a temporary solution for the final scene. [Code]
+**How it works.** The camera moves less than half a metre, so Blender renders each layer once from a point half way (the projector), and `projected_bake.gdshader` projects the picture back on a reduced mesh. The meshes need no UVs. The picture is right only near this camera path. Against the full Blender scene, 0.12 % and 0.17 % of the pixels differ by more than 12 % at the start and the end of the move. [Code] [Test]
+
+| Layer | Mesh (`app/meshes/finalScene/`) | Triangles | Picture (`app/textures/`) |
+|---|---|---|---|
+| Cave | `cave.obj` (208 KB) | 6,000 | `finalScene_cave.png` |
+| Fountain base, floor, plinths, rocks | `props.obj` (352 KB) | 8,999 | `finalScene_props.png` |
+| Four statues | `statues.obj` (1.3 MB) | 32,000 | `finalScene_statues.png` |
+| Light column | one rectangle | 2 | none: `fountain_light.gdshader` computes glass edge, haze and halo |
+| Sparkles | 700 rhombs in one mesh, built in code | 1,400 | none: `fountain_sparkles.gdshader` |
+
+Making it again (Blender 5.3, headless), in this order: [Code]
+
+```text
+blender -b Blender/finalScene_reference_01.blend --python Blender/tools/build_statue_robes.py -- <pose> <out.blend> <render folder> [cloth.blend]
+blender -b Blender/finalScene_<pose>.blend --python Blender/tools/statue_join.py -- <name> <statue folder>/<name>.blend <triangles>
+blender -b --factory-startup --python Blender/tools/build_final_scene.py -- <statue folder> <scene.blend> <render folder> 100 45
+blender -b --factory-startup <scene.blend> --python Blender/tools/bake_final_scene.py -- Blender/final_scene_bake
+```
+
+- `<pose>` is `male_pose1`, `male_pose2`, `female_pose1` or `female_pose2`; the poses are in `statue_poses.py`. The scene file of the third step is not in Git: it is built from the statues.
+- Then copy the pictures and meshes from `Blender/final_scene_bake/` to `app/textures/finalScene_*.png` and `app/meshes/finalScene/`. If the camera or the lens changed, copy the values of `projector.json` into the three materials, the camera and `finalScene.gd`; `test_final_scene.gd` fails if they do not match.
+- Look (owner, 2026-12-25): cool white light, grey rock, statues between white marble and aged stone, faint veins on the robes only, wet floor, no stalagmites. Colours, brightness and sparkle speed are changed in Godot (document 02 §3.7).
+- Lessons: in the Compatibility renderer, `blend_add` adds ALBEDO directly to the screen colours, so the light shader works out the difference itself. With physical light units on, the background is multiplied by 30,000 unless `background_intensity` is 1.
 
 ## 9. Performance (measured)
 
@@ -162,6 +186,7 @@ Reference phone: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 506, 2.9 
 | 2026-12-17 (Task 10) | Unused files removed | 60 fps (cap) | 5.5 / 5.5 / 5.3 s | 78 MB |
 | 2026-12-17 (Task 13) | UI images imported at 256 px | not measured | not measured | 57 MB |
 | 2026-12-19 (Task 16) | Carved temple, cliff card 2048², zoomed camera, 3D at 75 %, soft fire edge | 47.3 fps (full scene) | ≈ 5.1 s (5.23 / 5.23 / 4.84) | 58.4 MB |
+| 2026-12-25 (Task 24) | 3D final scene instead of the video | game 57–59 fps, final scene 60 fps (51 and 53 in its first two seconds), both read with `--print-fps` | not measured | 57.8 MB |
 
 Cold start = from the "Start proc" line to Godot's first "reset" line in `logcat` (up to Task 10). That `print` was removed in Task 14 (B18); since Task 16 the end marker is `OnGodotMainLoopStarted` (`logcat -v epoch`), which comes slightly earlier, so the two series are close but not identical. The Mobile renderer was about half as fast and started in 16.8 s (Task 4). [Test]
 
@@ -189,7 +214,7 @@ Result on the A11, 2026-12-19 (Task 16, 3D at 75 %, zoomed camera, soft fire edg
 | Gradle build | not used yet (plain debug APK) | [Code] |
 | Export filter | `all_resources`; "Android debug" also includes `fonts/OFL.txt` (Task 20) | [Code] |
 | Headless export | `Godot_v4.5.1-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<name>.apk`, with the editor closed | [Test] |
-| Frame rate without code | `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotApp --esa command_line_params --print-fps` | [Test] |
+| Frame rate without code | `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotApp --esa command_line_params --print-fps`. To open one scene directly, use `"--print-fps,--scene,res://scenes/finalScene.tscn"` as the value. | [Test] |
 
 ## 11. Audio
 
@@ -201,8 +226,8 @@ There is no audio: no audio files, no `AudioStreamPlayer` nodes, no audio bus la
 |---|---|---|
 | Godot | 4.5.1 stable. Newer 4.x versions may convert the project on open. | [Code] |
 | Project path | Open `app/project.godot` (the Godot project is in `app/`). | [Code] |
-| Source | `git clone` of the private repository plus `git lfs pull` (images, video, `.glb`, `.blend`, `guardian.tscn` are in LFS). | [Code] |
-| Disk | ≈ 55 MB for `app/` without the cache; the first open imports everything and creates `.godot/` (≈ 940 MB). | [Code] |
+| Source | `git clone` of the private repository plus `git lfs pull` (images, `.glb`, `.blend`, `guardian.tscn` are in LFS). | [Code] |
+| Disk | ≈ 60 MB for `app/` without the cache; the first open imports everything and creates `.godot/` (≈ 940 MB). | [Code] |
 | Blender | 5.3, only to change the art or to run the Guardian tools. | [Code] |
 | External plugins/addons | None. | [Code] |
 | Android | JDK 17, Android SDK and debug keystore in the Godot editor settings; Godot 4.5.1 export templates. | [Test] |
@@ -221,6 +246,6 @@ The playbook was written for *Join the Points!* (Godot 4.7.2); §9–§10 were a
 | Both ABIs for the store | Not yet (`armeabi-v7a` only, for the A11). |
 | Landscape manifest declaration | To check when the store build is prepared. [Unverified] |
 | EN + ES texts with a translation test | Not yet: the only texts (`YOU WIN`/`YOU LOSE`) are hidden. |
-| Headless tests in `app/tests/` | Yes since Task 14: 17 tests since Task 19 (solver, end of game, reset, UI), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure; ≈ 47 s). Run before every release. |
+| Headless tests in `app/tests/` | Yes since Task 14: 23 tests since Task 24 (solver, end of game, reset, UI, settings, help, final scene), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure; ≈ 47 s). Run before every release. |
 | AdMob, ads every 4 boards | Planned in `appStatus.md`; no code. |
 | Engine version | 4.5.1 here vs 4.7.2 in the playbook. |

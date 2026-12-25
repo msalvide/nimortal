@@ -11,7 +11,7 @@ La aplicación es una versión 3D del juego de Nim. Transcurre frente a un templ
 - Tras una breve pausa, el **solver** (el Guardián) apaga vasijas siguiendo la teoría de Bouton; su elección se muestra con un contorno rojo. [Código]
 - Quien apaga la última vasija activa gana (juego normal). [Código]
 - **El jugador pierde:** la cámara se acerca a un primer plano del Guardián, que reproduce la animación facial `playerLose` (una sonrisa burlona). La app se queda en la escena principal; el jugador pulsa reset. [Código] [Prueba]
-- **El jugador gana:** cuando el último fuego se ha apagado, la cámara va hacia el Guardián (animación `playerWin`: sorpresa y luego enfado). Después se mueve hacia la entrada del templo; las puertas se deslizan y muestran una fina franja de luz. La pantalla funde a negro y la app pasa a `finalScene.tscn`, que reproduce un vídeo. [Código] [Prueba]
+- **El jugador gana:** cuando el último fuego se ha apagado, la cámara va hacia el Guardián (animación `playerWin`: sorpresa y luego enfado). Después se mueve hacia la entrada del templo; las puertas se deslizan y muestran una fina franja de luz. La pantalla funde a negro y la app pasa a `finalScene.tscn`: una cueva con cuatro estatuas alrededor de una fuente de luz, en 3D en vivo; la cámara avanza despacio hacia la fuente durante 8 s y después aparece el botón de reset (Tarea 24). [Código] [Prueba]
 - Dos modos de tablero: un tablero **por defecto** fijo (una posición segura, de modo que el jugador no puede ganar contra el solver) y un tablero **aleatorio**, que se construye en el siguiente reset mientras el interruptor aleatorio está activo. [Código] [Sim]
 
 ## 2. Estructura del repositorio
@@ -32,19 +32,20 @@ Nim/                                     raíz del repositorio Git (GitHub priva
 │   ├── guardian.blend                   solo el Guardián, cabeza densa original (36 MB)
 │   ├── guardian_lowpoly.blend           Guardián de 20 k triángulos (generado por una herramienta)
 │   ├── textures/                        texturas horneadas (29 MB)
-│   └── tools/                           decimate_guardian.py, export_guardian_glb.py
+│   ├── finalScene_*.blend               estatuas vestidas de la escena final (Tarea 24)
+│   ├── final_scene_bake/                imágenes horneadas, mallas y valores de cámara de la escena final (5,8 MB)
+│   └── tools/                           scripts de Blender para el Guardián, el templo, las puertas, las imágenes de ayuda y la escena final (documento 04 §7)
 ├── docs/                                esta documentación (en/, es/)
 └── app/                                 el proyecto Godot (res://)
     ├── project.godot                    configuración del motor
     ├── export_presets.cfg               2 presets Android (juego de depuración, perf probe)
     ├── icon.svg                         icono por defecto de Godot
     ├── scenes/    9 .tscn  (8,3 MB)     el Guardián ocupa 8,3 MB; las demás son pequeñas
-    ├── scripts/   6 .gd                 todo el código del juego
-    ├── shaders/   3 .gdshader           fuego, contorno del jugador, contorno del solver
+    ├── scripts/   9 .gd                 todo el código del juego
+    ├── shaders/   6 .gdshader           fuego, contorno del jugador, contorno del solver, 3 para la escena final
     ├── images/   12 PNG (30 MB)         botones de la UI (originales de 2048 × 2048; importados a 256 × 256)
-    ├── textures/  7 PNG (3,9 MB)        una textura horneada por objeto
+    ├── textures/ 11 PNG (13 MB)         una textura horneada por objeto, 3 imágenes para la escena final
     ├── glb/guardian/nimGuardian.glb     destino de exportación del Guardián desde la herramienta de Blender (ninguna escena lo usa)
-    ├── videos/0001-0240.ogv             vídeo de la escena final (7,3 MB)
     ├── tests/                           pruebas del proyecto (run_tests.gd, game_test.gd, game/test_*.gd) y perf_probe/ (escena de prueba de fps); no se exportan en la compilación del juego
     └── .godot/                          caché del editor/importación (938 MB) — generada, excluida de Git
 ```
@@ -74,8 +75,8 @@ Tamaños medidos el 2026-12-17. [Código]
 | Templo | `scenes/temple.tscn` + `scenes/templeDoor.tscn` | Puerta del templo con dos instancias de puerta `templeDL`/`templeDR` que el controlador desliza para abrirlas. |
 | Escenario | `scenes/stairs.tscn`; `mountain`, `mountainEntry`, `entryLight` dentro de `main.tscn` | Estático, sin sombreado, texturas horneadas. |
 | UI | `scenes/UI.tscn`, `scenes/UI_finalScene.tscn` + `scripts/UI.gd` | Botones de textura que emiten señales de `EventBus`. |
-| Escena final | `scenes/finalScene.tscn` + `scripts/finalScene.gd` | Fundido de entrada, reproducción de vídeo, UI propia. |
-| Shaders | `quadMeshShader.gdshader`, `selectObjectShader.gdshader`, `outline_solver.gdshader` | Fuego con disolución; contornos verde y rojo. |
+| Escena final | `scenes/finalScene.tscn` + `scripts/finalScene.gd`, `scripts/finalSceneLook.gd` | Fundido de entrada, movimiento de cámara, UI propia; colores, brillo y velocidad de los destellos. |
+| Shaders | `quadMeshShader.gdshader`, `selectObjectShader.gdshader`, `outline_solver.gdshader`; `projected_bake.gdshader`, `fountain_light.gdshader`, `fountain_sparkles.gdshader` | Fuego con disolución; contornos verde y rojo; escena final: imágenes horneadas, columna de luz, destellos que suben. |
 | Perf probe | `tests/perf_probe/` | Mide los fps de la escena real con partes apagadas (documento 04 §9). |
 | Herramientas de Blender | `Blender/tools/*.py` | Reconstruyen el Guardián low-poly y su `.glb` (documento 04 §7). |
 
@@ -99,7 +100,7 @@ graph LR
   SM --> MAIN
   SM --> FINAL[finalScene.tscn / finalScene.gd]
   FINAL --> UIF[UI_finalScene.tscn / UI.gd]
-  FINAL --> VID[videos/0001-0240.ogv]
+  FINAL --> LOOK[finalSceneLook.gd / 3 shaders]
   VASE -. señales .-> EB
   UI -. señales .-> EB
   UIF -. señales .-> EB
@@ -132,20 +133,19 @@ Referenciado = usado por una escena, un script o `project.godot` (comprobado bus
 | Grupo | Archivos | Referenciados | Notas |
 |---|---|---|---|
 | Escenas | 9 `.tscn` (+ `perf_probe.tscn`) | todas | Las mallas están incrustadas en las escenas; la mayor es `guardian.tscn` (8,3 MB). |
-| Scripts | 6 `.gd` (+ `perf_probe.gd`) | todos | |
-| Shaders | 3 | todos | |
-| Texturas horneadas | 7 PNG en `textures/` (de 512² a 1024²) | todas | Una por objeto: guardián, casco, collar, montaña, escalinata, templo, vasija. La iluminación está pintada en ellas (no hay luces en la escena). |
+| Scripts | 9 `.gd` (+ `perf_probe.gd`) | todos | |
+| Shaders | 6 | todos | |
+| Texturas horneadas | 11 PNG en `textures/` (de 512 × 1024 a 2048²) | todas | Una por objeto: guardián, casco, collar, montaña, escalinata, templo, puertas del templo, vasija; y 3 imágenes de 2048 × 1024 para la escena final (cueva, accesorios, estatuas). La iluminación está pintada en ellas (no hay luces en la escena). |
 | Imágenes de UI | 12 PNG en `images/` | todas | Originales de 2048 × 2048 (30 MB en total); importados con `size_limit = 256`, así que el juego usa copias de 256 × 256 para botones dibujados a 75–192 px (Tarea 13, B26). |
 | GLB | `glb/guardian/nimGuardian.glb` (6 MB) | no | Salida de `Blender/tools/export_guardian_glb.py`; se conserva como fuente de la malla y las animaciones del Guardián. Godot lo importa, y el filtro de exportación "all resources" muy probablemente lo incluye en el APK [Inferido]. |
-| Vídeo | `videos/0001-0240.ogv` | sí | Theora, 1280 × 720, 24 fps, 10,0 s. |
 | Prueba | `tests/perf_probe/` | solo compilación perf probe | Excluido de la compilación del juego (`exclude_filter="tests/*"`). |
 | Prueba | `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/` | se ejecutan con `-s` (headless) | Pruebas del proyecto (Tarea 14); excluidas de la compilación del juego (`tests/*`). |
 
-Eliminado desde el 2026-12-05 (sigue en el historial de Git): las escenas densas `pilono.tscn`, `mountain.tscn`, `floor.tscn`, `buttonBox.tscn` y `fatuo.tscn`; los 25 `.glb` sin uso; los juegos de texturas PBR; los 4 cielos HDRI; el segundo vídeo `finalScene.ogv`; `texture_UV_transform.gdshader`; `sourceLight.png`; los archivos `.import` huérfanos (Tareas 6 y 10, y el rediseño del propietario). [Código]
+Eliminado desde el 2026-12-05 (sigue en el historial de Git): las escenas densas `pilono.tscn`, `mountain.tscn`, `floor.tscn`, `buttonBox.tscn` y `fatuo.tscn`; los 25 `.glb` sin uso; los juegos de texturas PBR; los 4 cielos HDRI; el segundo vídeo `finalScene.ogv`; el vídeo de la escena final `0001-0240.ogv` (Tarea 24); `texture_UV_transform.gdshader`; `sourceLight.png`; los archivos `.import` huérfanos (Tareas 6 y 10, y el rediseño del propietario). [Código]
 
 ## 7. Relaciones entre directorios
 
-- `scenes/` depende de `scripts/`, `shaders/`, `images/`, `textures/` y `videos/` mediante entradas `ext_resource` (ruta + UID). [Código]
+- `scenes/` depende de `scripts/`, `shaders/`, `images/`, `meshes/` y `textures/` mediante entradas `ext_resource` (ruta + UID). [Código]
 - `Blender/` → `app/`: el propietario modela y hornea las texturas en `Nimortal.blend` y luego exporta los objetos; las mallas terminan incrustadas en los `.tscn`. El Guardián tiene su propio camino: `guardian.blend` → `tools/decimate_guardian.py` → `guardian_lowpoly.blend` → `tools/export_guardian_glb.py` → `app/glb/guardian/nimGuardian.glb` → `guardian.tscn` (documento 04 §7). [Código]
 - `app/.godot/imported/` contiene las versiones importadas de cada recurso; Godot la regenera y no está en Git. [Código]
 - `build/` contiene los APK exportados y los registros de exportación; excluido de Git. [Código]

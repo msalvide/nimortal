@@ -51,3 +51,5 @@ El rediseño del propietario (sin luces, texturas horneadas sin sombreado, escen
 Perf probe en el A11 (2026-12-17): todas las configuraciones al límite de 60 fps. La escena completa funcionó a 58,6 fps, con un peor fotograma de 19 ms. El primer plano del Guardián con su animación funcionó a 59,8 fps, con un fotograma de 40 ms. Aceptación (≥ 45 fps) cumplida con amplio margen. Arranque en frío ≈ 5,4 s, APK de depuración 78 MB (documento 04 §9). [Prueba]
 
 Perf probe en el A11 (2026-12-19, Tarea 16: templo tallado, tarjeta del acantilado, cámara acercada, 3D al 75 %): escena completa 47,3 fps; primer plano del Guardián 60. Por debajo del límite de 60 fps pero aceptado por el propietario tras verlo en el teléfono; al 100 % la escena completa iba a 37,1 fps. [Prueba]
+
+Escena final en el A11 (2026-12-25, Tarea 24): unos 48.400 triángulos, sin luces, tres imágenes de 2048 × 1024 (por encima del límite de texturas de 1024²; se acepta porque cada una cubre toda la pantalla), un rectángulo aditivo y 700 destellos pequeños: 60 fps, con 51 y 53 en los dos primeros segundos. [Prueba]

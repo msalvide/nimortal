@@ -51,3 +51,5 @@ The owner's redesign (no lights, baked unshaded textures, low-poly scenery) and 
 Perf probe on the A11 (2026-12-17): every configuration at the 60 fps cap. The full scene ran at 58.6 fps with a worst frame of 19 ms. The Guardian close-up with its animation ran at 59.8 fps, with one frame of 40 ms. Acceptance (≥ 45 fps) met with a wide margin. Cold start ≈ 5.4 s, debug APK 78 MB (document 04 §9). [Test]
 
 Perf probe on the A11 (2026-12-19, Task 16: carved temple, cliff card, zoomed camera, 3D at 75 %): full scene 47.3 fps; Guardian close-up 60. Below the 60 fps cap but accepted by the owner after seeing it on the phone; at 100 % the full scene ran at 37.1 fps. [Test]
+
+Final scene on the A11 (2026-12-25, Task 24): about 48,400 triangles, no lights, three pictures of 2048 × 1024 (above the 1024² texture limit; accepted because each one covers the whole screen), one additive rectangle and 700 small sparkles: 60 fps, with 51 and 53 in the first two seconds. [Test]

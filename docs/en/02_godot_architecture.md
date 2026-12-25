@@ -77,7 +77,7 @@ main (Node3D) ─ main.gd; export solver_outline_material = ShaderMaterial(outli
 ├── mountain (MeshInstance3D, low-poly card `meshes/carved/mountain_card.obj` in world space (identity transform), unshaded, mountainMaterial.png 2048²; baked by `Blender/tools/bake_carved.py`, Task 16)
 ├── temple (instance of temple.tscn, scale 1.3, at (6.30, 4.86, 0))
 ├── stairs (instance of stairs.tscn, at (8.88, 0.07, 0))
-└── guardian (instance of guardian.tscn, at (7.09, 7.61, 0); lowered in Task 16 so the bust rests on the lintel)
+└── guardian (instance of guardian.tscn, at (7.82, 7.58, 0); since Task 24 the bust rests on the front part of the lintel and the neck symbol hangs in front of it)
 ```
 
 [Code] There are no lights and no `WorldEnvironment`: every material is unshaded, and the lighting is baked into the textures (owner's redesign, 2026-12-17). The extra vessel of 2026-12-05 and the `floor` were removed.
@@ -92,7 +92,7 @@ vase (Node3D) ─ vase.gd; export selection_outline_material = ShaderMaterial(se
     ├── CollisionShape3D   (ConvexPolygonShape3D)
     └── vaseFatuo (MeshInstance3D, 2,176 triangles,
         │          surface_material_override/0 = unshaded StandardMaterial3D, vaseMaterial.png, local to scene)
-        └── fatuo (MeshInstance3D, QuadMesh, scale 1.2 × 1.8, y = 1.56,
+        └── fatuo (MeshInstance3D, QuadMesh, scale 1.2 × 1.8, y = 1.48 (the flame starts inside the opening, Task 24),
                    material_override = ShaderMaterial(quadMeshShader.gdshader), local to scene)
 ```
 
@@ -152,17 +152,22 @@ guardian (Node3D)
 ```text
 finalScene (Control, full screen)
 ├── transition (AnimationPlayer: RESET, fade_in 2 s)
-├── videoFrame (AspectRatioContainer, full screen, ratio 16:9, cover)
-│   └── VideoStreamPlayer (stream 0001-0240.ogv, autoplay, expand; on wider screens it is cropped at the top and bottom)
+├── world (Node3D, script finalSceneLook.gd: the scene parameters)
+│   ├── Camera3D (45° vertical lens; background in the average rock colour)
+│   ├── cave, props, statues (MeshInstance3D, meshes/finalScene/*.obj, projected_bake.gdshader)
+│   ├── light (one flat rectangle, fountain_light.gdshader)
+│   └── sparkles (mesh built in code, fountain_sparkles.gdshader)
 ├── ColorRect (black, full screen, used by fade_in)
-├── Timer (8 s, one-shot) → finalScene._on_timer_timeout (pauses the video)
 └── CanvasLayer           ← UI_finalScene.tscn is added here at runtime
 ```
 
 - `UI_finalScene.tscn` reuses `UI.gd` and has only `resetButton` (returns to the game, anchored bottom-centre) and `quitButton` (leaves the app) — owner's decision 2026-12-08. Since Task 16 both show their lit picture. [Code] [Test]
 - Button pictures (Task 16, owner 2026-12-19): exit and reset show the lit picture (`*Pressed.png`) whenever a tap works and the dark one (`*Normal.png`) while disabled; `UI.gd` darkens them to 75 % while held. Delete is lit when something is selected; random is a toggle (lit when on). The `light` TextureRect children are never shown. [Code] [Test]
 - The UI roots are full screen; the game's `UI` root ignores the mouse (`mouse_filter = ignore`) so taps still reach the vessels (Task 13, checked with a real click). [Code] [Test]
-- The video (10 s) is paused at 8 s on purpose (owner, 2026-12-08). [Code]
+- `finalScene.gd` moves the camera from (0, 0.41, 4.43), pitch 9.5°, to (0, 0.36, 4.05), pitch 10°, in 8 s with a slow start and stop (sine). Then the camera stays, the sparkles keep rising and the reset button fades in (0.8 s); the quit button is there from the start (owner, 2026-12-25). [Code] [Test]
+- **Scene parameters** (node `world`, `finalSceneLook.gd`, a `@tool` script: changes show at once in the editor and can be animated): `light_colour` (fountain, sparkles and the light on cave and statues), `scene_tint` (extra colour over cave and statues), `scene_brightness` (0–3, 1 = as baked), `sparkle_speed` (0–10, default 3; 1 = 0.10–0.32 m/s). None needs a new bake. The speed adds up in a `rise` value, so changing it makes no jump. [Code] [Test]
+- The camera path and the lens (45° vertical) are fixed by the bake: changing them needs `bake_final_scene.py` again (document 04 §8). [Code]
+- The 700 sparkles are one mesh built by `finalSceneLook.gd` at start; it is taken out before the editor saves, so it is not in the scene file. [Code] [Test]
 
 ## 4. Scripts
 
@@ -172,11 +177,13 @@ finalScene (Control, full screen)
 | `sceneManager.gd` | autoload | 68 | Cached scenes, scene change, single quit, Android Back (section 2.2). |
 | `main.gd` | `main` | 351 | Game controller (this document and document 03). |
 | `vase.gd` | `vase` | 98 | Vessel: fire, outline, click (section 3.2). |
-| `UI.gd` | `UI`, `UI_finalScene` | 57 | Buttons → `EventBus` signals; settings window (open, close, language buttons). |
+| `UI.gd` | `UI`, `UI_finalScene` | 58 | Buttons → `EventBus` signals; settings window (open, close, language buttons). |
 | `settings.gd` | autoload `Settings` | 44 | Player settings in `user://settings.cfg`; language (section 2.3). |
-| `finalScene.gd` | `finalScene` | 28 | Builds the UI, fade-in, 8 s timer, reset → `SceneManager.go_to_main()`. |
+| `finalScene.gd` | `finalScene` | 51 | Builds the UI, fade-in, 8 s camera move, then shows the reset button; reset → `SceneManager.go_to_main()`. |
+| `finalSceneLook.gd` | `finalScene/world` | 97 | Colours, brightness, sparkle mesh and speed (section 3.7). |
+| `help_pages.gd` | `UI` (Help tab) | 227 | The three help pages (Task 20). |
 | `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Frame-rate test (document 04 §9); not part of the game build. |
-| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (run with `-s`) | — | Project tests (Task 14): runner, shared helpers, 17 tests in 5 files. Not part of the game build. |
+| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (run with `-s`) | — | Project tests (Task 14): runner, shared helpers, 23 tests in 7 files. Not part of the game build. |
 
 `main.gd` function map:
 
@@ -211,12 +218,11 @@ Connections declared in scene files: [Code]
 | `vase.tscn` | `Area3D.input_event` | `vase._on_area_3d_input_event` |
 | `UI.tscn` | 4 × `pressed` (random, delete, reset, quit) | `UI._on_*_pressed` |
 | `UI_finalScene.tscn` | 2 × `pressed` (reset, quit) | `UI._on_*_pressed` |
-| `finalScene.tscn` | `Timer.timeout` | `finalScene._on_timer_timeout` |
 
 Connections made in code: [Code]
 
 - `main.gd`: 3 `EventBus` signals; `guardian/nimGuardian/AnimationPlayer.animation_finished`; in `_play()`, `timerSymbolsOff.timeout → _on_timer_symbols_off_timeout.bind(endGame)` on **every solver turn**, one-shot (`CONNECT_ONE_SHOT`, B14); `finished` of the camera tweens (lambdas).
-- `finalScene.gd`: `EventBus.Reset`. `sceneManager.gd`: `EventBus.Quit`.
+- `finalScene.gd`: `EventBus.Reset`; `finished` of the camera tween → `_show_reset_button`. `sceneManager.gd`: `EventBus.Quit`.
 - `await lastPutOut.fire_out` in `_symbolsPlayerDelete` (one-shot wait on a vessel signal).
 
 ## 6. Turn sequence (event flow)
@@ -281,7 +287,7 @@ B5 fixed (Task 12, 2026-12-17): because input stays locked during the whole end-
 ### 7.1 Scene switching
 
 1. At start, the engine instantiates `main.tscn`; `SceneManager` has already preloaded both scenes. [Code]
-2. On a win, `go_to_finalScene()` → `change_scene_to_packed(FINAL_SCENE)`: `main` is freed with its connections; `finalScene._ready()` builds its UI, plays `fade_in` and starts the 8 s timer. [Code] [Test]
+2. On a win, `go_to_finalScene()` → `change_scene_to_packed(FINAL_SCENE)`: `main` is freed with its connections; `finalScene._ready()` builds its UI, plays `fade_in` and starts the 8 s camera move. [Code] [Test]
 3. Reset in the final scene → `go_to_main()`: a new `main` is built from the cached `PackedScene` (29 ms on PC). [Test]
 4. A second win runs the final scene's `_ready()` again (B6 fixed). [Test]
 5. Quit anywhere → `SceneManager.quit_app()` only (B3 fixed). [Test]
@@ -293,6 +299,8 @@ B5 fixed (Task 12, 2026-12-17): because input stays locked during the whole end-
 | `AnimationPlayer` | `main/transition` | `fade_out` (5 s, black overlay) before the final scene; `fade_in` (3 s) and `RESET` exist but are not played in `main`. | [Code] |
 | `AnimationPlayer` | `guardian/nimGuardian/AnimationPlayer` | Facial animations (blend shapes) + head rotation. | [Code] |
 | `AnimationPlayer` | `finalScene/transition` | `fade_in` (2 s). | [Code] |
+| `Tween` (code) | `finalScene.gd` | Camera move (8 s, `TRANS_SINE`), fade-in of the reset button. | [Code] |
+| Shader + `_process` | `finalSceneLook.gd`, `fountain_sparkles.gdshader` | Rising sparkles. | [Code] |
 | `Tween` (code) | `main.gd` | Camera moves (`TRANS_BACK`/`TRANS_CIRC`), door opening/closing. | [Code] |
 | Shader + `_process` | `vase.gd`, `quadMeshShader.gdshader` | Fire movement and the 1.0 s dissolve when a fire is lit or put out. | [Code] |
 

@@ -1115,6 +1115,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 - 2026-12-25 (user): lens of 45 degrees; second look approved for the bake and the game, with colour controls.
 - 2026-12-25 (user): final scene looks good; asked for faster sparkles with the speed as a scene parameter, and to close the gap between the rim of the vessels and their fire.
 - 2026-12-25 (user): ending and vessel fire approved on the A11; old video deleted from the project (it stays in the Git history); Guardian to be lowered a little and moved forward, so that the neck symbol hangs in front of the lintel.
+- 2026-12-25 (user): Guardian position approved; black band behind the Guardian to be fixed; then the documentation.
 
 ## Plan (to confirm)
 
@@ -1123,6 +1124,6 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 - [x] Session 1: robes (cloth simulation on each posed body, applied) and poses for four statues.
 - [x] Session 2, first step: cave draft with the four statues, both camera positions (2026-12-25); approved by the user with corrections.
 - [x] Session 2, second step: corrections, reduced meshes (47,000 triangles) and baked textures (2026-12-25); approved by the user.
-- [ ] Session 2: cave, fountain base, floor; decimate statues (≈ 8,000 tris each) and bake.
+- [x] Session 2: cave, fountain base, floor; decimate statues (≈ 8,000 tris each) and bake.
 - [x] Session 3, first step: `finalScene.tscn` in 3D (camera move, fountain shaders, fade, reset button after the move); 20 tests pass; A11 60 fps (2026-12-25). User check on the phone pending.
-- [ ] Session 3, remaining (video file, docs EN/ES, `appStatus.md`): `finalScene.tscn` in 3D: camera move, fountain shader, fade and reset button kept; A11 frame-rate check; docs.
+- [x] Session 3, remaining (2026-12-25; video file, docs EN/ES, `appStatus.md`): `finalScene.tscn` in 3D: camera move, fountain shader, fade and reset button kept; A11 frame-rate check; docs.

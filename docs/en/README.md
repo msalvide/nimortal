@@ -13,7 +13,7 @@ This documentation describes the application **as it is implemented**. It was fi
 | 01 | [Overview and project structure](01_overview_and_structure.md) | What the app does, directory hierarchy, entry points, naming conventions, asset inventory |
 | 02 | [Godot architecture](02_godot_architecture.md) | `project.godot`, autoloads, scenes and node hierarchies, scripts, signals, UI, animation, scene flow |
 | 03 | [Game logic and the Nim algorithm](03_game_logic_and_algorithm.md) | Board model, selection, turns, end of game, default and random boards, Bouton's theory and its implementation |
-| 04 | [Rendering, assets and configuration](04_rendering_assets_and_configuration.md) | Renderer settings, materials, shaders, fire, meshes, Blender tools, video, performance, Android export, requirements |
+| 04 | [Rendering, assets and configuration](04_rendering_assets_and_configuration.md) | Renderer settings, materials, shaders, fire, meshes, Blender tools, final scene, performance, Android export, requirements |
 | 05 | [Issues, discrepancies and recommendations](05_issues_and_recommendations.md) | Discrepancies and their resolution, defects with status, open questions, recommendations |
 | 06 | [Art budget for the low-poly redesign](06_art_budget.md) | Limits for lights, materials, triangles and textures on the reference phone, and the measured result |
 
@@ -45,11 +45,11 @@ Every important statement carries one of these labels:
 | Name | `config/name = "Nimortal"`; version 0.1.1 only in the export presets | [Code] |
 | Main scene | `res://scenes/main.tscn` (`res://tests/perf_probe/perf_probe.tscn` with the `perfprobe` feature tag) | [Code] |
 | Autoloads | `Settings`, `EventBus`, `SceneManager` | [Code] |
-| Scripts | 6 GDScript files, 536 lines (`main.gd`: 336); 3 shaders; project tests (runner + 4 test files) and the perf probe in `tests/` | [Code] |
+| Scripts | 9 GDScript files, 1,003 lines (`main.gd`: 351); 6 shaders; project tests (runner + 7 test files) and the perf probe in `tests/` | [Code] |
 | Board | 4 rows, 34 vessels; capacities 9, 8, 9, 8 counted from the camera (code order 8, 9, 8, 9) | [Code] |
 | Default board | 7, 6, 3, 2 active counted from the camera; nim-sum 0 (safe) | [Code] [Sim] |
 | Solver | Bouton's nim-sum strategy; random move when the board is safe | [Code] [Sim] |
-| Scene | No lights; every surface unshaded with baked textures; ≈ 108 k triangles | [Code] |
-| Reference phone (2026-12-19) | 47 fps in the main view with the 3D at 75 % (60 fps in the Guardian close-up), cold start ≈ 5.1 s, debug APK 58.4 MB (Task 16), full screen on 19.5:9 | [Test] |
+| Scene | No lights; every surface unshaded with baked textures; ≈ 111 k triangles; final scene ≈ 48 k | [Code] |
+| Reference phone (2026-12-25) | 57–59 fps in the main view with the 3D at 75 %, 60 fps in the final scene, cold start ≈ 5.1 s (Task 16), debug APK 57.8 MB (Task 24), full screen on 19.5:9 | [Test] |
 | Repository | Private GitHub `msalvide/nimortal`, branch `main`, Git LFS for binaries | [Code] |
-| Project size | `app/` 55 MB without the `.godot/` cache (938 MB) | [Code] |
+| Project size | `app/` 60 MB without the `.godot/` cache (938 MB) | [Code] |

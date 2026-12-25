@@ -42,7 +42,7 @@ Estado al 2026-12-17. Las respuestas del propietario del 2026-12-08 están en `0
 | B13 | Baja | `!a == b` depende de la precedencia de Godot 4. | **Corregido** (Tarea 14): `isymbol != ind`. | [Código] |
 | B14 | Baja | `timerSymbolsOff` se conecta y desconecta en cada turno. | **Corregido** (Tarea 14): conexión de un solo uso (`CONNECT_ONE_SHOT`), sin desconexión manual. | [Código] |
 | B15 | Baja | Escena final: el rectángulo del fundido cubría parte de la pantalla; offsets de un antiguo diseño a 2560×1440; `settingButton` fuera del lienzo; botón de reset de la escena final no centrado. | **Corregido** (Tarea 13): fundido y vídeo a pantalla completa, botón de reset anclado abajo al centro; `settingButton` ver D8. Comprobado por el propietario en el editor y en el A11. | [Prueba] |
-| B16 | Baja | Vídeo pausado a los 8 s de 10 s. | **No es un defecto**: intencionado (propietario). | [Código] |
+| B16 | Baja | Vídeo pausado a los 8 s de 10 s. | **No es un defecto**: intencionado (propietario). Ya no se aplica: el vídeo se sustituyó en la Tarea 24. | [Código] |
 | B17 | Baja | Intensidad del resaltado en la rama segura. | **Corregido** (Tarea 6); los resaltados son ahora contornos con un solo rojo. | [Código] |
 | B18 | Baja | Código muerto y salida de depuración. | **Corregido** (Tareas 10 y 14): variables sin uso, el manejador sin uso `_randomButton`, todos los `print` y el código comentado de `main.gd` y `quadMeshShader.gdshader` eliminados. Quedan `quitButton` y dos variables locales en `_addVases`, inofensivas. | [Código] |
 | B19 | Baja | Recursos sin uso y archivos `.import` huérfanos. | **Corregido** (rediseño del propietario, Tarea 10). | [Código] |
@@ -86,13 +86,12 @@ Respondidas el 2026-12-08 (`05_issues_and_recommendations_response.md`):
 | 4 | ¿Debe el interruptor aleatorio reiniciar al momento? | No, se mantiene el interruptor. |
 | 5 | ¿Salir en la escena final? | Quit sale de la app; reset vuelve al inicio. |
 | 6 | ¿Debe verse la etiqueta de resultado? | No; se sustituirá o eliminará más adelante. |
-| 7 | ¿Pausar el vídeo a los 8 s es intencionado? | Sí; el vídeo es una solución provisional. |
+| 7 | ¿Pausar el vídeo a los 8 s es intencionado? | Sí; el vídeo era una solución provisional, sustituida por la escena final 3D el 2026-12-25 (Tarea 24). |
 
 Aún abiertas:
 
 1. ¿Qué debe ofrecer el botón de ajustes (sonido, idioma, ayuda)?
-2. ¿Qué sustituirá al vídeo en la escena final?
-3. ¿Cuándo se debe preparar la compilación para la tienda (paquete de publicación, AAB, ambas ABI)?
+2. ¿Cuándo se debe preparar la compilación para la tienda (paquete de publicación, AAB, ambas ABI)?
 
 ## 5. Recomendaciones (solo orientativas)
 
@@ -113,7 +112,7 @@ Nada de esto está autorizado hasta que el propietario lo elija como tarea.
 
 ### 5.3 Mantenibilidad
 
-1. **Hecho (Tarea 14):** pruebas del proyecto en `app/tests/` (12 pruebas, un único lanzador; documento 04 §12). Ejecutarlas antes de cada publicación (playbook §8).
+1. **Hecho (Tarea 14):** pruebas del proyecto en `app/tests/` (23 pruebas desde la Tarea 24, un único lanzador; documento 04 §12). Ejecutarlas antes de cada publicación (playbook §8).
 2. Hacer repetible la importación del Guardián (B28): un pequeño script headless de Godot en el proyecto que copie la malla y las animaciones de `nimGuardian.glb` a `guardian.tscn`, o una escena heredada del `.glb`.
 3. Limpiar las reglas de LFS (B29) en un momento oportuno.
 4. Añadir localización (EN/ES) cuando se añadan textos visibles para el usuario (playbook §8).

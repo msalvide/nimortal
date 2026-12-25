@@ -837,3 +837,12 @@ Task 24: user check of both changes; decision about the old video; then docs EN/
 
 **Resume point**
 Task 24: user check of the Guardian; decision about the black band; then docs EN/ES, `appStatus.md`, push, close.
+
+**Update (2026-12-25, black band and documentation)**
+- Guardian position approved (user). Black band: `Blender/tools/fix_lintel_band.py` paints shaded sandstone on the back of the lintel top and on the niche floor in `templeMaterial.png`; only those two places change (checked by comparing the pictures). It must run once after every temple bake. Images: `drafts/guardian_black_band_fixed.png`, `guardian_black_band_a11.png`.
+- 23 tests pass; A11 (`build/nimortal-task24e.apk`, installed): game 57 to 59 fps, no errors in the log.
+- Documentation EN/ES (01, 02, 04, 05, 06, README) and `appStatus.md` updated for Task 24.
+- Untracked, not in Git: the three scene files `Blender/finalScene_cave_*.blend` (15 MB each); `v3_lens45` is the one in the game and can be rebuilt with the commands of document 04 section 8.
+
+**Resume point**
+Task 24: user check of the black band; then close the task and push.

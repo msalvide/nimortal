@@ -46,12 +46,13 @@ Pantalla: viewport base de 1280 × 720, `stretch/mode = "viewport"`, aspecto `ex
 | Propietario | Material | Textura | Etiqueta |
 |---|---|---|---|
 | Vasija (`vase.tscn`) | `StandardMaterial3D`, sin sombreado, **local a la escena** | `vaseMaterial.png` 1024² | [Código] |
-| Templo (`temple.tscn`) | sin sombreado | `templeMaterial.png` 1024² (horneado con Cycles, iluminación incluida; Tarea 16) | [Código] |
+| Templo (`temple.tscn`) | sin sombreado | `templeMaterial.png` 1024² (horneado con Cycles, iluminación incluida; Tarea 16). La parte trasera del dintel y el suelo del nicho los pinta `fix_lintel_band.py`: están a la misma altura y el horneado los dejaba negros (Tarea 24) | [Código] |
 | Puertas del templo (`templeDoor.tscn`) | sin sombreado; puerta derecha `uv1_offset` 0.5 (`temple.tscn`) | `templeDoorMaterial.png` 512 × 1024, los frentes de las dos puertas lado a lado (horneado con Cycles por `bake_doors.py`; Tarea 17) | [Código] |
 | Escalinata | sin sombreado | `stairsMaterial.png` 1024² | [Código] |
 | Tarjeta de la montaña (en `main.tscn`) | sin sombreado | `mountainMaterial.png` 2048² (render desde la cámara de juego; Tarea 16) | [Código] |
 | Cabeza, casco y collar del Guardián | sin sombreado | `guardianMaterial.png`, `helmetMaterial.png`, `neckdressMaterial.png`, 1024² cada una (Tarea 23: mármol blanco, vetas cálidas, símbolos tallados en naranja; `bake_guardian.py`) | [Código] |
 | `mountainEntry` / `entryLight` | negro sin sombreado / blanco sin sombreado | — | [Código] |
+| Escena final: cueva, accesorios, estatuas | `projected_bake.gdshader`, sin sombreado | `finalScene_cave.png`, `finalScene_props.png`, `finalScene_statues.png`, 2048 × 1024 cada una (sección 8) | [Código] |
 
 ### 4.2 Shaders de contorno (`selectObjectShader.gdshader`, `outline_solver.gdshader`)
 
@@ -69,7 +70,7 @@ El alfa de `outline_color` (0,49) no se usa: el shader solo escribe `ALBEDO`, as
 Un shader `spatial`, `unshaded`, en un quad por vasija (`fatuo`), con un `ShaderMaterial` **local** por vasija (Tarea 6). [Código]
 
 - **Billboard alrededor del eje vertical** (Tarea 6, B24): `MODELVIEW_MATRIX` se reconstruye solo a partir de la posición y la escala del modelo, como el "Y-Billboard" de Godot. Por eso la rotación aleatoria de la vasija no gira la llama, y la llama se mantiene vertical. [Código] [Prueba]
-- **Llama:** una textura de ruido desplazada con `fire_time` (que controla `vase.gd`), con forma dada por una curva de máscara y `fire_filter`/`fire_power`, coloreada entre `edge_color` y `base_color`. Desde la Tarea 15 el contorno es cónico: `cone_base_width` 1.3 en la base, `cone_top_width` 0.6 en la punta (propietario, 2026-12-17). [Código] [Prueba] Desde la Tarea 16 el borde lateral es suave (propietario, 2026-12-19, versión 2 de 3): `edge_brightness` 1.0 mantiene el color brillante hasta el borde (la máscara lo oscurecía mientras la opacidad seguía casi completa, lo que dibujaba un borde violeta oscuro) y `edge_fade` 0.5 desvanece la opacidad en la mitad exterior de la máscara. Ambos valen 0 por defecto (el aspecto anterior). Sin coste medible en el A11 (47,6 → 47,3 fps). [Código] [Prueba]
+- **Llama:** una textura de ruido desplazada con `fire_time` (que controla `vase.gd`), con forma dada por una curva de máscara y `fire_filter`/`fire_power`, coloreada entre `edge_color` y `base_color`. Desde la Tarea 15 el contorno es cónico: `cone_base_width` 1.3 en la base, `cone_top_width` 0.6 en la punta (propietario, 2026-12-17). [Código] [Prueba] Desde la Tarea 16 el borde lateral es suave (propietario, 2026-12-19, versión 2 de 3): `edge_brightness` 1.0 mantiene el color brillante hasta el borde (la máscara lo oscurecía mientras la opacidad seguía casi completa, lo que dibujaba un borde violeta oscuro) y `edge_fade` 0.5 desvanece la opacidad en la mitad exterior de la máscara. Ambos valen 0 por defecto (el aspecto anterior). Sin coste medible en el A11 (47,6 → 47,3 fps). [Código] [Prueba] Desde la Tarea 24 el 8 % inferior de la llama se estrecha hasta la boca (`base_pinch` 0.25, `base_pinch_height` 0.08) y el quad está 0,08 más bajo, así que no se ve hueco entre el borde y el fuego. [Código] [Prueba]
 - **Disolución:** `dissolve_amount` 0 = fuego completo, 1 = sin fuego; `dissolve_invert` elige el sentido (encender o apagar). Desde la Tarea 15 el corte de abajo arriba se mezcla con un patrón aleatorio fijo por vasija (`fade_random` 0.5, `fade_noise_scale` 1.5, `fade_seed` puesto por `vase.gd`) con bordes suaves (`dissolve_softness` 0.3), así que desaparecen manchas suaves mientras el apagado sube. `vase.gd` lo mueve durante 1,0 s (antes 1,5 s) y frena la llama a medida que se desvanece. Todos los valores los eligió el propietario el 2026-12-17 a partir de imágenes comparativas. [Código] [Prueba]
 
 ## 5. Fuego (historia)
@@ -78,7 +79,7 @@ El fuego de partículas (`GPUParticles3D`, 400 partículas por vasija) se abando
 
 ## 6. Mallas y tamaños de los archivos de escena
 
-Las mallas están incrustadas en los `.tscn`, salvo el templo tallado y la tarjeta del acantilado (Tarea 16) y la puerta del templo (Tarea 17), que son archivos OBJ en `app/meshes/carved/` creados por `Blender/tools/bake_carved.py` y `bake_doors.py`. El símbolo del templo en el muro sobre el Guardián se quitó en la Tarea 17 (`SYMBOL_ON = False` en `build_carved_poc.py`): ahora está en las puertas. Tarea 22: la fachada lleva las inscripciones y figuras del propietario (`templeInscriptions.png`, `templeWalls.png`, mapas UV hechos a mano), y sus 18 agujeros cuadrados al azar se cambiaron por 4 fijos (0,276 m, alineados con la parte alta de los canales de los mástiles). Los triángulos se leen de los archivos de escena y OBJ (solo la malla de render). [Código] Tarea 23: el casco y el collar del Guardián son archivos OBJ en `app/meshes/guardian/` creados por `bake_guardian.py`.
+Las mallas están incrustadas en los `.tscn`, salvo el templo tallado y la tarjeta del acantilado (Tarea 16) y la puerta del templo (Tarea 17), que son archivos OBJ en `app/meshes/carved/` creados por `Blender/tools/bake_carved.py` y `bake_doors.py`. El símbolo del templo en el muro sobre el Guardián se quitó en la Tarea 17 (`SYMBOL_ON = False` en `build_carved_poc.py`): ahora está en las puertas. Tarea 22: la fachada lleva las inscripciones y figuras del propietario (`templeInscriptions.png`, `templeWalls.png`, mapas UV hechos a mano), y sus 18 agujeros cuadrados al azar se cambiaron por 4 fijos (0,276 m, alineados con la parte alta de los canales de los mástiles). Los triángulos se leen de los archivos de escena y OBJ (solo la malla de render). [Código] Tarea 23: el casco y el collar del Guardián son archivos OBJ en `app/meshes/guardian/` creados por `bake_guardian.py`. Tarea 24: la escena final usa tres archivos OBJ en `app/meshes/finalScene/` (sección 8).
 
 | Elemento | Archivo (tamaño) | Triángulos | Instancias | Total |
 |---|---|---|---|---|
@@ -104,7 +105,10 @@ Límite conocido de la cabeza low-poly (Tarea 9): el interior de la boca abierta
 | `Blender/Nimortal.blend` | La escena completa, con los modelos low-poly y las texturas horneadas (propietario). |
 | `Blender/guardian.blend` | Solo el Guardián, cabeza densa original: 143.820 triángulos, 51 shape keys ARKit, acciones NLA `win`/`lose` (84 fotogramas a 24 fps = 3,5 s), sin texturas (propietario). |
 | `Blender/guardian_lowpoly.blend` | Salida de `decimate_guardian.py`: 20.000 triángulos, 10.047 vértices, 20 shape keys, NLA `win`/`lose`. |
-| `Blender/NimortalCarved.blend` | Templo tallado y acantilado (Tareas 16, 17 y 22) y, desde la Tarea 23, la referencia del Guardián (cabeza densa, casco, collar) con sus materiales de mármol blanco: fuente del templo, la tarjeta del acantilado, las puertas y el Guardián horneados (`bake_carved.py`, `bake_doors.py`, `bake_guardian.py`). La fachada está editada a mano (mapas UV de las inscripciones del propietario; agujeros movidos una vez con `facade_holes.py`, Tarea 22): `build_carved_poc.py` rechaza la construcción completa o `--temple-only` sin `--force`, que reconstruirían la fachada y perderían ese trabajo. `--cliff-only` y `--ground-only` siguen funcionando. |
+| `Blender/NimortalCarved.blend` | Templo tallado y acantilado (Tareas 16, 17 y 22) y, desde la Tarea 23, la referencia del Guardián (cabeza densa, casco, collar) con sus materiales de mármol blanco: fuente del templo, la tarjeta del acantilado, las puertas y el Guardián horneados (`bake_carved.py`, `bake_doors.py`, `bake_guardian.py`). Después de cada `bake_carved.py`, ejecutar una vez `fix_lintel_band.py` (Tarea 24). La fachada está editada a mano (mapas UV de las inscripciones del propietario; agujeros movidos una vez con `facade_holes.py`, Tarea 22): `build_carved_poc.py` rechaza la construcción completa o `--temple-only` sin `--force`, que reconstruirían la fachada y perderían ese trabajo. `--cliff-only` y `--ground-only` siguen funcionando. |
+| `Blender/finalScene_reference_01.blend` | Los dos cuerpos base (hombre, mujer) con sus rigs, casco, gorro alto y collares (propietario; Human Base Meshes de Blender). |
+| `Blender/finalScene_male_pose1_v3.blend`, `finalScene_male_pose2.blend`, `finalScene_female_pose1.blend`, `finalScene_female_pose2.blend` | Las cuatro estatuas vestidas, creadas por `build_statue_robes.py` y aprobadas por el propietario (Tarea 24). |
+| `Blender/final_scene_bake/` | Resultado de `bake_final_scene.py`: imágenes, mallas y `projector.json` (valores de la cámara). |
 | `Blender/textures/` | Texturas horneadas; `textures/images/` guarda las imágenes de inscripciones y figuras del propietario. |
 
 Herramientas (Blender 5.3, headless; Tarea 9): [Código] [Prueba]
@@ -139,13 +143,33 @@ Recursos de las páginas de ayuda (Tarea 20, 2026-12-24): [Código] [Prueba]
 | `app/images/hand.png` | propietario | Mano dibujada sobre la vasija. |
 | `app/fonts/GrenzeGotisch-VariableFont_wght.ttf` + `OFL.txt` | fuente elegida por el propietario; SIL Open Font License 1.1 | Solo la usan las páginas de ayuda. `OFL.txt` va en el APK (`include_filter`). |
 
-## 8. Vídeo
+## 8. Escena final (Tarea 24)
 
-| Archivo | Códec | Resolución | Fotogramas/s | Duración | Usado |
-|---|---|---|---|---|---|
-| `videos/0001-0240.ogv` | Theora | 1280 × 720 | 24 fps | 10,0 s (240 fotogramas) | sí, `finalScene` |
+Una cueva con cuatro estatuas alrededor de una fuente de luz, en 3D en vivo y sin luces. Sustituyó al vídeo `0001-0240.ogv`, borrado el 2026-12-25 (sigue en el historial de Git). [Código] [Prueba]
 
-El temporizador de `finalScene` pausa la reproducción a los 8 s, a propósito (propietario, 2026-12-08). El propietario considera el vídeo una solución provisional para la escena final. [Código]
+**Cómo funciona.** La cámara se mueve menos de medio metro, así que Blender renderiza cada capa una sola vez desde un punto intermedio (el proyector), y `projected_bake.gdshader` vuelve a proyectar la imagen sobre una malla reducida. Las mallas no necesitan UV. La imagen solo es correcta cerca de este recorrido de cámara. Frente a la escena completa de Blender, el 0,12 % y el 0,17 % de los píxeles difieren más de un 12 % al principio y al final del movimiento. [Código] [Prueba]
+
+| Capa | Malla (`app/meshes/finalScene/`) | Triángulos | Imagen (`app/textures/`) |
+|---|---|---|---|
+| Cueva | `cave.obj` (208 KB) | 6.000 | `finalScene_cave.png` |
+| Base de la fuente, suelo, pedestales, rocas | `props.obj` (352 KB) | 8.999 | `finalScene_props.png` |
+| Cuatro estatuas | `statues.obj` (1,3 MB) | 32.000 | `finalScene_statues.png` |
+| Columna de luz | un rectángulo | 2 | ninguna: `fountain_light.gdshader` calcula borde de cristal, neblina y halo |
+| Destellos | 700 rombos en una malla, creada por código | 1.400 | ninguna: `fountain_sparkles.gdshader` |
+
+Para volver a crearla (Blender 5.3, headless), en este orden: [Código]
+
+```text
+blender -b Blender/finalScene_reference_01.blend --python Blender/tools/build_statue_robes.py -- <pose> <out.blend> <render folder> [cloth.blend]
+blender -b Blender/finalScene_<pose>.blend --python Blender/tools/statue_join.py -- <name> <statue folder>/<name>.blend <triangles>
+blender -b --factory-startup --python Blender/tools/build_final_scene.py -- <statue folder> <scene.blend> <render folder> 100 45
+blender -b --factory-startup <scene.blend> --python Blender/tools/bake_final_scene.py -- Blender/final_scene_bake
+```
+
+- `<pose>` es `male_pose1`, `male_pose2`, `female_pose1` o `female_pose2`; las poses están en `statue_poses.py`. El archivo de escena del tercer paso no está en Git: se construye a partir de las estatuas.
+- Después, copiar las imágenes y mallas de `Blender/final_scene_bake/` a `app/textures/finalScene_*.png` y `app/meshes/finalScene/`. Si cambió la cámara o la lente, copiar los valores de `projector.json` a los tres materiales, la cámara y `finalScene.gd`; `test_final_scene.gd` falla si no coinciden.
+- Aspecto (propietario, 2026-12-25): luz blanca fría, roca gris, estatuas entre mármol blanco y piedra envejecida, vetas tenues solo en las túnicas, suelo mojado, sin estalagmitas. Los colores, el brillo y la velocidad de los destellos se cambian en Godot (documento 02 §3.7).
+- Lecciones: en el renderizador Compatibility, `blend_add` suma ALBEDO directamente a los colores de la pantalla, así que el shader de luz calcula él mismo la diferencia. Con unidades físicas de luz activadas, el fondo se multiplica por 30.000 salvo que `background_intensity` sea 1.
 
 ## 9. Rendimiento (medido)
 
@@ -162,6 +186,7 @@ Teléfono de referencia: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 5
 | 2026-12-17 (Tarea 10) | Archivos sin uso eliminados | 60 fps (límite) | 5,5 / 5,5 / 5,3 s | 78 MB |
 | 2026-12-17 (Tarea 13) | Imágenes de UI importadas a 256 px | no medido | no medido | 57 MB |
 | 2026-12-19 (Tarea 16) | Templo tallado, tarjeta del acantilado 2048², cámara acercada, 3D al 75 %, borde suave del fuego | 47,3 fps (escena completa) | ≈ 5,1 s (5,23 / 5,23 / 4,84) | 58,4 MB |
+| 2026-12-25 (Tarea 24) | Escena final 3D en lugar del vídeo | juego 57–59 fps, escena final 60 fps (51 y 53 en sus dos primeros segundos), leídos con `--print-fps` | no medido | 57,8 MB |
 
 Arranque en frío = desde la línea "Start proc" hasta la primera línea "reset" de Godot en `logcat` (hasta la Tarea 10). Ese `print` se eliminó en la Tarea 14 (B18); desde la Tarea 16 la marca final es `OnGodotMainLoopStarted` (`logcat -v epoch`), que llega un poco antes, así que las dos series son parecidas pero no idénticas. El renderizador Mobile era aproximadamente la mitad de rápido y arrancaba en 16,8 s (Tarea 4). [Prueba]
 
@@ -189,7 +214,7 @@ Resultado en el A11, 2026-12-19 (Tarea 16, 3D al 75 %, cámara acercada, borde s
 | Compilación Gradle | aún no se usa (APK de depuración simple) | [Código] |
 | Filtro de exportación | `all_resources`; "Android debug" incluye además `fonts/OFL.txt` (Tarea 20) | [Código] |
 | Exportación headless | `Godot_v4.5.1-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<nombre>.apk`, con el editor cerrado | [Prueba] |
-| Fotogramas/s sin código | `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotApp --esa command_line_params --print-fps` | [Prueba] |
+| Fotogramas/s sin código | `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotApp --esa command_line_params --print-fps`. Para abrir una escena directamente, usar `"--print-fps,--scene,res://scenes/finalScene.tscn"` como valor. | [Prueba] |
 
 ## 11. Audio
 
@@ -201,8 +226,8 @@ No hay audio: ni archivos de audio, ni nodos `AudioStreamPlayer`, ni disposició
 |---|---|---|
 | Godot | 4.5.1 estable. Versiones 4.x más nuevas pueden convertir el proyecto al abrirlo. | [Código] |
 | Ruta del proyecto | Abrir `app/project.godot` (el proyecto Godot está en `app/`). | [Código] |
-| Código fuente | `git clone` del repositorio privado más `git lfs pull` (imágenes, vídeo, `.glb`, `.blend`, `guardian.tscn` están en LFS). | [Código] |
-| Disco | ≈ 55 MB para `app/` sin la caché; la primera apertura lo importa todo y crea `.godot/` (≈ 940 MB). | [Código] |
+| Código fuente | `git clone` del repositorio privado más `git lfs pull` (imágenes, `.glb`, `.blend`, `guardian.tscn` están en LFS). | [Código] |
+| Disco | ≈ 60 MB para `app/` sin la caché; la primera apertura lo importa todo y crea `.godot/` (≈ 940 MB). | [Código] |
 | Blender | 5.3, solo para cambiar el arte o ejecutar las herramientas del Guardián. | [Código] |
 | Plugins/addons externos | Ninguno. | [Código] |
 | Android | JDK 17, SDK de Android y keystore de depuración en los ajustes del editor de Godot; plantillas de exportación de Godot 4.5.1. | [Prueba] |
@@ -221,6 +246,6 @@ El playbook se escribió para *Join the Points!* (Godot 4.7.2); los §9–§10 s
 | Ambas ABI para la tienda | Aún no (solo `armeabi-v7a`, para el A11). |
 | Declaración de orientación horizontal en el manifiesto | A comprobar al preparar la compilación para la tienda. [No verificado] |
 | Textos EN + ES con prueba de traducción | Aún no: los únicos textos (`YOU WIN`/`YOU LOSE`) están ocultos. |
-| Pruebas headless en `app/tests/` | Sí desde la Tarea 14: 17 pruebas desde la Tarea 19 (solver, fin de partida, reset, UI), un único lanzador: `<godot> --headless --path app -s res://tests/run_tests.gd` (código de salida 1 si algo falla; ≈ 47 s). Se ejecutan antes de cada publicación. |
+| Pruebas headless en `app/tests/` | Sí desde la Tarea 14: 23 pruebas desde la Tarea 24 (solver, fin de partida, reset, UI, ajustes, ayuda, escena final), un único lanzador: `<godot> --headless --path app -s res://tests/run_tests.gd` (código de salida 1 si algo falla; ≈ 47 s). Se ejecutan antes de cada publicación. |
 | AdMob, anuncios cada 4 tableros | Previsto en `appStatus.md`; sin código. |
 | Versión del motor | 4.5.1 aquí frente a 4.7.2 en el playbook. |
