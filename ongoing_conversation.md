@@ -791,3 +791,11 @@ Task 24: user review of `drafts/cave_baked_start.png` and `cave_baked_end.png`; 
 
 **Resume point**
 Task 24: user check on the A11 (win a game, watch the ending); decision about the old video; then docs EN/ES and `appStatus.md`.
+
+**Update (2026-12-25, user's revision of the final scene)**
+- User, before approving: remove or shrink the marked stalagmites (`drafts/cave_draft_end_revision.png`); try cooler tones and light as in `finalScene_v02.mp4`; stronger perspective from below as in the clip.
+- Lens of the clip, estimated from the lean of the front male and the horizon in `fotograma1.jpeg`: vertical view about 59 degrees, tilt about 13 degrees, camera about 3 m from the fountain (ours: 35, 7.5, 5.4 m).
+- Seven test renders without the stalagmites, half size: `drafts/light_lens_variants.png` and `drafts/variant_*.png` (untracked). Game and Blender scripts not changed.
+
+**Resume point**
+Task 24: user's choice of lens, light, stone and stalagmites; then new bake, Godot update, A11 check.
