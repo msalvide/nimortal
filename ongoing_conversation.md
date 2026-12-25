@@ -754,3 +754,13 @@ Task 24: user review of the three new statues and the open answers; then session
 
 **Resume point**
 Task 24, session 2: user's choices for the cave (colour, detail, sparkles, statue stone, committing the models); then cave, fountain base and floor; then reduce and bake.
+
+**Update (2026-12-25, cave draft)**
+- Decisions (user): all recommendations for session 2 (see `TASKS.md` Task 24). Statue models and reference file committed (LFS, `4192d8e`).
+- New `Blender/tools/statue_join.py` (dressed statue to one mesh, about 65,000 triangles for the draft) and `Blender/tools/build_final_scene.py` (cave, fountain, floor, lights, two cameras; 50 s with both full-size renders).
+- Camera: vertical view 35 degrees, height about 0.4 m, looking up 7 degrees; start 5.40 m and end 5.85 m from the fountain. Derived from the statue sizes in `fotograma1/2.jpeg` (an estimate). Rendered at 1560 x 720 (A11 screen).
+- Files (untracked): `Blender/finalScene_cave_draft.blend`, `drafts/cave_draft_start.png`, `drafts/cave_draft_end.png`.
+- Seen by Claude: veins cross some faces; stalagmites look like small fir trees; sparkles more yellow than orange. The draft is a Cycles render, not the game: triangles and frame rate not checked.
+
+**Resume point**
+Task 24, session 2: user review of the cave draft; then the corrections, reduction and bake.
