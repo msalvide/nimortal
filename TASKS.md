@@ -1109,12 +1109,14 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 - 2026-12-25 (user): the three other statues approved; female cap lowered and widened to cover the scalp; `female_pose1` keeps the raised index, relaxed right hand closed; helmet stays open at the back; placement: both `pose1` in front, both `pose2` behind; old test files deleted.
 - 2026-12-25 (user): cave in warm sandstone, dark at the edges; statues in the Guardian's white marble with warm veins; orange-gold light and sparkles; wet floor with the reflection painted into the texture; stalactites, a few stalagmites and loose rocks; statue models and reference file committed to Git (LFS).
 - 2026-12-25 (user): the camera moves towards the fountain. In the clip the first frame is `fotograma2.jpeg` (far) and the last is `fotograma1.jpeg` (near).
+- 2026-12-25 (user): cave draft approved with corrections (veins, stalagmites, sparkle colour); veins on the robes, almost none on faces and arms; camera move of 45 cm; walls slightly brighter; push to GitHub.
 
 ## Plan (to confirm)
 
 - [x] Session 1, first step: one test robe on the male body, reviewed by the user (`male_pose1` v3 approved, 2026-12-25).
 - [x] `male_pose2`, `female_pose1`, `female_pose2` dressed and approved (2026-12-25).
 - [x] Session 1: robes (cloth simulation on each posed body, applied) and poses for four statues.
-- [x] Session 2, first step: cave draft with the four statues, both camera positions (2026-12-25); user review pending.
+- [x] Session 2, first step: cave draft with the four statues, both camera positions (2026-12-25); approved by the user with corrections.
+- [x] Session 2, second step: corrections, reduced meshes (47,000 triangles) and baked textures (2026-12-25); user review of the baked images pending.
 - [ ] Session 2: cave, fountain base, floor; decimate statues (≈ 8,000 tris each) and bake.
 - [ ] Session 3: `finalScene.tscn` in 3D: camera move, fountain shader, fade and reset button kept; A11 frame-rate check; docs.

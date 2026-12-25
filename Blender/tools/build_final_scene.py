@@ -164,7 +164,7 @@ def spike(name, at, length, radius, down, mat, lumpy):
     for k in range(49):
         t = k / 48
         r = radius * ((1 - t) ** (1.25 if down else .42)) * (1 + lumpy * sin(t * length * 24 + seed) * (1 - t))
-        if not down: r *= 1 + .16 * (1 - (t * length * 7 + seed) % 1)
+        if not down: r *= 1 + .22 * noise.noise(Vector((t * length * 6, seed, 0)))
         prof.append((max(r, .003), 0 if not k else t * length))
     lean = Vector((random.uniform(-.06, .06), random.uniform(-.06, .06), 0))
     def bend(v):
@@ -185,7 +185,7 @@ def formations(shell, mat):
     for k, (x, y, h, r) in enumerate(((-3.25, .3, 1.05, .24), (-2.95, -.35, .5, .15), (-3.3, 1.7, .8, .2), (3.3, .5, .9, .22), (3.0, -.3, .42, .14),
                                       (3.25, 1.9, .7, .18), (-2.62, -2.75, .75, .2), (-2.36, -2.95, .34, .11), (2.7, -2.7, .55, .17), (2.45, -2.95, .26, .1),
                                       (-.75, 3.35, .45, .13), (.7, 3.45, .6, .15))):
-        spike(f'stalagmite_{k}', (x, y, -.03), h, r, False, mat, .16)
+        spike(f'stalagmite_{k}', (x, y, -.03), h, r, False, mat, .03)
 
 
 def hypot2(x, y):
@@ -216,7 +216,7 @@ def fountain(stone):
     lathe('fountain_disc', [(0, .035), (1.02, .035), (1.05, .02), (1.05, -.05)], 96, stone)
     lathe('fountain_base', [(0, .32), (.49, .32), (.51, .30), (.51, .18), (.60, .18), (.62, .16), (.62, 0)], 96, stone)
     shell = lathe('fountain_shell', [(.44, .32), (.40, 5.6)], 96, glow('fountain_glass', 1.1, 5.0), True)
-    core = lathe('fountain_core', [(.36, .32), (.32, 5.6)], 64, glow('fountain_haze', .22, halo=.8), True)
+    core = lathe('fountain_core', [(.36, .32), (.32, 5.6)], 64, glow('fountain_haze', .11, halo=.8), True)
     halo = lathe('fountain_halo', [(1.15, .0), (1.15, 5.6)], 64, glow('fountain_aura', .13, halo=5.0), True)
     V, F = [], []
     for k in range(1000):                          # sparkles: small rhombs turned to the camera
@@ -224,7 +224,7 @@ def fountain(stone):
         z = .36 + 4.9 * random.random() ** 1.15; s = random.uniform(.012, .034); x, y = r * cos(a), r * sin(a); w = s * random.uniform(.45, .7)
         i = len(V); V += [(x - w, y, z), (x, y, z - s), (x + w, y, z), (x, y, z + s)]; F.append((i, i + 1, i + 2, i + 3))
     m, nt, N = nodes('fountain_sparkle')
-    nt.links.new(N('Emission', Color=(1, .42, .09, 1), Strength=2.2).outputs[0], N('OutputMaterial').inputs['Surface'])
+    nt.links.new(N('Emission', Color=(1, .36, .055, 1), Strength=1.25).outputs[0], N('OutputMaterial').inputs['Surface'])
     sp = obj('fountain_sparkles', V, F, m, False)
     for o in (shell, core, halo, sp):
         o.visible_shadow = False; o.visible_diffuse = False
@@ -239,7 +239,7 @@ def lights():
     o = bpy.data.objects.new('fill', l); o.location = (0, -6.2, 3.6); sc.collection.objects.link(o)
     o.rotation_euler = (Vector((0, 0, 1.0)) - o.location).to_track_quat('-Z', 'Y').to_euler()
     w = bpy.data.worlds.new('cave'); sc.world = w; w.use_nodes = True
-    w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .33, .2, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .02
+    w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .33, .2, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .035
 
 
 # ---------------------------------------------------------------- statues, cameras, render
@@ -251,7 +251,9 @@ def statues(stone):
         ref = bpy.data.objects.new('veins_' + name, None); sc.collection.objects.link(ref)
         ref.parent = o; ref.scale = (1.2, 1.2, 1.2)
         gm.REF = ref.name
-        o.data.materials.clear(); o.data.materials.append(gm.build(name, 1.0, None))
+        for s in o.material_slots:                 # veins on the robes, almost none on face and arms
+            skin = s.material.name.startswith('skin')
+            s.material = gm.build(name + ('_skin' if skin else '_robe'), .10 if skin else 1.0, None)
         p = lathe('plinth_' + name, [(0, .07), (.44, .07), (.46, .055), (.46, -.05)], 64, stone); p.location = (x, y, 0)
 
 
@@ -276,7 +278,7 @@ def render():
     sc.camera = bpy.data.objects['cam_start']
 
 
-wall = rock('cave_sandstone', (.17, .095, .045), (.55, .36, .19))
+wall = rock('cave_sandstone', (.23, .13, .062), (.72, .48, .26))
 shell = cave(wall); log('cave')
 floor(rock('cave_floor', (.13, .08, .045), (.36, .24, .135), wet=True))
 formations(shell, wall); rocks(wall)

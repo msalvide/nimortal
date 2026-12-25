@@ -1,0 +1,31 @@
+{
+ "position": [
+  0.0,
+  0.395,
+  5.625
+ ],
+ "pitch_up_deg": 7.25,
+ "tan_half": [
+  0.808052,
+  0.404026
+ ],
+ "view_fov_deg": 35.0,
+ "cameras": {
+  "cam_start": {
+   "position": [
+    0.0,
+    0.42,
+    5.85
+   ],
+   "pitch_up_deg": 7.0
+  },
+  "cam_end": {
+   "position": [
+    0.0,
+    0.37,
+    5.4
+   ],
+   "pitch_up_deg": 7.5
+  }
+ }
+}

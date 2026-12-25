@@ -768,3 +768,14 @@ Task 24, session 2: user review of the cave draft; then the corrections, reducti
 **Correction (2026-12-25, camera direction)**
 - User: the movement goes towards the fountain; the names of the two draft images were swapped. Checked against `drafts/finalScene_v02.mp4`: first frame = `fotograma2.jpeg` (far), last frame = `fotograma1.jpeg` (near). The entry above has it the wrong way round: start is 5.85 m and end is 5.40 m from the fountain.
 - Swapped in `build_final_scene.py`, `finalScene_cave_draft.blend` (camera names) and the two draft images.
+
+**Update (2026-12-25, corrections and bake)**
+- Decisions (user): 1A, 2A, 3A, 4A, 5A (see `TASKS.md` Task 24). Pushed up to `54400fa`.
+- Corrections done in `build_final_scene.py` and `statue_join.py`; scene saved as `Blender/finalScene_cave_v2.blend` (untracked).
+- New `Blender/tools/bake_final_scene.py`: the camera moves only 45 cm, so cave, props and statues are each rendered once from half way (2048 x 1024) and projected on reduced meshes: cave 6,000, props 9,000, statues 4 x 8,000 = 47,000 triangles, 3 textures, no UVs. Output in `Blender/final_scene_bake/`. The wet reflection is part of the cave texture.
+- Check: baked version against the full Cycles scene, both camera ends: 0.14 % and 0.18 % of the pixels differ by more than 12 %, mainly floor reflections and statue edges.
+- Limit: the pictures are right only near this camera path; a longer or sideways move needs a new bake.
+- Not checked: Godot, A11 frame rate.
+
+**Resume point**
+Task 24: user review of `drafts/cave_baked_start.png` and `cave_baked_end.png`; then session 3, `finalScene.tscn` in Godot.

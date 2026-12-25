@@ -9,9 +9,12 @@ name, out, tris = sys.argv[sys.argv.index('--') + 1:][:3]
 sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get()
 cx = -.61 if name.startswith('male') else .503
 parts = []
+skin, robe = bpy.data.materials.new('skin'), bpy.data.materials.new('robe')   # skin gets almost no veins
 for o in [o for o in sc.objects if o.type == 'MESH' and not o.hide_render]:
     me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg)
     me.transform(Matrix.Translation((-cx, .03, 0)) @ o.matrix_world); me.materials.clear()
+    me.materials.append(skin if 'body' in o.name else robe)
+    me.polygons.foreach_set('material_index', [0] * len(me.polygons))
     n = bpy.data.objects.new(o.name + '_part', me); sc.collection.objects.link(n); parts.append(n)
     print('part', o.name, sum(len(p.vertices) - 2 for p in me.polygons), 'tris')
 with bpy.context.temp_override(active_object=parts[0], selected_editable_objects=parts, selected_objects=parts):
