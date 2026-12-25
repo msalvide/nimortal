@@ -1105,10 +1105,12 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 - 2026-12-25 (user): the base bodies are Blender's "Human Base Meshes" (CC0 according to CG Channel, 2023-06-28; the licence text in the bundle itself not checked).
 - 2026-12-25 (user): 2A plain robes, folds only, no motifs; 3A the female keeps the tall cap; 4A four poses, two per body, as in `fotograma1/2.jpeg`; 5A `finalScene_v02.mp4` moved from `app/videos/` to `drafts/`.
 - 2026-12-25 (user): four distinct poses. `male_pose1` as in `statue.jpeg` (right hand open on the chest, left arm raised, palm to the sky); `female_pose1` = the pose already in the file; proposed `male_pose2` (`male_pose2.png`: one arm relaxed, the other raised to the sky) and `female_pose2` (`female_pose2.png`: hands together in prayer), to confirm after the previews.
+- 2026-12-25 (user): `male_pose1` v3 approved (fingers together, smaller and deeper neckpiece, sash under it); poses of `male_pose2` and `female_pose2` fine.
 
 ## Plan (to confirm)
 
-- [ ] Session 1, first step: one test robe on the male body, reviewed by the user before the other three.
+- [x] Session 1, first step: one test robe on the male body, reviewed by the user (`male_pose1` v3 approved, 2026-12-25).
+- [x] `male_pose2`, `female_pose1`, `female_pose2` dressed (2026-12-25); user review pending.
 - [ ] Session 1: robes (cloth simulation on each posed body, applied) and poses for four statues.
 - [ ] Session 2: cave, fountain base, floor; decimate statues (≈ 8,000 tris each) and bake.
 - [ ] Session 3: `finalScene.tscn` in 3D: camera move, fountain shader, fade and reset button kept; A11 frame-rate check; docs.

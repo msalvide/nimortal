@@ -737,3 +737,13 @@ Task 24: user review of the hands, neckpiece and sash; open answers: placement, 
 
 **Resume point**
 Task 24: user approval of `male_pose1` v3; open answers: `female_pose1` hands, placement, helmet back, female cap; then dress `male_pose2` and the two female statues.
+
+**Update (2026-12-25, four statues dressed)**
+- User: `male_pose1` v3 approved; dress the other three.
+- `build_statue_robes.py` now takes the pose name; `male_pose1` rebuilt with it gives the approved views (1 pixel of difference). Females: sleeveless bodice over both shoulders, hanging from the bust to the belt; over-skirt hem mirrored.
+- Relaxed hands touched the skirts: left arm of `male_pose2` and right arm of the user's `female_pose1` moved outwards (about 4 cm at the hand for the latter); overlap now 0 mm.
+- Files (untracked): `Blender/finalScene_male_pose2.blend`, `finalScene_female_pose1.blend`, `finalScene_female_pose2.blend`; `drafts/four_statues.png`, `drafts/<pose>_robe.png` (for `male_pose1` the current one is `male_pose1_robe_v3.png`).
+- Unchanged, waiting for the user: female cap, helmet back, `female_pose1` fingers, placement, deletion of the two old test files.
+
+**Resume point**
+Task 24: user review of the three new statues and the open answers; then session 2 (cave, fountain base, floor; decimate statues to about 8,000 triangles each and bake).

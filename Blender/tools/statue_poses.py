@@ -112,7 +112,16 @@ def fit_collar(who):
 def pose(name):
     who = WHO[name]; fit_collar(who); rig = bpy.data.objects[who['rig']]; cx = who['cx']
     if name == 'female_pose1':
-        return who                                 # as posed by the user in the reference file
+        # as posed by the user in the reference file; hanging arm 4 cm away from the skirt
+        pb = rig.pose.bones
+        if pb['upper_arm_parent.R']['IK_FK'] < .5:
+            b = pb['hand_ik.R']; m = rig.matrix_world @ b.matrix
+            b.matrix = rig.matrix_world.inverted() @ Matrix.Translation((-.04, 0, 0)) @ m
+        else:
+            b = pb['upper_arm_fk.R']; m = rig.matrix_world @ b.matrix; h = Matrix.Translation(m.to_translation())
+            b.matrix = rig.matrix_world.inverted() @ h @ Matrix.Rotation(radians(5), 4, 'Y') @ h.inverted() @ m
+        bpy.context.view_layer.update()
+        return who
     L, R = Arm(rig, 'L'), Arm(rig, 'R')
     if name == 'male_pose1':                       # statue.jpeg
         z = 1.33
@@ -123,7 +132,7 @@ def pose(name):
     elif name == 'male_pose2':
         R.directions((-.76, -.32, .56), (-.06, -.14, 1))
         R.hand((-.04, -.05, 1), (.25, -1, 0))
-        L.directions((.17, .02, -1), (.09, -.13, -1))
+        L.directions((.25, .02, -1), (.15, -.13, -1))
         L.hand((.03, -.10, -1), (-1, .1, 0)); L.curl(8)
     elif name == 'female_pose2':
         y = front_y(who, cx, 1.18) - .10

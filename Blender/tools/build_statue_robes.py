@@ -1,13 +1,13 @@
-"""Task 24: dress the male statue (test robe) for the final scene.
+"""Task 24: dress one statue of the final scene.
 
-blender -b Blender/finalScene_reference_01.blend --python Blender/tools/build_statue_robes.py -- <out.blend> <render folder> [cloth.blend]
+blender -b Blender/finalScene_reference_01.blend --python Blender/tools/build_statue_robes.py -- <pose> <out.blend> <render folder> [cloth.blend]
 
 cloth.blend keeps the settled skirts (they do not depend on the arms): made if missing,
-reused if present. Delete it after changing the skirts or the legs.
+reused if present; one file per body. Delete it after changing the skirts or the legs.
 
 The source file is only read. Two pleated tubes (skirt, over-skirt) are settled with
-the cloth simulation; the sash is cut from the torso and folded by displacement.
-The statue faces -Y; its left side is +X.
+the cloth simulation; the upper part (sash or bodice) is cut from the torso and folded
+by displacement. The statue faces -Y; its left side is +X.
 """
 import bpy, bmesh, os, sys, time
 import numpy as np
@@ -16,16 +16,24 @@ from math import radians, pi
 from mathutils import Vector, noise
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from statue_poses import pose
+from statue_poses import WHO, pose
 
 ARGS = sys.argv[sys.argv.index('--') + 1:]
-OUT, RENDERS = ARGS[:2]
-CACHE = ARGS[2] if len(ARGS) > 2 else None
+NAME, OUT, RENDERS = ARGS[:3]
+CACHE = ARGS[3] if len(ARGS) > 3 else None
 T0 = time.time()
 sc = bpy.context.scene
-BODY = bpy.data.objects['GEO-body_male_realistic']
-HELMET, NECK = bpy.data.objects['helmet.001'], bpy.data.objects['neckdress.001']
-BELT_Z, HEM_Z = 1.13, 0.045
+W = WHO[NAME]
+MALE = NAME.startswith('male')
+BODY, CX = bpy.data.objects[W['body']], W['cx']
+EXTRAS = [bpy.data.objects[n] for n in W['extras']]
+NECK = bpy.data.objects[W['collar'][0]]
+# belt and hem heights; top of the cloth; height where it starts to follow the skin only;
+# point the folds fan out from (beside the neck); height and slope of the over-skirt hem
+if MALE:
+    BELT_Z, HEM_Z, TOP_Z, SPAN_Z, FAN, HEM2 = 1.13, .045, 1.63, 1.45, (.17, 1.68), (.50, .20, 35)
+else:
+    BELT_Z, HEM_Z, TOP_Z, SPAN_Z, FAN, HEM2 = 1.02, .040, 1.45, 1.27, (.13, 1.50), (.46, -.17, -35)
 ARM_GROUPS = ('upper_arm', 'forearm', 'hand', 'palm', 'thumb', 'f_index', 'f_middle', 'f_ring', 'f_pinky')
 
 
@@ -42,7 +50,7 @@ def frozen_body():
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(BODY.evaluated_get(dg), depsgraph=dg)
     me.transform(BODY.matrix_world)
-    o = bpy.data.objects.new('statue_male_body', me)
+    o = bpy.data.objects.new('statue_body', me)
     sc.collection.objects.link(o)
     idx = {g.index for g in BODY.vertex_groups if any(a in g.name for a in ARM_GROUPS)}
     arm = np.array([sum(g.weight for g in v.groups if g.group in idx) for v in me.vertices])
@@ -153,13 +161,13 @@ def sash(body, arm, torso, centre):
     me = body.data.copy(); bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
     wl = bm.verts.layers.float.new('arm')
     for v in bm.verts: v[wl] = arm[v.index]
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if arm[v.index] > .97 or not BELT_Z - .06 < v.co.z < 1.63], context='VERTS')
-    cx = -.61
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if arm[v.index] > .97 or not BELT_Z - .06 < v.co.z < TOP_Z], context='VERTS')
+    cx = CX
     # upper edge: from the left side of the neck down to the right ribs
     a, b = Vector((cx + .085, 0, 1.56)), Vector((cx - .19, 0, 1.20))
     d = (b - a).normalized(); n = Vector((-d.z, 0, d.x))
     if n.x < 0: n = -n
-    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=a - n * .05, plane_no=-n, clear_outer=True)
+    if MALE: bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=a - n * .05, plane_no=-n, clear_outer=True)
     # the neckpiece lies on top: the cloth ends inside the thickness of its wall
     wall = BVHTree.FromPolygons([NECK.matrix_world @ v.co for v in NECK.data.vertices], [p.vertices[:] for p in NECK.data.polygons])
     axis = Vector((NECK.location.x, NECK.location.y - .01, 0))
@@ -169,7 +177,7 @@ def sash(body, arm, torso, centre):
         return .03 if near[0] is None or far[0] is None else r - (near[3] + .4 - far[3]) / 2
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if outside(v.co) < -.025], context='VERTS')
     # keep the piece connected to the belly
-    seed = min(bm.verts, key=lambda v: (v.co - Vector((cx, -.15, 1.15))).length)
+    seed = min(bm.verts, key=lambda v: (v.co - Vector((cx, -.15, BELT_Z + .02))).length)
     seen, st = {seed}, [seed]
     while st:
         for e in st.pop().link_edges:
@@ -187,8 +195,25 @@ def sash(body, arm, torso, centre):
         if d < .004: v.co += nrm * (.004 - d)
     for _ in range(4):
         bmesh.ops.smooth_vert(bm, verts=bm.verts[:], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
-    for v in bm.verts:                             # cloth spans the hollows of belly and back
-        w = min(1, max(0, (1.45 - v.co.z) / .15)) * .85
+    if not MALE:                                   # bodice: hangs from the bust, gathered at the belt
+        th = np.linspace(-pi, pi, 121); zs = np.arange(SPAN_Z, BELT_Z - .07, -.01); prof, run = [], None
+        for z in zs:
+            h = hull_radius(torso, centre, z - .02, z + .02, th)
+            run = h if run is None else np.maximum(h, run)
+            k = min(1, max(0, (z - BELT_Z) / .09)); k = k * k * (3 - 2 * k)
+            prof.append(h + (run - h) * .85 * k)
+        prof = np.array(prof)
+        for v in bm.verts:
+            if v.co.z < SPAN_Z:
+                q = np.array(v.co[:2]) - centre
+                j = min(len(zs) - 1, int(round((SPAN_Z - v.co.z) / .01)))
+                k = np.interp(np.arctan2(q[1], q[0]), th, prof[j]) / np.hypot(*q)
+                w = min(1, (SPAN_Z - v.co.z) / .06)
+                if k > 1: v.co.x, v.co.y = centre + q * (1 + (k - 1) * w)
+        for _ in range(30):
+            bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if not v.is_boundary], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    for v in (bm.verts if MALE else ()):           # cloth spans the hollows of belly and back
+        w = min(1, max(0, (SPAN_Z - v.co.z) / .15)) * .85
         if w:
             q = np.array(v.co[:2]) - centre
             k = hull_radius(torso, centre, v.co.z - .02, v.co.z + .02, np.array([np.arctan2(q[1], q[0])]))[0] / np.hypot(*q)
@@ -199,10 +224,10 @@ def sash(body, arm, torso, centre):
     for _ in range(4):
         bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if not v.is_boundary], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
-    s = Vector((cx + .17, 0, 1.68))
     for v in bm.verts:
-        q = v.co - s
-        ang = np.arctan2(q.x, -q.z); dist = Vector((q.x, 0, q.z)).length
+        mirror = -1 if not MALE and v.co.x < cx else 1   # bodice: one fan from each shoulder
+        q = Vector(((v.co.x - cx) * mirror - FAN[0], 0, v.co.z - FAN[1]))
+        ang = np.arctan2(q.x, -q.z); dist = q.length
         ph = ang * 40 + 3 * noise.noise(v.co * 5) + (0 if v.co.y < 0 else 2)
         f = (.5 - .5 * np.cos(ph)) ** .8
         v.co += v.normal * (.012 + .016 * f * min(1, .1 + dist * 2.5))
@@ -215,7 +240,7 @@ def sash(body, arm, torso, centre):
     V, F = [v.co.copy() for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces]
     hole = [.60 - v[wl] for v in bm.verts]; bm.free()
     V, F, used = trim(V, F, [min(h, 1) if v.z > BELT_Z + .1 else 1 for h, v in zip(hole, V)])
-    V, F, _ = trim(V, F, [(v - a).dot(n) for v in V])
+    if MALE: V, F, _ = trim(V, F, [(v - a).dot(n) for v in V])
     V, F, _ = trim(V, F, [outside(v) for v in V])
     me = bpy.data.meshes.new('robe_sash'); me.from_pydata(V, [], F)
     o = bpy.data.objects.new('robe_sash', me); sc.collection.objects.link(o)
@@ -242,15 +267,15 @@ def render(objs):
     sc.render.engine = 'BLENDER_WORKBENCH'
     sh = sc.display.shading; sh.light = 'STUDIO'; sh.color_type = 'SINGLE'; sh.show_cavity = True; sh.show_shadows = True
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 640, 1100, 100
-    cam = sc.camera; cam.data.type = 'ORTHO'; cam.data.ortho_scale = 2.15; cam.rotation_mode = 'QUATERNION'
+    cam = sc.camera; cam.data.type = 'ORTHO'; cam.data.ortho_scale = 2.15 if NAME != 'male_pose2' else 2.5; cam.rotation_mode = 'QUATERNION'
     for n, d in {'front': (0, -1), 'right': (-.75, -.66), 'left': (.75, -.66), 'back': (.3, 1)}.items():
         v = Vector((*d, .05)).normalized()
-        cam.location = Vector((-.61, 0, 1.0)) + v * 5
+        cam.location = Vector((CX, 0, 1.0 if MALE else .95)) + v * 5
         cam.rotation_quaternion = (-v).to_track_quat('-Z', 'Y')
-        sc.render.filepath = f'{RENDERS}/robe_{n}.png'; bpy.ops.render.render(write_still=True)
+        sc.render.filepath = f'{RENDERS}/{NAME}_{n}.png'; bpy.ops.render.render(write_still=True)
 
 
-pose('male_pose1')
+pose(NAME)
 body, co, arm = frozen_body()
 legs = co[arm < .3]
 sl = legs[(legs[:, 2] > BELT_Z - .03) & (legs[:, 2] < BELT_Z + .03)]
@@ -278,8 +303,8 @@ else:
     bpy.data.objects.remove(legs_only)
     collider(skirt, .008)
     sk = np.array([v.co for v in skirt.data.vertices])
-    # hem: high over the right thigh, low on the left front
-    hem = lambda t: .50 - .20 * np.cos(t + radians(35))
+    # hem: high over one thigh, low on the other side of the front
+    hem = lambda t: HEM2[0] - HEM2[1] * np.cos(t + radians(HEM2[2]))
     over = tube('robe_overskirt', np.concatenate([legs, sk]), centre, 256, 44, .014, hem, 13, .013, .02, 8, swirl=1.8)
     settle(over, 22)
     for m in list(skirt.modifiers): skirt.modifiers.remove(m)
@@ -291,6 +316,16 @@ for o, size, soft in ((over, .004, 6),):                     # one clean skin: c
     m = o.modifiers.new('remesh', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = size; m.use_smooth_shade = True
     m = o.modifiers.new('soft', 'SMOOTH'); m.factor = .5; m.iterations = soft
 finish(be, .001)
-render([body, skirt, over, sa, be, HELMET, NECK])
+# hands and forearms hanging beside the skirt: how deep do they go into it?
+cl = np.array([v.co for v in over.data.vertices]); worst = 0
+for v in co[(arm > .9) & (co[:, 2] < BELT_Z)]:
+    q = v[:2] - centre
+    if len(cl[abs(cl[:, 2] - v[2]) < .015]):
+        worst = max(worst, hull_radius(cl, centre, v[2] - .015, v[2] + .015, np.array([np.arctan2(q[1], q[0])]))[0] + .01 - np.hypot(*q))
+log(f'hand inside skirt outline: {worst * 1000:.0f} mm')
+shown = [body, skirt, over, sa, be, *EXTRAS]
+render(shown)
+for o in sc.objects:
+    if o not in shown and o.type in ('MESH', 'ARMATURE', 'LATTICE'): o.hide_set(True)
 bpy.ops.wm.save_as_mainfile(filepath=OUT, copy=True, compress=True)
 log('done')
