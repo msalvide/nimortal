@@ -895,3 +895,10 @@ Task 21: user check by ear on the A11; then docs EN/ES, `appStatus.md`, close an
 
 **Resume point**
 Task 21: user picks the victory sound and its moment, wins a game on the A11; then docs EN/ES, `appStatus.md`, close and push.
+
+**Update (2026-12-27, doors)**
+- Correction: the user had won a game on the A11. New door sound (Pixabay licence, see `audio_sources/README.md`), 2.4 s; `main.gd` takes the door time from the length of the sound, and the fade to black from both. 26 tests pass, one now compares the end of the doors with the end of the sound.
+- `build/nimortal-task21c.apk` installed on the A11; the new doors not yet seen or heard there by the user.
+
+**Resume point**
+Task 21: user check of the doors; victory sound (file and moment A/B/C); then docs EN/ES, `appStatus.md`, close and push.

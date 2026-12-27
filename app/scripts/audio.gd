@@ -36,6 +36,11 @@ func play(id: String) -> void:
 	_players[id].play()
 
 
+## Length of a sound in seconds.
+func length(id: String) -> float:
+	return SOUNDS[id].get_length()
+
+
 func stop(id: String) -> void:
 	_players[id].stop()
 

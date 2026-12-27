@@ -1183,3 +1183,5 @@ User, 2026-12-27:
 - `backgroundMusic` stays for now: its wind / reverberation covers the rest of the track; the user may bring another one.
 - `playerWin` and `playerLose` stay for now; the user is looking for alternatives.
 - Wanted: a special sound when the user puts out the last vessel and wins. Open: the file and the exact moment.
+- User won a game (correction, 2026-12-27): the door sound ended before the doors. Decision: new sound `templeDoors2` ("Tectonic Passage"), and the doors move for exactly as long as their sound. Done: seconds 7.6 to 10.0 of the file, 2.4 s; the screen fade follows (5.4 s). Build `nimortal-task21c.apk`.
+- The user is still looking for the victory sound.

@@ -336,7 +336,12 @@ func _guardianAnimationFinished(animationName):
 		_tweendoors()
 	
 
+## The doors move for as long as their sound lasts (user decision, Task 21,
+## 2026-12-27); then the camera goes in. The fade to black covers both.
+const CAMERA_ENTRY_S := 3.0
+
 func _tweendoors():
+	var doors_s: float = Audio.length("templeDoors")
 	doorLopen = doorLOrigen + Vector3(0.0, 0.0,0.3)
 	doorRopen = doorROrigen + Vector3(0.0, 0.0,-0.3)
 	var doorL = $temple.get_node("temple/templeDL")
@@ -349,11 +354,12 @@ func _tweendoors():
 		Audio.play("templeDoors")
 		var tweenDoors = create_tween()
 		tweenDoors.set_parallel(true)
-		tweenDoors.tween_property(doorL, "position", doorLopen, 2.0)
-		tweenDoors.tween_property(doorR, "position", doorRopen, 2.0)
+		tweenDoors.tween_property(doorL, "position", doorLopen, doors_s)
+		tweenDoors.tween_property(doorR, "position", doorRopen, doors_s)
 		tweenCameraEntry.set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN) 
-		tweenDoors.chain().tween_property($Camera3D, "position", cameraEntryGo,3.0)
-		transition.play("fade_out")
+		tweenDoors.chain().tween_property($Camera3D, "position", cameraEntryGo, CAMERA_ENTRY_S)
+		var fade_s: float = transition.get_animation("fade_out").length
+		transition.play("fade_out", -1, fade_s / (doors_s + CAMERA_ENTRY_S))
 		)
 
 func _on_transition_animation_finished(anim_name: StringName) -> void:

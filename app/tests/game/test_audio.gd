@@ -66,12 +66,20 @@ func test_end_sounds_and_music() -> void:
 	main.get_node("symbols/4").set_meta("selected", true)
 	main._symbolsPlayerDelete(null)
 	var heard := {}
+	var door: Node3D = main.get_node("temple/temple/templeDL")
+	var sound_end := 0
+	var door_end := 0
 	var t0 := Time.get_ticks_msec()
 	while tree.current_scene == main and Time.get_ticks_msec() - t0 < 18000:
 		for id in _playing():
 			heard[id] = true
+		if _sound("templeDoors").playing:
+			sound_end = Time.get_ticks_msec()
+		if heard.has("templeDoors") and not door.position.is_equal_approx(main.doorLopen):
+			door_end = Time.get_ticks_msec()
 		await tree.process_frame
 	check(heard.has("playerWin") and heard.has("templeDoors") and not heard.has("playerLose"), "sounds of a win: %s" % [heard.keys()])
+	check(absi(door_end - sound_end) < 200, "the doors stop %d ms after their sound" % (door_end - sound_end))
 	await wait_for_scene("finalScene")
 	await wait(_audio().MUSIC_FADE_S + 0.3)
 	check(music.playing and music.stream == _audio().FINAL_MUSIC and music.stream.loop, "final music not looping")

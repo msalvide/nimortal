@@ -14,7 +14,8 @@ Links given by the user on 2026-12-27.
 | `reset.wav` | Short Fire Whoosh_1 | DJARTMUSIC | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-short-fire-whoosh-1-317280/ |
 | `playerLose.wav` | Evil laughter | BrainClaim (Freesound), via freesound_community | Pixabay Content License | https://pixabay.com/sound-effects/horror-evil-laughter-104035/ |
 | `playerWin.wav` | SFX - Growl | TheStoryRug | Pixabay Content License | https://pixabay.com/fr/sound-effects/horreur-sfx-growl-206276/ |
-| `templeDoors.wav` | Stone Door | bonebrah | CC0 | https://opengameart.org/content/stone-door |
+| `templeDoors2.wav` (in the game as `templeDoors.wav`, seconds 7.6 to 10.0) | Tectonic Passage | KRNBEATZ | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-tectonic-passage-418836/ |
+| `templeDoors.wav` (replaced, not in the game) | Stone Door | bonebrah | CC0 | https://opengameart.org/content/stone-door |
 
 Pixabay terms: https://pixabay.com/service/terms/ (version of 2026-10-20, read 2026-12-27).
 Commercial use allowed, no credit required, no standalone redistribution.
