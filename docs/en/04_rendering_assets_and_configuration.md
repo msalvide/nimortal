@@ -187,6 +187,7 @@ Reference phone: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 506, 2.9 
 | 2026-12-17 (Task 13) | UI images imported at 256 px | not measured | not measured | 57 MB |
 | 2026-12-19 (Task 16) | Carved temple, cliff card 2048², zoomed camera, 3D at 75 %, soft fire edge | 47.3 fps (full scene) | ≈ 5.1 s (5.23 / 5.23 / 4.84) | 58.4 MB |
 | 2026-12-25 (Task 24) | 3D final scene instead of the video | game 57–59 fps, final scene 60 fps (51 and 53 in its first two seconds), both read with `--print-fps` | not measured | 57.8 MB |
+| 2026-12-27 (Task 21) | Music and sounds | game 54–58 fps (`--print-fps`, first audio build) | not measured | 63.5 MB |
 
 Cold start = from the "Start proc" line to Godot's first "reset" line in `logcat` (up to Task 10). That `print` was removed in Task 14 (B18); since Task 16 the end marker is `OnGodotMainLoopStarted` (`logcat -v epoch`), which comes slightly earlier, so the two series are close but not identical. The Mobile renderer was about half as fast and started in 16.8 s (Task 4). [Test]
 
@@ -218,7 +219,24 @@ Result on the A11, 2026-12-19 (Task 16, 3D at 75 %, zoomed camera, soft fire edg
 
 ## 11. Audio
 
-There is no audio: no audio files, no `AudioStreamPlayer` nodes, no audio bus layout. `appStatus.md` lists music and sound effects as pending. [Code]
+Task 21 (2026-12-27). The code is in `Audio` (document 02 §2.4). The files in `app/audio/` are copies made for the game; the owner's originals, with links, authors and licences (Pixabay Content License or CC0), are in `audio_sources/` and do not go into the APK. [Code]
+
+| File in `app/audio/` | Plays when | Length |
+|---|---|---|
+| `backgroundMusic.ogg` | game, looped | 280 s |
+| `finalSceneMusic.ogg` | final scene, looped | 193 s |
+| `selectVase.wav` | a lit vessel is selected or deselected; solver's move | 0.15 s |
+| `deleteVase.wav` | the player or the solver puts out vessels | 1.8 s |
+| `buttonsUI.wav` | random, settings, close, language, tabs, help Back / Next | 0.33 s |
+| `reset.wav` | reset, in the game and in the final scene | 1.6 s |
+| `victory.wav` | the player's last fire is out (gong) | 3.0 s |
+| `playerWin.wav`, `playerLose.wav` | with the Guardian's animation of the same name | 1.76 s, 4.56 s |
+| `templeDoors.wav` | the doors open; they move for as long as it lasts | 2.4 s |
+
+- Sounds: 16-bit WAV, mono, trimmed with `ffmpeg`, peak at −3 dB (`templeDoors` −3.5 dB). Music: OGG Vorbis, unchanged. [Code]
+- To replace a sound, put the new file in `app/audio/` with the same name; the doors and the screen fade follow the length of `templeDoors.wav`. [Code]
+- On the A11 the audio pauses when the app goes to the background (Home) and goes on when it returns. [Test]
+- When the program closes with music playing, Godot logs "resources still in use at exit". It only happens while quitting and has no effect. [Test]
 
 ## 12. Requirements to open and run the project
 
@@ -232,7 +250,7 @@ There is no audio: no audio files, no `AudioStreamPlayer` nodes, no audio bus la
 | External plugins/addons | None. | [Code] |
 | Android | JDK 17, Android SDK and debug keystore in the Godot editor settings; Godot 4.5.1 export templates. | [Test] |
 | Editor closed | Headless import/export and edits to `project.godot` or scenes by tools need the editor closed (it can overwrite them). | [Test] |
-| Project tests | From the repository root: `Godot_v4.5.1-stable_win64_console.exe --headless --path app -s res://tests/run_tests.gd` (add `-- solver` or another file-name part to run some tests only). Prints PASS/FAIL per test, exits with code 1 on any failure (≈ 41 s). Also read the log for engine `ERROR` lines. | [Test] |
+| Project tests | From the repository root: `Godot_v4.5.1-stable_win64_console.exe --headless --path app -s res://tests/run_tests.gd` (add `-- solver` or another file-name part to run some tests only). Prints PASS/FAIL per test, exits with code 1 on any failure (≈ 75 s in one run; groups can run at the same time in separate processes). Tests that measure time can fail on a busy PC, for example during an export: run them again alone. Also read the log for engine `ERROR` lines. | [Test] |
 
 ## 13. Relation to `GODOT_ANDROID_PLAYBOOK.md`
 
@@ -246,6 +264,6 @@ The playbook was written for *Join the Points!* (Godot 4.7.2); §9–§10 were a
 | Both ABIs for the store | Not yet (`armeabi-v7a` only, for the A11). |
 | Landscape manifest declaration | To check when the store build is prepared. [Unverified] |
 | EN + ES texts with a translation test | Not yet: the only texts (`YOU WIN`/`YOU LOSE`) are hidden. |
-| Headless tests in `app/tests/` | Yes since Task 14: 23 tests since Task 24 (solver, end of game, reset, UI, settings, help, final scene), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure; ≈ 47 s). Run before every release. |
+| Headless tests in `app/tests/` | Yes since Task 14: 26 tests since Task 21 (solver, end of game, reset, UI, settings, help, final scene, audio), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure). Run before every release. |
 | AdMob, ads every 4 boards | Planned in `appStatus.md`; no code. |
 | Engine version | 4.5.1 here vs 4.7.2 in the playbook. |

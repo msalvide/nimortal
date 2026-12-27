@@ -17,7 +17,7 @@ Status on 2026-12-17. The owner's answers of 2026-12-08 are in `05_issues_and_re
 | D5 | `appStatus.md`: in `finalScene`, `quitButton` returns to the start screen. | Owner (2026-12-08): quit leaves the app, reset returns to the game; implemented in Task 3. | Resolved |
 | D6 | `appStatus.md`: outcome labels are invisible. | The owner commented out the lines that showed them; they may be replaced later. | Resolved |
 | D7 | `appStatus.md`: the app changes scene according to the outcome. | Only a win changes scene; a loss stays on the Guardian until reset. Owner confirmed; corrected in `appStatus.md`. | Resolved |
-| D8 | `appStatus.md`: `settingButton` non-functional. | Task 18: visible in the bottom-right corner. Task 19: window with tabs Settings (language) and Help (placeholder). Task 20: Help pages done. | Owner's content list (2026-12-19): language (done), music and sounds (Task 21), Help pages (Task 20) |
+| D8 | `appStatus.md`: `settingButton` non-functional. | Task 18: visible in the bottom-right corner. Task 19: window with tabs Settings (language) and Help (placeholder). Task 20: Help pages done. Task 21: Music and Sounds sliders. | Owner's content list (2026-12-19): language, Help pages, music and sounds: all done |
 | D9 | `CLAUDE.md`: "…in XState." | Belonged to another project (owner); line removed from `CLAUDE.md` (Task 11). | Resolved |
 | D10 | Blender 5.3.0 in the stack, no `.blend` files. | `Blender/` now holds the sources and tools. | Resolved |
 | D11 | Name "Nimortal", version 0.1.1. | `config/name = "Nimortal"`; the version is set only in the export presets (`config/version` absent). | Partly |
@@ -90,8 +90,7 @@ Answered on 2026-12-08 (`05_issues_and_recommendations_response.md`):
 
 Still open:
 
-1. What should the settings button offer (sound, language, help)?
-2. When should the store build (release package, AAB, both ABIs) be prepared?
+1. When should the store build (release package, AAB, both ABIs) be prepared?
 
 ## 5. Recommendations (advisory only)
 
@@ -112,7 +111,7 @@ Nothing here is authorised until the owner chooses it as a task.
 
 ### 5.3 Maintainability
 
-1. **Done (Task 14):** project tests in `app/tests/` (23 tests since Task 24, one runner; document 04 §12). Run them before every release (playbook §8).
+1. **Done (Task 14):** project tests in `app/tests/` (26 tests since Task 21, one runner; document 04 §12). Run them before every release (playbook §8).
 2. Make the Guardian import repeatable (B28): a small headless Godot script in the project that copies mesh and animations from `nimGuardian.glb` into `guardian.tscn`, or an inherited scene from the `.glb`.
 3. Clean the LFS rules (B29) at a convenient moment.
 4. Add localisation (EN/ES) when user-visible texts are added (playbook §8).

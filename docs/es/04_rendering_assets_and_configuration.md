@@ -187,6 +187,7 @@ Teléfono de referencia: Samsung Galaxy A11 (SM-A115M, Snapdragon 450 / Adreno 5
 | 2026-12-17 (Tarea 13) | Imágenes de UI importadas a 256 px | no medido | no medido | 57 MB |
 | 2026-12-19 (Tarea 16) | Templo tallado, tarjeta del acantilado 2048², cámara acercada, 3D al 75 %, borde suave del fuego | 47,3 fps (escena completa) | ≈ 5,1 s (5,23 / 5,23 / 4,84) | 58,4 MB |
 | 2026-12-25 (Tarea 24) | Escena final 3D en lugar del vídeo | juego 57–59 fps, escena final 60 fps (51 y 53 en sus dos primeros segundos), leídos con `--print-fps` | no medido | 57,8 MB |
+| 2026-12-27 (Tarea 21) | Música y sonidos | juego 54–58 fps (`--print-fps`, primera compilación con audio) | no medido | 63,5 MB |
 
 Arranque en frío = desde la línea "Start proc" hasta la primera línea "reset" de Godot en `logcat` (hasta la Tarea 10). Ese `print` se eliminó en la Tarea 14 (B18); desde la Tarea 16 la marca final es `OnGodotMainLoopStarted` (`logcat -v epoch`), que llega un poco antes, así que las dos series son parecidas pero no idénticas. El renderizador Mobile era aproximadamente la mitad de rápido y arrancaba en 16,8 s (Tarea 4). [Prueba]
 
@@ -218,7 +219,24 @@ Resultado en el A11, 2026-12-19 (Tarea 16, 3D al 75 %, cámara acercada, borde s
 
 ## 11. Audio
 
-No hay audio: ni archivos de audio, ni nodos `AudioStreamPlayer`, ni disposición de buses de audio. `appStatus.md` indica la música y los efectos de sonido como pendientes. [Código]
+Tarea 21 (2026-12-27). El código está en `Audio` (documento 02 §2.4). Los archivos de `app/audio/` son copias hechas para el juego; los originales del propietario, con enlaces, autores y licencias (Pixabay Content License o CC0), están en `audio_sources/` y no van en el APK. [Código]
+
+| Archivo en `app/audio/` | Suena cuando | Duración |
+|---|---|---|
+| `backgroundMusic.ogg` | juego, en bucle | 280 s |
+| `finalSceneMusic.ogg` | escena final, en bucle | 193 s |
+| `selectVase.wav` | se selecciona o deselecciona una vasija encendida; jugada del solver | 0,15 s |
+| `deleteVase.wav` | el jugador o el solver apagan vasijas | 1,8 s |
+| `buttonsUI.wav` | aleatorio, ajustes, cerrar, idioma, pestañas, Atrás / Siguiente de la ayuda | 0,33 s |
+| `reset.wav` | reset, en el juego y en la escena final | 1,6 s |
+| `victory.wav` | se apaga el último fuego del jugador (gong) | 3,0 s |
+| `playerWin.wav`, `playerLose.wav` | con la animación del Guardián del mismo nombre | 1,76 s, 4,56 s |
+| `templeDoors.wav` | se abren las puertas; se mueven mientras dura | 2,4 s |
+
+- Sonidos: WAV de 16 bits, mono, recortados con `ffmpeg`, pico a −3 dB (`templeDoors` −3,5 dB). Música: OGG Vorbis, sin cambios. [Código]
+- Para sustituir un sonido, poner el archivo nuevo en `app/audio/` con el mismo nombre; las puertas y el fundido de pantalla siguen la duración de `templeDoors.wav`. [Código]
+- En el A11 el audio se detiene cuando la app pasa a segundo plano (Inicio) y continúa al volver. [Prueba]
+- Si el programa se cierra con música sonando, Godot registra "resources still in use at exit". Solo ocurre al salir y no tiene efecto. [Prueba]
 
 ## 12. Requisitos para abrir y ejecutar el proyecto
 
@@ -232,7 +250,7 @@ No hay audio: ni archivos de audio, ni nodos `AudioStreamPlayer`, ni disposició
 | Plugins/addons externos | Ninguno. | [Código] |
 | Android | JDK 17, SDK de Android y keystore de depuración en los ajustes del editor de Godot; plantillas de exportación de Godot 4.5.1. | [Prueba] |
 | Editor cerrado | La importación/exportación headless y los cambios hechos por herramientas en `project.godot` o en escenas requieren el editor cerrado (puede sobrescribirlos). | [Prueba] |
-| Pruebas del proyecto | Desde la raíz del repositorio: `Godot_v4.5.1-stable_win64_console.exe --headless --path app -s res://tests/run_tests.gd` (añadir `-- solver` u otra parte del nombre de archivo para ejecutar solo algunas pruebas). Imprime PASS/FAIL por prueba y sale con código 1 si alguna falla (≈ 41 s). Revisar también el registro por líneas `ERROR` del motor. | [Prueba] |
+| Pruebas del proyecto | Desde la raíz del repositorio: `Godot_v4.5.1-stable_win64_console.exe --headless --path app -s res://tests/run_tests.gd` (añadir `-- solver` u otra parte del nombre de archivo para ejecutar solo algunas pruebas). Imprime PASS/FAIL por prueba y sale con código 1 si alguna falla (≈ 75 s en una sola ejecución; los grupos pueden correr a la vez en procesos separados). Las pruebas que miden tiempo pueden fallar con el PC ocupado, por ejemplo durante una exportación: repetirlas solas. Revisar también el registro por líneas `ERROR` del motor. | [Prueba] |
 
 ## 13. Relación con `GODOT_ANDROID_PLAYBOOK.md`
 
@@ -246,6 +264,6 @@ El playbook se escribió para *Join the Points!* (Godot 4.7.2); los §9–§10 s
 | Ambas ABI para la tienda | Aún no (solo `armeabi-v7a`, para el A11). |
 | Declaración de orientación horizontal en el manifiesto | A comprobar al preparar la compilación para la tienda. [No verificado] |
 | Textos EN + ES con prueba de traducción | Aún no: los únicos textos (`YOU WIN`/`YOU LOSE`) están ocultos. |
-| Pruebas headless en `app/tests/` | Sí desde la Tarea 14: 23 pruebas desde la Tarea 24 (solver, fin de partida, reset, UI, ajustes, ayuda, escena final), un único lanzador: `<godot> --headless --path app -s res://tests/run_tests.gd` (código de salida 1 si algo falla; ≈ 47 s). Se ejecutan antes de cada publicación. |
+| Pruebas headless en `app/tests/` | Sí desde la Tarea 14: 26 pruebas desde la Tarea 21 (solver, fin de partida, reset, UI, ajustes, ayuda, escena final, audio), un único lanzador: `<godot> --headless --path app -s res://tests/run_tests.gd` (código de salida 1 si algo falla). Se ejecutan antes de cada publicación. |
 | AdMob, anuncios cada 4 tableros | Previsto en `appStatus.md`; sin código. |
 | Versión del motor | 4.5.1 aquí frente a 4.7.2 en el playbook. |

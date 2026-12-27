@@ -908,5 +908,9 @@ Task 21: user check of the doors; victory sound (file and moment A/B/C); then do
 Task 21: victory sound (file and moment A/B/C); then docs EN/ES, `appStatus.md`, close and push.
 
 **Update (2026-12-27, victory sound)**
-- User's `gong.wav` (Pixabay licence) in the game as `victory.wav`: starts when the last fire is out, 1 s before the Guardian's growl; the end of the gong runs under the growl. 26 tests pass. `build/nimortal-task21d.apk` installed on the A11; not yet heard by the user.
+- User's `gong.wav` (Pixabay licence) in the game as `victory.wav`: starts when the last fire is out, 1 s before the Guardian's growl; the end of the gong runs under the growl. 25 of 26 tests passed in the first run: `test_sparkle_speed` measures time and ran during the APK export; alone it passes (3 of 3). `build/nimortal-task21d.apk` installed on the A11; not yet heard by the user.
 - Documentation EN/ES started at the user's request.
+- Documentation EN/ES (01 to 05, README) and `appStatus.md` updated for Task 21.
+
+**Resume point**
+Task 21: user check of the gong (sound and moment) on the A11; then close and push. Later, if the user finds them: other game music and Guardian sounds.

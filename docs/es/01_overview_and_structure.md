@@ -35,13 +35,16 @@ Nim/                                     raíz del repositorio Git (GitHub priva
 │   ├── finalScene_*.blend               estatuas vestidas de la escena final (Tarea 24)
 │   ├── final_scene_bake/                imágenes horneadas, mallas y valores de cámara de la escena final (5,8 MB)
 │   └── tools/                           scripts de Blender para el Guardián, el templo, las puertas, las imágenes de ayuda y la escena final (documento 04 §7)
+├── audio_sources/                       archivos de audio originales, con fuentes y licencias en README.md (14 MB, Tarea 21)
 ├── docs/                                esta documentación (en/, es/)
 └── app/                                 el proyecto Godot (res://)
     ├── project.godot                    configuración del motor
     ├── export_presets.cfg               2 presets Android (juego de depuración, perf probe)
     ├── icon.svg                         icono por defecto de Godot
     ├── scenes/    9 .tscn  (8,3 MB)     el Guardián ocupa 8,3 MB; las demás son pequeñas
-    ├── scripts/   9 .gd                 todo el código del juego
+    ├── scripts/  10 .gd                 todo el código del juego
+    ├── audio/     8 .wav, 2 .ogg (6 MB)  sonidos y música que usa el juego (Tarea 21)
+    ├── default_bus_layout.tres          buses de audio Music y Sounds
     ├── shaders/   6 .gdshader           fuego, contorno del jugador, contorno del solver, 3 para la escena final
     ├── images/   12 PNG (30 MB)         botones de la UI (originales de 2048 × 2048; importados a 256 × 256)
     ├── textures/ 11 PNG (13 MB)         una textura horneada por objeto, 3 imágenes para la escena final
@@ -58,8 +61,9 @@ Tamaños medidos el 2026-12-17. [Código]
 |---|---|---|---|
 | Escena principal | `project.godot` → `run/main_scene="res://scenes/main.tscn"` | Primera escena cargada | [Código] |
 | Escena principal del perf probe | `run/main_scene.perfprobe` | Se usa en su lugar cuando el preset de exportación tiene la etiqueta `perfprobe` | [Código] |
-| Autoload `Settings` | `res://scripts/settings.gd` | Ajustes del jugador (idioma) en `user://settings.cfg`, se carga primero (Tarea 19) | [Código] [Prueba] |
+| Autoload `Settings` | `res://scripts/settings.gd` | Ajustes del jugador (idioma, volúmenes) en `user://settings.cfg`, se carga primero (Tarea 19) | [Código] [Prueba] |
 | Autoload `EventBus` | `res://scripts/EventBus.gd` | Centro global de señales, creado antes de la escena principal | [Código] |
+| Autoload `Audio` | `res://scripts/audio.gd` | Música y sonidos (Tarea 21) | [Código] [Prueba] |
 | Autoload `SceneManager` | `res://scripts/sceneManager.gd` | Cambia de escena `main` ↔ `finalScene`, gestiona la salida y el botón Atrás de Android | [Código] |
 | `main.gd::_ready()` | nodo raíz de `main.tscn` | Conecta señales, crea la UI y las 34 vasijas y luego llama a `_reset()` | [Código] |
 
@@ -87,6 +91,7 @@ graph LR
   PG[project.godot] --> MAIN[main.tscn / main.gd]
   PG --> ST[Settings autoload]
   PG --> EB[EventBus autoload]
+  PG --> AU[Audio autoload]
   PG --> SM[SceneManager autoload]
   MAIN --> VASE[vase.tscn / vase.gd]
   VASE --> FIRE[quadMeshShader.gdshader]

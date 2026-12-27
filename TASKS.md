@@ -1174,8 +1174,9 @@ User, 2026-12-27:
 - [x] Files measured and trimmed (2026-12-27; by measurement, not by ear).
 - [x] User listened to the trimmed copies: fine (2026-12-27).
 - [x] Buses, players, sliders and tests (2026-12-27): autoload `Audio`, `default_bus_layout.tres`, volumes in `Settings`. Start values chosen by Claude, to confirm: music 0.5, sounds 1.0. 26 tests pass.
-- [ ] User check by ear on the A11 (`build/nimortal-task21.apk`, installed).
-- [ ] Documentation EN/ES, `appStatus.md`; close.
+- [x] First user check by ear on the A11 (2026-12-27): selection sound lowered, doors matched to their sound, gong added.
+- [x] Documentation EN/ES and `appStatus.md` (2026-12-27).
+- [ ] User check of the gong on the A11 (`build/nimortal-task21d.apk`, installed); close.
 
 ## User feedback on the first build (2026-12-27; loss heard, no win yet)
 

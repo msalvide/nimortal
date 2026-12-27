@@ -2,9 +2,9 @@
 
 Idioma: [English](../en/README.md) · **Español**
 
-Fecha de revisión: 2026-12-24 (Tareas 22, 20, 23) · Estado del proyecto: versión 0.1.1 en desarrollo, tras las Tareas 2–20, 22 y 23 · Motor: Godot 4.5.1 (renderizador Compatibility).
+Fecha de revisión: 2026-12-27 (Tarea 21) · Estado del proyecto: versión 0.1.1 en desarrollo, tras las Tareas 2–20 y 22–24, con la Tarea 21 en sus últimas comprobaciones · Motor: Godot 4.5.1 (renderizador Compatibility).
 
-Esta documentación describe la aplicación **tal como está implementada**. Se escribió por primera vez el 2026-12-05 (Tarea 1) a partir de un análisis de solo lectura. El 2026-12-17 se revisó tras los cambios de las Tareas 2–10: Git, gestión de escenas, primeras compilaciones para teléfono, fuego por shader, rediseño low-poly sin luces, Guardián low-poly y limpieza. La versión del 2026-12-05 está en el historial de Git (commit `ab9933b`). Donde las descripciones preliminares (`CLAUDE.md`, `appStatus.md`) diferían del código, la diferencia y la decisión del propietario se registran en [05 — Problemas, discrepancias y recomendaciones](05_issues_and_recommendations.md). El 2026-12-19 se actualizaron los documentos 02, 03, 04 y 06 para la Tarea 16 (templo tallado y tarjeta del acantilado, cámara acercada, columna de botones a la derecha, 3D al 75 %, borde suave del fuego), y 02 y 04 para la Tarea 17 (puertas de bronce, símbolo quitado del muro), y 02, 04 y 05 para la Tarea 18 (botón de ajustes y pantalla provisional, Atrás la cierra), y 01–05 para la Tarea 19 (ventana de ajustes con pestañas, selección de idioma, autoload `Settings`). El 2026-12-24 se actualizaron 02, 04 y 05 para la Tarea 20 (páginas de ayuda), y 02 y 04 para la Tarea 23 (textura del Guardián).
+Esta documentación describe la aplicación **tal como está implementada**. Se escribió por primera vez el 2026-12-05 (Tarea 1) a partir de un análisis de solo lectura. El 2026-12-17 se revisó tras los cambios de las Tareas 2–10: Git, gestión de escenas, primeras compilaciones para teléfono, fuego por shader, rediseño low-poly sin luces, Guardián low-poly y limpieza. La versión del 2026-12-05 está en el historial de Git (commit `ab9933b`). Donde las descripciones preliminares (`CLAUDE.md`, `appStatus.md`) diferían del código, la diferencia y la decisión del propietario se registran en [05 — Problemas, discrepancias y recomendaciones](05_issues_and_recommendations.md). El 2026-12-19 se actualizaron los documentos 02, 03, 04 y 06 para la Tarea 16 (templo tallado y tarjeta del acantilado, cámara acercada, columna de botones a la derecha, 3D al 75 %, borde suave del fuego), y 02 y 04 para la Tarea 17 (puertas de bronce, símbolo quitado del muro), y 02, 04 y 05 para la Tarea 18 (botón de ajustes y pantalla provisional, Atrás la cierra), y 01–05 para la Tarea 19 (ventana de ajustes con pestañas, selección de idioma, autoload `Settings`). El 2026-12-24 se actualizaron 02, 04 y 05 para la Tarea 20 (páginas de ayuda), y 02 y 04 para la Tarea 23 (textura del Guardián). El 2026-12-25 se actualizaron para la Tarea 24 (escena final 3D), y el 2026-12-27 01–05 para la Tarea 21 (música y sonidos).
 
 ## Contenido
 
@@ -44,12 +44,12 @@ Cada afirmación importante lleva una de estas etiquetas:
 | Renderizador | `gl_compatibility` (OpenGL ES 3 / OpenGL 3.3), también en teléfonos | [Código] |
 | Nombre | `config/name = "Nimortal"`; la versión 0.1.1 solo está en los presets de exportación | [Código] |
 | Escena principal | `res://scenes/main.tscn` (`res://tests/perf_probe/perf_probe.tscn` con la etiqueta de característica `perfprobe`) | [Código] |
-| Autoloads | `Settings`, `EventBus`, `SceneManager` | [Código] |
-| Scripts | 9 archivos GDScript, 1.003 líneas (`main.gd`: 351); 6 shaders; pruebas del proyecto (lanzador + 7 archivos de prueba) y el perf probe en `tests/` | [Código] |
+| Autoloads | `Settings`, `EventBus`, `Audio`, `SceneManager` | [Código] |
+| Scripts | 10 archivos GDScript, 1.141 líneas (`main.gd`: 368); 6 shaders; pruebas del proyecto (lanzador + 8 archivos de prueba) y el perf probe en `tests/` | [Código] |
 | Tablero | 4 filas, 34 vasijas; capacidades 9, 8, 9, 8 contando desde la cámara (orden del código 8, 9, 8, 9) | [Código] |
 | Tablero por defecto | 7, 6, 3, 2 activas contando desde la cámara; nim-suma 0 (segura) | [Código] [Sim] |
 | Solver | Estrategia de nim-suma de Bouton; jugada aleatoria si el tablero es seguro | [Código] [Sim] |
 | Escena | Sin luces; todas las superficies sin sombreado (unshaded) con texturas horneadas; ≈ 111 k triángulos; escena final ≈ 48 k | [Código] |
-| Teléfono de referencia (2026-12-25) | 57–59 fps en la vista principal con el 3D al 75 %, 60 fps en la escena final, arranque en frío ≈ 5,1 s (Tarea 16), APK de depuración 57,8 MB (Tarea 24), pantalla completa en 19,5:9 | [Prueba] |
+| Teléfono de referencia (2026-12-27) | 54–58 fps en la vista principal con el 3D al 75 %, 60 fps en la escena final, arranque en frío ≈ 5,1 s (Tarea 16), APK de depuración 63,5 MB (Tarea 21), pantalla completa en 19,5:9 | [Prueba] |
 | Repositorio | GitHub privado `msalvide/nimortal`, rama `main`, Git LFS para binarios | [Código] |
 | Tamaño del proyecto | `app/` 60 MB sin la caché `.godot/` (938 MB) | [Código] |

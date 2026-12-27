@@ -148,3 +148,11 @@ The entire app is subject to review and potential complete restructuring. The fo
 - In the game: the fire now starts inside the vessels, without a gap at the rim; the Guardian rests on the front of the lintel, with the symbol of his neck piece hanging in front of it; the black band behind him is now shaded stone.
 - The ending, the fire and the Guardian's position were approved by the owner on the Galaxy A11.
 - Next, by the owner: audio resources for the music and sounds (Task 21).
+
+### Update 27/12/2026 (Task 21, in progress)
+
+- The game has music and sounds: a looping track during the game and another one in the final scene, and sounds for selecting and putting out vessels (the same for the player and the Guardian), the buttons, reset, the Guardian's reaction, the temple doors, and a gong when the player puts out the last fire.
+- Settings has two sliders, Music and Sounds (0 = off), kept between launches. The game starts with the music at 50 % and the sounds at 100 %.
+- The temple doors now move for as long as their sound lasts (2.4 s). Checked by the owner on the Galaxy A11.
+- The audio files were chosen by the owner from Pixabay and OpenGameArt; links, authors and licences are in `audio_sources/README.md`. Debug APK: 63.5 MB.
+- To be checked by the owner: the gong. The owner may replace the game music and the Guardian's two sounds later.

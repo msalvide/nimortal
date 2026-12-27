@@ -2,9 +2,9 @@
 
 Language: **English** · [Español](../es/README.md)
 
-Revision date: 2026-12-24 (Tasks 22, 20, 23) · Project state: version 0.1.1 in development, after Tasks 2–20, 22 and 23 · Engine: Godot 4.5.1 (Compatibility renderer).
+Revision date: 2026-12-27 (Task 21) · Project state: version 0.1.1 in development, after Tasks 2–20 and 22–24, with Task 21 in its final checks · Engine: Godot 4.5.1 (Compatibility renderer).
 
-This documentation describes the application **as it is implemented**. It was first written on 2026-12-05 (Task 1) from a read-only analysis. On 2026-12-17 it was revised after the changes of Tasks 2–10: Git, scene management, the first phone builds, the shader fire, the low-poly redesign without lights, the low-poly Guardian and the clean-up. The 2026-12-05 version is in the Git history (commit `ab9933b`). Where the preliminary descriptions (`CLAUDE.md`, `appStatus.md`) differed from the code, the difference and the owner's decision are recorded in [05 — Issues, discrepancies and recommendations](05_issues_and_recommendations.md). On 2026-12-19 documents 02, 03, 04 and 06 were updated for Task 16 (carved temple and cliff card, zoomed camera, button column on the right, 3D at 75 %, soft fire edge), and 02 and 04 for Task 17 (bronze doors, symbol removed from the wall), and 02, 04 and 05 for Task 18 (Settings button and placeholder, Back closes it), and 01–05 for Task 19 (Settings window with tabs, language selection, `Settings` autoload).  On 2026-12-24 02, 04 and 05 were updated for Task 20 (Help pages), and 02 and 04 for Task 23 (Guardian texture).
+This documentation describes the application **as it is implemented**. It was first written on 2026-12-05 (Task 1) from a read-only analysis. On 2026-12-17 it was revised after the changes of Tasks 2–10: Git, scene management, the first phone builds, the shader fire, the low-poly redesign without lights, the low-poly Guardian and the clean-up. The 2026-12-05 version is in the Git history (commit `ab9933b`). Where the preliminary descriptions (`CLAUDE.md`, `appStatus.md`) differed from the code, the difference and the owner's decision are recorded in [05 — Issues, discrepancies and recommendations](05_issues_and_recommendations.md). On 2026-12-19 documents 02, 03, 04 and 06 were updated for Task 16 (carved temple and cliff card, zoomed camera, button column on the right, 3D at 75 %, soft fire edge), and 02 and 04 for Task 17 (bronze doors, symbol removed from the wall), and 02, 04 and 05 for Task 18 (Settings button and placeholder, Back closes it), and 01–05 for Task 19 (Settings window with tabs, language selection, `Settings` autoload).  On 2026-12-24 02, 04 and 05 were updated for Task 20 (Help pages), and 02 and 04 for Task 23 (Guardian texture). On 2026-12-25 they were updated for Task 24 (3D final scene), and on 2026-12-27 01–05 for Task 21 (music and sounds).
 
 ## Contents
 
@@ -44,12 +44,12 @@ Every important statement carries one of these labels:
 | Renderer | `gl_compatibility` (OpenGL ES 3 / OpenGL 3.3), also on phones | [Code] |
 | Name | `config/name = "Nimortal"`; version 0.1.1 only in the export presets | [Code] |
 | Main scene | `res://scenes/main.tscn` (`res://tests/perf_probe/perf_probe.tscn` with the `perfprobe` feature tag) | [Code] |
-| Autoloads | `Settings`, `EventBus`, `SceneManager` | [Code] |
-| Scripts | 9 GDScript files, 1,003 lines (`main.gd`: 351); 6 shaders; project tests (runner + 7 test files) and the perf probe in `tests/` | [Code] |
+| Autoloads | `Settings`, `EventBus`, `Audio`, `SceneManager` | [Code] |
+| Scripts | 10 GDScript files, 1,141 lines (`main.gd`: 368); 6 shaders; project tests (runner + 8 test files) and the perf probe in `tests/` | [Code] |
 | Board | 4 rows, 34 vessels; capacities 9, 8, 9, 8 counted from the camera (code order 8, 9, 8, 9) | [Code] |
 | Default board | 7, 6, 3, 2 active counted from the camera; nim-sum 0 (safe) | [Code] [Sim] |
 | Solver | Bouton's nim-sum strategy; random move when the board is safe | [Code] [Sim] |
 | Scene | No lights; every surface unshaded with baked textures; ≈ 111 k triangles; final scene ≈ 48 k | [Code] |
-| Reference phone (2026-12-25) | 57–59 fps in the main view with the 3D at 75 %, 60 fps in the final scene, cold start ≈ 5.1 s (Task 16), debug APK 57.8 MB (Task 24), full screen on 19.5:9 | [Test] |
+| Reference phone (2026-12-27) | 54–58 fps in the main view with the 3D at 75 %, 60 fps in the final scene, cold start ≈ 5.1 s (Task 16), debug APK 63.5 MB (Task 21), full screen on 19.5:9 | [Test] |
 | Repository | Private GitHub `msalvide/nimortal`, branch `main`, Git LFS for binaries | [Code] |
 | Project size | `app/` 60 MB without the `.godot/` cache (938 MB) | [Code] |

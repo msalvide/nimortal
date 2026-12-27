@@ -17,7 +17,7 @@ Estado al 2026-12-17. Las respuestas del propietario del 2026-12-08 están en `0
 | D5 | `appStatus.md`: en `finalScene`, `quitButton` vuelve a la pantalla de inicio. | Propietario (2026-12-08): quit sale de la app, reset vuelve al juego; implementado en la Tarea 3. | Resuelto |
 | D6 | `appStatus.md`: las etiquetas de resultado son invisibles. | El propietario comentó las líneas que las mostraban; puede que se sustituyan más adelante. | Resuelto |
 | D7 | `appStatus.md`: la app cambia de escena según el resultado. | Solo una victoria cambia de escena; una derrota se queda en el Guardián hasta el reset. El propietario lo confirmó; corregido en `appStatus.md`. | Resuelto |
-| D8 | `appStatus.md`: `settingButton` sin función. | Tarea 18: visible abajo a la derecha. Tarea 19: ventana con pestañas Ajustes (idioma) y Ayuda (provisional). Tarea 20: páginas de ayuda hechas. | Contenido según el propietario (2026-12-19): idioma (hecho), música y sonidos (Tarea 21), páginas de ayuda (Tarea 20) |
+| D8 | `appStatus.md`: `settingButton` sin función. | Tarea 18: visible abajo a la derecha. Tarea 19: ventana con pestañas Ajustes (idioma) y Ayuda (provisional). Tarea 20: páginas de ayuda hechas. Tarea 21: controles de Música y Sonidos. | Contenido según el propietario (2026-12-19): idioma, páginas de ayuda, música y sonidos: todo hecho |
 | D9 | `CLAUDE.md`: "…in XState." | Pertenecía a otro proyecto (propietario); línea eliminada de `CLAUDE.md` (Tarea 11). | Resuelto |
 | D10 | Blender 5.3.0 en la tecnología, sin archivos `.blend`. | `Blender/` contiene ahora las fuentes y las herramientas. | Resuelto |
 | D11 | Nombre "Nimortal", versión 0.1.1. | `config/name = "Nimortal"`; la versión solo está en los presets de exportación (falta `config/version`). | En parte |
@@ -90,8 +90,7 @@ Respondidas el 2026-12-08 (`05_issues_and_recommendations_response.md`):
 
 Aún abiertas:
 
-1. ¿Qué debe ofrecer el botón de ajustes (sonido, idioma, ayuda)?
-2. ¿Cuándo se debe preparar la compilación para la tienda (paquete de publicación, AAB, ambas ABI)?
+1. ¿Cuándo se debe preparar la compilación para la tienda (paquete de publicación, AAB, ambas ABI)?
 
 ## 5. Recomendaciones (solo orientativas)
 
@@ -112,7 +111,7 @@ Nada de esto está autorizado hasta que el propietario lo elija como tarea.
 
 ### 5.3 Mantenibilidad
 
-1. **Hecho (Tarea 14):** pruebas del proyecto en `app/tests/` (23 pruebas desde la Tarea 24, un único lanzador; documento 04 §12). Ejecutarlas antes de cada publicación (playbook §8).
+1. **Hecho (Tarea 14):** pruebas del proyecto en `app/tests/` (26 pruebas desde la Tarea 21, un único lanzador; documento 04 §12). Ejecutarlas antes de cada publicación (playbook §8).
 2. Hacer repetible la importación del Guardián (B28): un pequeño script headless de Godot en el proyecto que copie la malla y las animaciones de `nimGuardian.glb` a `guardian.tscn`, o una escena heredada del `.glb`.
 3. Limpiar las reglas de LFS (B29) en un momento oportuno.
 4. Añadir localización (EN/ES) cuando se añadan textos visibles para el usuario (playbook §8).

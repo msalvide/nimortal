@@ -35,13 +35,16 @@ Nim/                                     Git repository root (private GitHub msa
 │   ├── finalScene_*.blend               dressed statues of the final scene (Task 24)
 │   ├── final_scene_bake/                baked pictures, meshes and camera values of the final scene (5.8 MB)
 │   └── tools/                           Blender scripts for the Guardian, temple, doors, help pictures and final scene (document 04 §7)
+├── audio_sources/                       original audio files, with sources and licences in README.md (14 MB, Task 21)
 ├── docs/                                this documentation (en/, es/)
 └── app/                                 the Godot project (res://)
     ├── project.godot                    engine configuration
     ├── export_presets.cfg               2 Android presets (debug game, perf probe)
     ├── icon.svg                         default Godot icon
     ├── scenes/    9 .tscn  (8.3 MB)     the Guardian is 8.3 MB; the others are small
-    ├── scripts/   9 .gd                 all game code
+    ├── scripts/  10 .gd                 all game code
+    ├── audio/     8 .wav, 2 .ogg (6 MB)  sounds and music used by the game (Task 21)
+    ├── default_bus_layout.tres          audio buses Music and Sounds
     ├── shaders/   6 .gdshader           fire, player outline, solver outline, 3 for the final scene
     ├── images/   12 PNG (30 MB)         UI buttons (2048 × 2048 sources; imported at 256 × 256)
     ├── textures/ 11 PNG (13 MB)         one baked texture per object, 3 pictures for the final scene
@@ -58,8 +61,9 @@ Sizes measured on 2026-12-17. [Code]
 |---|---|---|---|
 | Main scene | `project.godot` → `run/main_scene="res://scenes/main.tscn"` | First scene loaded | [Code] |
 | Perf-probe main scene | `run/main_scene.perfprobe` | Used instead when the export preset has the `perfprobe` feature tag | [Code] |
-| Autoload `Settings` | `res://scripts/settings.gd` | Player settings (language) in `user://settings.cfg`, loaded first (Task 19) | [Code] [Test] |
+| Autoload `Settings` | `res://scripts/settings.gd` | Player settings (language, volumes) in `user://settings.cfg`, loaded first (Task 19) | [Code] [Test] |
 | Autoload `EventBus` | `res://scripts/EventBus.gd` | Global signal hub, created before the main scene | [Code] |
+| Autoload `Audio` | `res://scripts/audio.gd` | Music and sounds (Task 21) | [Code] [Test] |
 | Autoload `SceneManager` | `res://scripts/sceneManager.gd` | Changes scene `main` ↔ `finalScene`, handles quit and Android Back | [Code] |
 | `main.gd::_ready()` | root node of `main.tscn` | Connects signals, builds the UI and the 34 vessels, then calls `_reset()` | [Code] |
 
@@ -87,6 +91,7 @@ graph LR
   PG[project.godot] --> MAIN[main.tscn / main.gd]
   PG --> ST[Settings autoload]
   PG --> EB[EventBus autoload]
+  PG --> AU[Audio autoload]
   PG --> SM[SceneManager autoload]
   MAIN --> VASE[vase.tscn / vase.gd]
   VASE --> FIRE[quadMeshShader.gdshader]
