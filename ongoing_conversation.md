@@ -871,3 +871,9 @@ Start Task 21 (`TASKS.md`, last section): ask for the audio files and go through
 
 **Resume point**
 Task 21: user confirms the two OpenGameArt licences, listens to the copies and approves the commit of the pending edits; then buses, players, settings sliders, tests, A11.
+
+**Update (2026-12-27, licences)**
+- User copied both OpenGameArt pages to `openGameArt.txt` (moved to `audio_sources/`): "Stone Door" by bonebrah is CC0; "Cave Theme" by Brandon75689 is offered under OGA-BY 3.0 and CC0. No credit needed under CC0. The user also wrote to the author of "Cave Theme"; answer pending, not blocking.
+
+**Resume point**
+Task 21: user listens to the copies in `app/audio/` and approves the commit of the pending edits; then buses, players, settings sliders, tests, A11.

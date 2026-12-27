@@ -1156,7 +1156,7 @@ User, 2026-12-27:
 6. Originals in `audio_sources/` (sources and licences in its `README.md`), trimmed copies in `app/audio/`.
 7. The user's uncommitted edits are committed first, after Claude shows the diff.
 
-## Open questions for the user (answered 2026-12-27, see Decisions; licences of the two OpenGameArt files still to confirm)
+## Open questions for the user (answered 2026-12-27, see Decisions; licences confirmed)
 
 1. Which files, where do they come from and under which licence? The app is meant for Google Play, so each file needs a licence that allows commercial use, and credits if it asks for them.
 2. Which moments get a sound? Candidates: select a vessel, put out a fire, solver's turn, buttons, Guardian (win / loss), temple doors, final scene (fountain).
@@ -1170,7 +1170,7 @@ User, 2026-12-27:
 
 ## Steps
 
-- [ ] User: audio files with source and licence of each (files and links received 2026-12-27; `backgroundMusic` and `templeDoors` licences to confirm).
+- [x] User: audio files with source and licence of each (2026-12-27; Pixabay licence for seven, CC0 for `backgroundMusic` and `templeDoors`; see `audio_sources/README.md`).
 - [x] Files measured and trimmed (2026-12-27; by measurement, not by ear).
 - [ ] User listens to the trimmed copies in `app/audio/`.
 - [ ] Buses, players and settings; tests; check on the A11; documentation.
