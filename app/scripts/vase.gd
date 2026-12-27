@@ -36,7 +36,7 @@ func _ready() -> void:
 	# Task 15: each vessel fades with its own random pattern.
 	fatuo.material_override.set_shader_parameter("fade_seed", Vector2(randf(), randf()))
 	fatuo.visible = false
-
+	
 func set_outline_enabled(enabled: bool, custom_outline_material: Material = null) -> void:
 	if vase_fatuo == null:
 		return

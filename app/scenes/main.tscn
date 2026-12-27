@@ -152,7 +152,7 @@ one_shot = true
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(0, -0.16469, 0.98634, 0, 0.98634, 0.16469, -1, 0, 0, 71, 14, 0)
+transform = Transform3D(-4.371139e-08, -0.1650476, 0.9862856, 0, 0.9862856, 0.1650476, -1, 7.2144597e-09, -4.3111914e-08, 71, 14, 0)
 current = true
 fov = 10.01
 
@@ -168,7 +168,6 @@ offset_bottom = 1440.0
 color = Color(0, 0, 0, 1)
 
 [node name="mountain" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = ExtResource("9_card")
 surface_material_override/0 = SubResource("StandardMaterial3D_tefeu")
 

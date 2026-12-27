@@ -96,6 +96,7 @@ shader_parameter/base_pinch = 0.25
 shader_parameter/base_pinch_height = 0.08
 shader_parameter/fade_random = 0.5
 shader_parameter/fade_noise_scale = 1.5
+shader_parameter/fade_seed = Vector2(0, 0)
 shader_parameter/edge_brightness = 1.0
 shader_parameter/edge_fade = 0.5
 
