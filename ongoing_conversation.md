@@ -914,3 +914,18 @@ Task 21: victory sound (file and moment A/B/C); then docs EN/ES, `appStatus.md`,
 
 **Resume point**
 Task 21: user check of the gong (sound and moment) on the A11; then close and push. Later, if the user finds them: other game music and Guardian sounds.
+
+**Session closed (2026-12-27)**
+- User: gong approved (moment and length). Task 21 completed; Tasks 1 to 24 are all done. Everything committed and pushed.
+- On the A11: `build/nimortal-task21d.apk` (music, sounds, sliders, new doors, gong).
+
+**Open items**
+1. Next task, to be chosen by the user: store build for Google Play (Claude's recommendation: release package, signing, AAB, both ABIs, playbook), first-launch introduction (legend, from `CameraAnimated`), or ads (planned in `appStatus.md`, no code yet).
+2. Possible new files from the user: game music, `playerWin`, `playerLose` (steps in `TASKS.md` Task 21).
+3. The author of "Cave Theme" may answer the user's email; not blocking, the track is CC0.
+4. Not measured: cold start since Task 16.
+5. Working rule: run the time-based tests (`final_scene`) apart from an APK export; on a busy PC they can fail.
+6. Untracked on this PC only: `drafts/`, reference images and `help_texts*.txt` in the root, `Blender/NimortalCarved_copy.blend`, `finalScene_cave_draft.blend`, `finalScene_cave_v2.blend`, `app/images/vase.png.import`.
+
+**Resume point**
+No task in progress. Read this section, then ask the user to choose the next task (open item 1) and write it in `TASKS.md`.

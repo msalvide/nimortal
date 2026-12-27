@@ -1133,7 +1133,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 
 The game ends in our own 3D scene: four statues around a fountain of light in a cave, 60 fps on the A11. The video is deleted (debug APK 57.8 MB). Colours, brightness and sparkle speed are scene parameters. Also fixed: the gap between vessels and fire, the Guardian's place on the lintel and the black band behind him. 23 tests pass. Approved by the user on 2026-12-25. Not checked: cold start time; the Guardian close-up after a game on the phone with the last build; the rebuild commands of document 04 section 8 run again from start to end.
 
-# Task 21: Music and sounds — In progress (2026-12-27)
+# Task 21: Music and sounds — Completed [x] (2026-12-27, v0.1.1)
 
 ## Origin
 
@@ -1173,10 +1173,10 @@ User, 2026-12-27:
 - [x] User: audio files with source and licence of each (2026-12-27; Pixabay licence for seven, CC0 for `backgroundMusic` and `templeDoors`; see `audio_sources/README.md`).
 - [x] Files measured and trimmed (2026-12-27; by measurement, not by ear).
 - [x] User listened to the trimmed copies: fine (2026-12-27).
-- [x] Buses, players, sliders and tests (2026-12-27): autoload `Audio`, `default_bus_layout.tres`, volumes in `Settings`. Start values chosen by Claude, to confirm: music 0.5, sounds 1.0. 26 tests pass.
+- [x] Buses, players, sliders and tests (2026-12-27): autoload `Audio`, `default_bus_layout.tres`, volumes in `Settings`. Start values chosen by Claude: music 0.5, sounds 1.0 (the user asked for no change). 26 tests pass.
 - [x] First user check by ear on the A11 (2026-12-27): selection sound lowered, doors matched to their sound, gong added.
 - [x] Documentation EN/ES and `appStatus.md` (2026-12-27).
-- [ ] User check of the gong on the A11 (`build/nimortal-task21d.apk`, installed); close.
+- [x] User check of the gong on the A11: moment (when the last fire is out) and length approved (2026-12-27).
 
 ## User feedback on the first build (2026-12-27; loss heard, no win yet)
 
@@ -1187,4 +1187,10 @@ User, 2026-12-27:
 - User won a game (correction, 2026-12-27): the door sound ended before the doors. Decision: new sound `templeDoors2` ("Tectonic Passage"), and the doors move for exactly as long as their sound. Done: seconds 7.6 to 10.0 of the file, 2.4 s; the screen fade follows (5.4 s). Build `nimortal-task21c.apk`.
 - The user is still looking for the victory sound.
 - Doors approved by the user on the A11 (2026-12-27).
-- Victory sound: user's `gong.wav` (2026-12-27), 3 s with a long fade-out, starts when the last fire is out (Claude's recommended moment A, to confirm). Build `nimortal-task21d.apk`.
+- Victory sound: user's `gong.wav` (2026-12-27), 3 s with a long fade-out, starts when the last fire is out (moment A, approved). Build `nimortal-task21d.apk`.
+
+## Result
+
+The game has music, sounds and two volume sliders; the doors move for as long as their sound lasts; a gong marks the player's win. Documentation EN/ES and `appStatus.md` updated. 26 tests (the time-based `test_sparkle_speed` failed once while an export was running, and passes alone). Last build: `build/nimortal-task21d.apk`, 63.5 MB. Approved by the user on the A11 on 2026-12-27.
+
+Set aside, only if the user finds better files: `backgroundMusic` (its wind / reverberation covers the track), `playerWin`, `playerLose`. Steps: original in `audio_sources/` with its line in `README.md`, trimmed copy in `app/audio/` with the same name.

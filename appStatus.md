@@ -156,3 +156,7 @@ The entire app is subject to review and potential complete restructuring. The fo
 - The temple doors now move for as long as their sound lasts (2.4 s). Checked by the owner on the Galaxy A11.
 - The audio files were chosen by the owner from Pixabay and OpenGameArt; links, authors and licences are in `audio_sources/README.md`. Debug APK: 63.5 MB.
 - To be checked by the owner: the gong. The owner may replace the game music and the Guardian's two sounds later.
+
+### Update 27/12/2026 (Task 21, completed)
+
+- The gong was approved by the owner on the Galaxy A11. Task 21 is completed; the game music and the Guardian's two sounds may be replaced later if the owner finds better ones.
