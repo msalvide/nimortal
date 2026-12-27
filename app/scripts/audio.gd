@@ -13,6 +13,7 @@ const SOUNDS := {
 	"deleteVase": preload("res://audio/deleteVase.wav"),
 	"buttonsUI": preload("res://audio/buttonsUI.wav"),
 	"reset": preload("res://audio/reset.wav"),
+	"victory": preload("res://audio/victory.wav"),
 	"playerWin": preload("res://audio/playerWin.wav"),
 	"playerLose": preload("res://audio/playerLose.wav"),
 	"templeDoors": preload("res://audio/templeDoors.wav"),

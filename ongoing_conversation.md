@@ -906,3 +906,7 @@ Task 21: user check of the doors; victory sound (file and moment A/B/C); then do
 
 **Resume point**
 Task 21: victory sound (file and moment A/B/C); then docs EN/ES, `appStatus.md`, close and push.
+
+**Update (2026-12-27, victory sound)**
+- User's `gong.wav` (Pixabay licence) in the game as `victory.wav`: starts when the last fire is out, 1 s before the Guardian's growl; the end of the gong runs under the growl. 26 tests pass. `build/nimortal-task21d.apk` installed on the A11; not yet heard by the user.
+- Documentation EN/ES started at the user's request.

@@ -12,6 +12,7 @@ Links given by the user on 2026-12-27.
 | `deleteVase.wav` | Fire Sound Effects | Alice_soundz | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-fire-sound-effects-224089/ |
 | `buttonsUI.wav` | Select Button UI | Emilianodleon | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-select-button-ui-395763/ |
 | `reset.wav` | Short Fire Whoosh_1 | DJARTMUSIC | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-short-fire-whoosh-1-317280/ |
+| `gong.wav` (in the game as `victory.wav`, 3 s) | gong | BOSS MUSIC (Freesound), via freesound_community | Pixabay Content License | https://pixabay.com/es/sound-effects/pel%C3%ADculas-y-efectos-especiales-gong-91013/ |
 | `playerLose.wav` | Evil laughter | BrainClaim (Freesound), via freesound_community | Pixabay Content License | https://pixabay.com/sound-effects/horror-evil-laughter-104035/ |
 | `playerWin.wav` | SFX - Growl | TheStoryRug | Pixabay Content License | https://pixabay.com/fr/sound-effects/horreur-sfx-growl-206276/ |
 | `templeDoors2.wav` (in the game as `templeDoors.wav`, seconds 7.6 to 10.0) | Tectonic Passage | KRNBEATZ | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-tectonic-passage-418836/ |

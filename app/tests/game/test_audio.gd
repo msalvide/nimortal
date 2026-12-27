@@ -72,6 +72,8 @@ func test_end_sounds_and_music() -> void:
 	var t0 := Time.get_ticks_msec()
 	while tree.current_scene == main and Time.get_ticks_msec() - t0 < 18000:
 		for id in _playing():
+			if id == "victory" and not heard.has(id):
+				check(not main.get_node("symbols/4").fatuo.visible, "the gong sounds before the last fire is out")
 			heard[id] = true
 		if _sound("templeDoors").playing:
 			sound_end = Time.get_ticks_msec()
@@ -79,6 +81,8 @@ func test_end_sounds_and_music() -> void:
 			door_end = Time.get_ticks_msec()
 		await tree.process_frame
 	check(heard.has("playerWin") and heard.has("templeDoors") and not heard.has("playerLose"), "sounds of a win: %s" % [heard.keys()])
+	var order := heard.keys()
+	check(heard.has("victory") and order.find("victory") < order.find("playerWin"), "no gong before the Guardian: %s" % [order])
 	check(absi(door_end - sound_end) < 200, "the doors stop %d ms after their sound" % (door_end - sound_end))
 	await wait_for_scene("finalScene")
 	await wait(_audio().MUSIC_FADE_S + 0.3)
