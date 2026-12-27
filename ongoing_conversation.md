@@ -877,3 +877,15 @@ Task 21: user confirms the two OpenGameArt licences, listens to the copies and a
 
 **Resume point**
 Task 21: user listens to the copies in `app/audio/` and approves the commit of the pending edits; then buses, players, settings sliders, tests, A11.
+
+**Update (2026-12-27, sounds in the game)**
+- User: sounds fine; the five pending edits committed (`f09b2d5`).
+- New autoload `Audio` (`app/scripts/audio.gd`), buses Music and Sounds, two sliders in Settings (0 = off, saved). Select and put-out sounds for both players, button click (not on exit), reset, Guardian (win / loss), doors; one music for the game and one for the final scene, with a 1 s fade-out between them. A reset stops the Guardian's laugh, which is 1 s longer than his animation.
+- Start volumes chosen by Claude, to confirm: music 0.5, sounds 1.0.
+- 26 tests pass (new `test_audio.gd`). Found and fixed: an old UI test tapped the new music slider and wrote to the real settings on the PC; the test runner now uses its own settings file.
+- A11 (`build/nimortal-task21.apk`, 63.4 MB, before 57.8; installed): 54 to 58 fps in the game; the phone pauses the audio after Home and resumes it on return.
+- Harmless: when the program closes with music playing, Godot logs "resources still in use at exit".
+- Not checked: how it sounds in the game; a whole won game on the phone with audio.
+
+**Resume point**
+Task 21: user check by ear on the A11; then docs EN/ES, `appStatus.md`, close and push.

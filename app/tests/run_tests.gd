@@ -25,6 +25,11 @@ func _run_all() -> void:
 		if f.begins_with("test_") and f.ends_with(".gd") and (filter.is_empty() or f.contains(filter)):
 			files.append(f)
 	files.sort()
+	# The tests tap and change settings: never in the real file. One file per
+	# process, so groups of tests can run at the same time.
+	var settings := root.get_node("Settings")
+	settings.path = "user://test_settings_%d.cfg" % OS.get_process_id()
+	settings.load_settings()
 	var passed := 0
 	var failed: Array[String] = []
 	var started := Time.get_ticks_msec()
@@ -50,4 +55,5 @@ func _run_all() -> void:
 	print("\n%d passed, %d failed, %.0f s" % [passed, failed.size(), (Time.get_ticks_msec() - started) / 1000.0])
 	for name in failed:
 		print("FAILED: ", name)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(settings.path))
 	quit(1 if failed.size() > 0 else 0)

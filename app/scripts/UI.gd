@@ -14,11 +14,14 @@ func _ready() -> void:
 			b.button_up.connect(func(): b.modulate = Color.WHITE)
 	if has_node("settingsPanel"):  # not in UI_finalScene
 		_build_language_buttons()
+		_connect_volume_sliders()
+		_connect_button_sound()
 
 func _on_delete_button_pressed():
 	EventBus.SymbolsPlayerDelete.emit($HBoxContainer/deleteButton)
 
 func _on_reset_button_pressed():
+	Audio.play("reset")
 	EventBus.Reset.emit()
 	
 func _on_quit_button_pressed():
@@ -48,6 +51,26 @@ func _build_language_buttons() -> void:
 		b.button_pressed = entry[0] == Settings.language
 		b.pressed.connect(Settings.set_language.bind(entry[0]))
 		row.add_child(b)
+
+## Volume sliders (Task 21, 2026-12-27): 0 = off. Releasing the Sounds slider
+## plays a sound, to judge the volume by ear.
+func _connect_volume_sliders() -> void:
+	for bus in Settings.volumes:
+		var slider: HSlider = get_node("settingsPanel/box/items/tabs/Settings/volumes/" + bus)
+		slider.set_value_no_signal(Settings.volumes[bus])
+		slider.value_changed.connect(func(v: float): Settings.set_volume(bus, v))
+	$settingsPanel/box/items/tabs/Settings/volumes/Sounds.drag_ended.connect(
+			func(_changed: bool): Audio.play("selectVase"))
+
+## Every button clicks, except reset and delete (they have their own sounds)
+## and exit (the app closes).
+func _connect_button_sound() -> void:
+	var click := Audio.play.bind("buttonsUI")
+	var silent := [$HBoxContainer/resetButton, $HBoxContainer/deleteButton, $quitButton]
+	for b in find_children("*", "BaseButton", true, false):
+		if b not in silent:
+			b.pressed.connect(click)
+	$settingsPanel/box/items/tabs.tab_clicked.connect(func(_tab: int): click.call())
 
 func _on_setting_button_pressed() -> void:
 	$settingsPanel/box/items/tabs.current_tab = 0

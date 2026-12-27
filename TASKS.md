@@ -1172,5 +1172,7 @@ User, 2026-12-27:
 
 - [x] User: audio files with source and licence of each (2026-12-27; Pixabay licence for seven, CC0 for `backgroundMusic` and `templeDoors`; see `audio_sources/README.md`).
 - [x] Files measured and trimmed (2026-12-27; by measurement, not by ear).
-- [ ] User listens to the trimmed copies in `app/audio/`.
-- [ ] Buses, players and settings; tests; check on the A11; documentation.
+- [x] User listened to the trimmed copies: fine (2026-12-27).
+- [x] Buses, players, sliders and tests (2026-12-27): autoload `Audio`, `default_bus_layout.tres`, volumes in `Settings`. Start values chosen by Claude, to confirm: music 0.5, sounds 1.0. 26 tests pass.
+- [ ] User check by ear on the A11 (`build/nimortal-task21.apk`, installed).
+- [ ] Documentation EN/ES, `appStatus.md`; close.

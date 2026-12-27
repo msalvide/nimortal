@@ -21,6 +21,7 @@ run/main_scene.perfprobe="res://tests/perf_probe/perf_probe.tscn"
 
 Settings="*res://scripts/settings.gd"
 EventBus="*res://scripts/EventBus.gd"
+Audio="*res://scripts/audio.gd"
 SceneManager="*res://scripts/sceneManager.gd"
 
 [display]

@@ -1,28 +1,23 @@
 extends "res://tests/game_test.gd"
-## Settings window and language (Task 19, 2026-12-19). Uses a scratch
-## settings file and puts English back at the end.
-
-const SCRATCH := "user://test_settings.cfg"
+## Settings window and language (Task 19, 2026-12-19). The runner
+## gives the tests their own settings file; English is put back at the end.
 
 
 func _settings() -> Node:
 	return tree.root.get_node("Settings")
 
 
-func _use_scratch_file() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SCRATCH))
-	_settings().path = SCRATCH
+func _use_empty_file() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_settings().path))
 
 
 func _restore() -> void:
 	_settings().set_language("en")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SCRATCH))
-	_settings().path = _settings().PATH
 
 
 func test_language_default_and_saved() -> void:
 	var s := _settings()
-	_use_scratch_file()
+	_use_empty_file()
 	s.load_settings()
 	check(s.language == "en", "default language %s, expected en" % s.language)
 	check(TranslationServer.get_locale().begins_with("en"), "default locale %s" % TranslationServer.get_locale())
@@ -39,7 +34,7 @@ func test_language_default_and_saved() -> void:
 
 
 func test_window_language_buttons() -> void:
-	_use_scratch_file()
+	_use_empty_file()
 	_settings().load_settings()
 	var main = await load_main()
 	var ui: Control = main.get_node("CanvasLayer").get_child(0)

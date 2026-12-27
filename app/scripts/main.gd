@@ -72,6 +72,7 @@ func _ready() -> void:
 	
 	_addVases()
 	_reset()
+	Audio.play_music(Audio.GAME_MUSIC)
 
 func _addVases():
 	var isymbol = 1
@@ -95,6 +96,7 @@ func _addVases():
 
 func _symbolSelected(symbol) -> void:
 	if symbol.is_lit():
+		Audio.play("selectVase")
 		var buttonState := false
 		var new_selected: bool = !symbol.get_meta("selected")
 		symbol.set_meta("selected", new_selected)
@@ -113,6 +115,7 @@ func _symbolSelected(symbol) -> void:
 func _symbolsPlayerDelete(button):
 	deleteButton.disabled = true
 	_set_input_locked(true)
+	Audio.play("deleteVase")
 	var lastPutOut: Node = null
 	for item in $symbols.get_children():
 		if(item.get_meta("selected")):
@@ -187,6 +190,10 @@ func _play():
 		symbolsInEachRow[row] = symbolsInEachRow[row].slice(randomSymbols)
 		symbolsForRows[row] = symbolsForRows[row] - randomSymbols
 
+	# Same sounds as the player's move (user decision, Task 21, 2026-12-27).
+	Audio.play("selectVase")
+	Audio.play("deleteVase")
+
 	var endGame = true
 	
 	for item in $symbols.get_children():
@@ -236,6 +243,7 @@ func _reset():
 	symbolsOrdered.clear()
 	
 	$guardian.get_node("nimGuardian/AnimationPlayer").stop()
+	Audio.stop("playerLose")  # the laugh is longer than its animation
 	
 	#Cerrar puertas del templo
 	if ($temple.get_node("temple/templeDL").position != doorLOrigen):
@@ -313,6 +321,7 @@ func _activeGuardianAnimation(p):
 	tweenCamera.tween_property($Camera3D, "position", cameraGuardian, 1.0)
 	tweenCamera.tween_property($Camera3D, "rotation:y", $Camera3D.rotation.y + deg_to_rad(0.55), 1.0)
 	tweenCamera.connect("finished", func():
+		Audio.play(p)
 		if(p=='playerWin'):
 			$guardian.get_node("nimGuardian/AnimationPlayer").play("playerWin")
 		else:
@@ -337,6 +346,7 @@ func _tweendoors():
 	tweenCameraEntry.set_trans(Tween.TRANS_CIRC).set_ease(Tween.EASE_OUT) 
 	tweenCameraEntry.tween_property($Camera3D, "position", cameraEntry, 2.0)
 	tweenCameraEntry.finished.connect( func():
+		Audio.play("templeDoors")
 		var tweenDoors = create_tween()
 		tweenDoors.set_parallel(true)
 		tweenDoors.tween_property(doorL, "position", doorLopen, 2.0)

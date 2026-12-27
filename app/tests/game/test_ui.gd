@@ -126,6 +126,8 @@ func test_settings_placeholder() -> void:
 	for n in panel.find_children("*", "BaseButton", true, false):
 		if (n as Control).is_visible_in_tree():
 			avoid.append((n as Control).get_global_rect().grow(10.0))
+	for n in panel.find_children("*", "Slider", true, false):
+		avoid.append((n as Control).get_global_rect().grow(10.0))
 	avoid.append(ui.get_node("settingsPanel/box/items/tabs").get_tab_bar().get_global_rect().grow(10.0))
 	ui._on_close_settings_pressed()
 	var vase: Node3D = null

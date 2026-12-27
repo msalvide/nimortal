@@ -19,6 +19,12 @@ msgstr "Idioma"
 msgid "Device"
 msgstr "Dispositivo"
 
+msgid "Music"
+msgstr "Música"
+
+msgid "Sounds"
+msgstr "Sonidos"
+
 msgid "Close"
 msgstr "Cerrar"
 

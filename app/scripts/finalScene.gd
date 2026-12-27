@@ -29,6 +29,7 @@ func _ready() -> void:
 	resetButton.visible = false
 	$CanvasLayer.add_child(ui)
 	transition.play("fade_in")
+	Audio.play_music(Audio.FINAL_MUSIC)
 	_move_camera()
 
 
