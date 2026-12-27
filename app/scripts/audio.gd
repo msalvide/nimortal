@@ -29,6 +29,7 @@ func _ready() -> void:
 	_music = _add_player("music", null, &"Music")
 	for id in SOUNDS:
 		_players[id] = _add_player(id, SOUNDS[id], &"Sounds")
+	_players["selectVase"].volume_linear = 0.75  # user, 2026-12-27: 25 % lower
 
 
 func play(id: String) -> void:

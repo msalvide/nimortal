@@ -889,3 +889,9 @@ Task 21: user listens to the copies in `app/audio/` and approves the commit of t
 
 **Resume point**
 Task 21: user check by ear on the A11; then docs EN/ES, `appStatus.md`, close and push.
+
+**Update (2026-12-27, first feedback on the sounds)**
+- User has not won a game yet. `selectVase` 25 % lower (done, `build/nimortal-task21b.apk`); background music and Guardian sounds stay until the user finds alternatives; a victory sound is missing (file and moment to decide). Details in `TASKS.md` Task 21.
+
+**Resume point**
+Task 21: user picks the victory sound and its moment, wins a game on the A11; then docs EN/ES, `appStatus.md`, close and push.
