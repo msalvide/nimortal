@@ -902,3 +902,7 @@ Task 21: user picks the victory sound and its moment, wins a game on the A11; th
 
 **Resume point**
 Task 21: user check of the doors; victory sound (file and moment A/B/C); then docs EN/ES, `appStatus.md`, close and push.
+- User (2026-12-27): doors approved on the A11; commits pushed at the user's request.
+
+**Resume point**
+Task 21: victory sound (file and moment A/B/C); then docs EN/ES, `appStatus.md`, close and push.
