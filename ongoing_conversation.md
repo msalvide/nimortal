@@ -862,3 +862,12 @@ Task 24 closed and pushed to GitHub (2026-12-25). Choose the next task: Task 21 
 
 **Resume point**
 Start Task 21 (`TASKS.md`, last section): ask for the audio files and go through the open questions.
+
+### 2026-12-27 — Task 21 started
+
+- User brought nine audio files with their links; decisions recorded in `TASKS.md` Task 21.
+- Pixabay terms read: commercial use in the game looks allowed, no credit needed. `finalSceneMusic` is labelled AI-generated on its page. OpenGameArt refuses automated reading (403): "Cave Theme" is OGA-BY 3.0 / CC0 according to a search result only; "Stone Door" unknown.
+- Originals moved to `audio_sources/` (checksums unchanged); trimmed mono copies at -3 dB peak in `app/audio/`, music unchanged. Not listened to by Claude; nothing wired in the game yet.
+
+**Resume point**
+Task 21: user confirms the two OpenGameArt licences, listens to the copies and approves the commit of the pending edits; then buses, players, settings sliders, tests, A11.

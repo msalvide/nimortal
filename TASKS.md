@@ -1133,7 +1133,7 @@ Open: helix on the neck piece small on the phone (accepted). The owner's `Blende
 
 The game ends in our own 3D scene: four statues around a fountain of light in a cave, 60 fps on the A11. The video is deleted (debug APK 57.8 MB). Colours, brightness and sparkle speed are scene parameters. Also fixed: the gap between vessels and fire, the Guardian's place on the lintel and the black band behind him. 23 tests pass. Approved by the user on 2026-12-25. Not checked: cold start time; the Guardian close-up after a game on the phone with the last build; the rebuild commands of document 04 section 8 run again from start to end.
 
-# Task 21: Music and sounds — Not started (planned for the next session)
+# Task 21: Music and sounds — In progress (2026-12-27)
 
 ## Origin
 
@@ -1146,9 +1146,17 @@ The game ends in our own 3D scene: four statues around a fountain of light in a 
 
 ## Decisions
 
-- None yet.
+User, 2026-12-27:
 
-## Open questions for the user
+1. `deleteVase`: first block of the original only, shortened with a fade-out.
+2. `playerWin` / `playerLose` name the player's result, as the Guardian's animations do.
+3. One door sound, `templeDoors`; `stone_door.ogg` deleted by the user.
+4. The solver's turn uses the same select and put-out sounds as the player.
+5. Settings: separate Music and Sounds sliders, 0 = off.
+6. Originals in `audio_sources/` (sources and licences in its `README.md`), trimmed copies in `app/audio/`.
+7. The user's uncommitted edits are committed first, after Claude shows the diff.
+
+## Open questions for the user (answered 2026-12-27, see Decisions; licences of the two OpenGameArt files still to confirm)
 
 1. Which files, where do they come from and under which licence? The app is meant for Google Play, so each file needs a licence that allows commercial use, and credits if it asks for them.
 2. Which moments get a sound? Candidates: select a vessel, put out a fire, solver's turn, buttons, Guardian (win / loss), temple doors, final scene (fountain).
@@ -1162,6 +1170,7 @@ The game ends in our own 3D scene: four statues around a fountain of light in a 
 
 ## Steps
 
-- [ ] User: audio files with source and licence of each.
-- [ ] Listen to and check the files (length, volume, loops); answer the questions above.
+- [ ] User: audio files with source and licence of each (files and links received 2026-12-27; `backgroundMusic` and `templeDoors` licences to confirm).
+- [x] Files measured and trimmed (2026-12-27; by measurement, not by ear).
+- [ ] User listens to the trimmed copies in `app/audio/`.
 - [ ] Buses, players and settings; tests; check on the A11; documentation.

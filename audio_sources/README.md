@@ -1,0 +1,20 @@
+# Audio sources (Task 21)
+
+Original files as provided by the user, kept outside `app/` so they do not go into the APK.
+The game uses the copies in `app/audio/` (sounds trimmed, mono, peak -3 dB; music unchanged).
+Links given by the user on 2026-12-27.
+
+| File | Title | Author | Licence | Link |
+|---|---|---|---|---|
+| `backgroundMusic.ogg` | Cave Theme | Brandon75689 (submitted by HaelDB) | OGA-BY 3.0 / CC0, **from a search result; page not read, to confirm** | https://opengameart.org/content/cave-theme |
+| `finalSceneMusic.ogg` | Infinite Energy Within (labelled AI-generated) | djovan | Pixabay Content License | https://pixabay.com/sv/music/omgivande-infinite-energy-within-497084/ |
+| `selectVase.wav` | Minimal Pop Click UI 2 | floraphonic | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-minimal-pop-click-ui-2-198302/ |
+| `deleteVase.wav` | Fire Sound Effects | Alice_soundz | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-fire-sound-effects-224089/ |
+| `buttonsUI.wav` | Select Button UI | Emilianodleon | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-select-button-ui-395763/ |
+| `reset.wav` | Short Fire Whoosh_1 | DJARTMUSIC | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-short-fire-whoosh-1-317280/ |
+| `playerLose.wav` | Evil laughter | BrainClaim (Freesound), via freesound_community | Pixabay Content License | https://pixabay.com/sound-effects/horror-evil-laughter-104035/ |
+| `playerWin.wav` | SFX - Growl | TheStoryRug | Pixabay Content License | https://pixabay.com/fr/sound-effects/horreur-sfx-growl-206276/ |
+| `templeDoors.wav` | Stone Door | **unknown, to confirm** | **unknown, to confirm** | https://opengameart.org/content/stone-door |
+
+Pixabay terms: https://pixabay.com/service/terms/ (version of 2026-10-20, read 2026-12-27).
+Commercial use allowed, no credit required, no standalone redistribution.
