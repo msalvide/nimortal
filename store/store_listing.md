@@ -2,7 +2,7 @@
 
 Draft of 2026-12-29 (Task 25), for the user's review. Texts for Play Console → Store presence → Main store listing. Default language English (United States); Spanish as a translation. Limits: name 30, short description 80, full description 4,000 characters. Checked with `node store/tools/check_listing.js`.
 
-What the texts may promise: the default board cannot be won against correct play, and the Guardian always plays correctly. In random mode 92.5 % of the boards can be won (4,796 of the 5,184 combinations of vessels per row, all equally likely).
+What the texts may promise: the default board cannot be won against correct play, and the Guardian always plays correctly. In random mode 92.5 % of the boards can be won (4,796 of the 5,184 combinations of vessels per row, all equally likely). Decision of the user (2026-12-29): the text does not say that the first board cannot be won, nor that a complete mathematical theory of the game exists.
 
 <!-- EN:NAME -->
 Nimortal
@@ -22,9 +22,9 @@ HOW TO PLAY
 • Whoever puts out the last fire wins.
 
 EASY TO LEARN, HARD TO BEAT
-Nimortal is based on Nim, a classic game of strategy whose complete mathematical theory was published in 1901. There is no luck in the moves: if you leave the Guardian an opening, he will take it.
+Nimortal is based on Nim, a classic game of strategy. There is no luck in the moves: if you leave the Guardian an opening, he will take it.
 
-The first board is his: play it to learn how he thinks. Then switch on random mode. There, most boards can be won, if you find the right move every time. Can you discover the secret?
+If luck is on your side and you play correctly, you will win the game and be deemed worthy of accessing the source of eternal life.
 
 FEATURES
 • An opponent that never misses a winning move.
@@ -54,9 +54,9 @@ CÓMO SE JUEGA
 • Quien apague el último fuego gana.
 
 FÁCIL DE APRENDER, DIFÍCIL DE VENCER
-Nimortal se basa en el Nim, un clásico juego de estrategia cuya teoría matemática completa se publicó en 1901. En las jugadas no hay azar: si le dejas una oportunidad al Guardián, la aprovechará.
+Nimortal se basa en el Nim, un clásico juego de estrategia. En las jugadas no hay azar: si le dejas una oportunidad al Guardián, la aprovechará.
 
-El primer tablero es suyo: juégalo para aprender cómo piensa. Después, activa el modo aleatorio. Allí, la mayoría de los tableros se puede ganar, si encuentras la jugada correcta en cada turno. ¿Podrás descubrir el secreto?
+Si la suerte está de tu lado y juegas correctamente, ganarás la partida y serás digno de acceder a la fuente de vida eterna.
 
 CARACTERÍSTICAS
 • Un rival que nunca deja pasar una jugada ganadora.
