@@ -993,3 +993,10 @@ Task 25: user creates the upload key (keytool, own passwords, folder outside the
 
 **Resume point**
 Task 25: user plays a win and a loss with the release version on the A11, confirms the key backup and the testers rule in Play Console; then listing (EN/ES), graphics, privacy policy; internal test upload by the user.
+
+**Update (2026-12-29, store material)**
+- User: release version all good on the A11; key backed up; draft app created; 12 testers × 14 days needed.
+- Drafts made: listing EN/ES, screenshots, feature graphic, privacy policy EN/ES (`store/`). Nothing published.
+
+**Resume point**
+Task 25: user reviews the drafts and decides the contact address, developer name and place of the privacy policy, and the target age; then declarations, internal test upload by the user, closed test with 12 testers.
