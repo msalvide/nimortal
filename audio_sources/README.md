@@ -1,7 +1,7 @@
 # Audio sources (Task 21)
 
 Original files as provided by the user, kept outside `app/` so they do not go into the APK.
-The game uses the copies in `app/audio/` (sounds trimmed, mono, peak -3 dB; music unchanged).
+The game uses the copies in `app/audio/` (sounds trimmed, mono, peak -3 dB; music unchanged, except `finalSceneMusic.ogg`, see below).
 Links given by the user on 2026-12-27 (`backgroundMusic2.ogg`: 2026-12-29).
 
 | File | Title | Author | Licence | Link |
@@ -25,3 +25,10 @@ Commercial use allowed, no credit required, no standalone redistribution.
 OpenGameArt pages: text copied by the user on 2026-12-27 in `openGameArt.txt`. CC0 needs no credit;
 for "Cave Theme" the uploader HaelDB suggests "Haeldb" or "Brandon Morris" if one is given (comment of 2013).
 The user wrote to the author on 2026-12-27 about using it in the app; answer pending.
+
+## `finalSceneMusic.ogg` in the game (2026-12-29)
+
+Less bass, more mids and treble, so that it carries on a phone speaker. Made from the original in this folder,
+from the repository root (always start from the original, not from the copy in `app/audio/`):
+
+    ffmpeg -y -i audio_sources/finalSceneMusic.ogg -map 0:a:0 -map_metadata -1 -af "bass=g=-6:f=200,treble=g=4:f=800,volume=3dB,alimiter=limit=0.89:level=false" -ar 48000 -c:a libvorbis -q:a 4 app/audio/finalSceneMusic.ogg

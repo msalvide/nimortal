@@ -233,7 +233,7 @@ Tarea 21 (2026-12-27). El código está en `Audio` (documento 02 §2.4). Los arc
 | `playerWin.wav`, `playerLose.wav` | con la animación del Guardián del mismo nombre | 1,76 s, 4,56 s |
 | `templeDoors.wav` | se abren las puertas; se mueven mientras dura | 2,4 s |
 
-- Sonidos: WAV de 16 bits, mono, recortados con `ffmpeg`, pico a −3 dB (`templeDoors` −3,5 dB). Música: OGG Vorbis, sin cambios; `Audio` reproduce la del juego a −3,0 dB y la final a −0,5 dB: un 15 % por encima de la igualdad medida (−1,7 dB), porque sonaba más floja en el A11 (propietario, 2026-12-29). Por encima de 500 Hz es de 4 a 6 dB más débil que la del juego. [Código]
+- Sonidos: WAV de 16 bits, mono, recortados con `ffmpeg`, pico a −3 dB (`templeDoors` −3,5 dB). Música: OGG Vorbis; la del juego no tiene cambios, la final tiene menos graves y más medios y agudos, para que se oiga bien en el altavoz de un teléfono (propietario, 2026-12-29; comando de `ffmpeg` en `audio_sources/README.md`); `Audio` reproduce la del juego a −3,0 dB y la final a −0,5 dB (≈ −13,4 y −12,6 LUFS; por encima de 500 Hz −20,4 y −21,2 LUFS). [Código]
 - Para sustituir un sonido, poner el archivo nuevo en `app/audio/` con el mismo nombre; las puertas y el fundido de pantalla siguen la duración de `templeDoors.wav`. [Código]
 - En el A11 el audio se detiene cuando la app pasa a segundo plano (Inicio) y continúa al volver. [Prueba]
 - Si el programa se cierra con música sonando, Godot registra "resources still in use at exit". Solo ocurre al salir y no tiene efecto. [Prueba]

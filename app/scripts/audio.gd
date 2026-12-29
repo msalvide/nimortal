@@ -6,8 +6,8 @@ extends Node
 
 const GAME_MUSIC := preload("res://audio/backgroundMusic.ogg")
 const FINAL_MUSIC := preload("res://audio/finalSceneMusic.ogg")
-## At -3.0 and -1.7 dB both measure the same (-13.4 LUFS); the final one gets
-## 15 % more, as it sounded softer on the phone (user, 2026-12-29).
+## The final track is 15 % up (user, 2026-12-29) and equalised for a phone
+## speaker: audio_sources/README.md.
 const GAME_MUSIC_DB := -3.0
 const FINAL_MUSIC_DB := -0.5
 

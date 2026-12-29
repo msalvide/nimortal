@@ -1201,5 +1201,6 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [x] In the game as `app/audio/backgroundMusic.ogg`; `audio.gd` plays it at -3.0 dB and the final track at -1.7 dB (both measured at -13.4 LUFS). 26 tests pass.
 - [x] User check on the A11 (`nimortal-music2b.apk`): final-scene music sounds softer than the game music.
 - User, 2026-12-29: final-scene music 15 % louder (-1.7 to -0.5 dB); the game music cuts out with the gong, silence until the final scene. Done, 26 tests pass.
-- [ ] User check of both on the A11 (`build/nimortal-music2c.apk`).
+- Final-scene track equalised for the phone speaker (user, 2026-12-29: option A, medium: bass -6 dB, treble +4 dB; command in `audio_sources/README.md`). 26 tests pass.
+- [ ] User check on the A11 (`build/nimortal-music2d.apk`): silence after the gong, final-scene music.
 - Still set aside: `playerWin`, `playerLose`.

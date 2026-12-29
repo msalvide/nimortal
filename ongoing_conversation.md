@@ -954,3 +954,10 @@ User checks the volumes on the A11; then push and choose the next task (store bu
 
 **Resume point**
 User checks `music2c` on the A11 (speaker and headphones); then push and choose the next task (store build recommended).
+
+**Update (2026-12-29, final-scene music equalised)**
+- Decision (user): option A, medium version (bass -6 dB, treble +4 dB, limiter). Made from the original; command in `audio_sources/README.md`. In the game: -12.6 LUFS in total, -21.2 above 500 Hz (game music -13.4 and -20.4).
+- 26 tests pass; `build/nimortal-music2d.apk` (63.4 MB) installed and started on the A11, no errors in the log. Not yet heard by the user.
+
+**Resume point**
+User checks `music2d` on the A11 (win a game; speaker and headphones); then push and choose the next task (store build recommended).
