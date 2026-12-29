@@ -18,3 +18,11 @@ For version 0.9.0, the first closed test: no ads, no purchases, no accounts. Pre
 | Category | Game → Board (alternative: Puzzle) |
 | Contact details | The same public contact as *Join the Points!* |
 | Countries of the closed test | Those of the testers |
+
+## AI label of the pictures (store listing, 2026-12-29)
+
+Answer: "Label resources as created or edited with AI". Origin, told by the user: the temple inscriptions, the door symbol and the sign on the Guardian's helmet were made with ChatGPT or Gemini; the double helix and the wall figures were drawn by the user.
+
+- Mark: `icon_512.png` (helmet sign), `feature_graphic.png`, screenshots 1, 2, 3, 4 and 6, in the three languages.
+- Do not mark: screenshot 5 (fountain).
+- Google's page names only images and videos. The music of the final scene is labelled AI-generated on Pixabay: look at this again before uploading a video with it.
