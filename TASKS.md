@@ -1221,17 +1221,17 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - The app icon is still Godot's default (`icon.svg`); no launcher icons set. No `config/version`. No store folder (listing, graphics, privacy policy).
 - Orientation is not set in `project.godot`: Godot's default is landscape.
 
-## Decisions pending (user)
+## Decisions (user, 2026-12-29)
 
-1. Godot version: A upgrade to 4.7.2, tried first in a separate copy (recommended); B stay on 4.5.1 and force target 36.
-2. Package name, permanent after the first upload: `com.msalvide.nimortal` (recommended); public name `Nimortal`.
-3. Ads: A first closed-test build without ads, ads added during the 14 days (recommended); B ads before the first upload.
-4. Icon: A Claude renders candidates from the game (recommended); B the user designs it.
-5. Version: 0.9.0 (code 1) for the tests, 1.0.0 for production (recommended); B 1.0.0 from the start.
+1. Godot: upgrade to 4.7.2, tried first in a separate copy.
+2. Package name `com.msalvide.nimortal` (permanent after the first upload); public name `Nimortal`.
+3. First closed-test build without ads; ads added during the 14 days.
+4. Icon: Claude renders candidates from the game, the user picks.
+5. Version 0.9.0 (code 1) for the tests, 1.0.0 for production.
 
-## Steps (proposal)
+## Steps
 
-- [ ] Decisions 1–5.
+- [x] Decisions 1–5 (2026-12-29).
 - [ ] Godot upgrade tried in a separate copy: 26 tests, screenshots against the present look, A11 frame rate and cold start; then applied to the project.
 - [ ] Icon (512 px, adaptive foreground / background / monochrome) and `config/version`.
 - [ ] Gradle template and release preset: AAB, armeabi-v7a + arm64-v8a, min SDK 24, target SDK 36.
