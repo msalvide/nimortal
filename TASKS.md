@@ -1204,3 +1204,39 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - Final-scene track equalised for the phone speaker (user, 2026-12-29: option A, medium: bass -6 dB, treble +4 dB; command in `audio_sources/README.md`). 26 tests pass.
 - [x] User check on the A11 (`build/nimortal-music2d.apk`): silence after the gong, final-scene music: approved (2026-12-29).
 - Still set aside: `playerWin`, `playerLose`.
+
+---
+
+# Task 25: Store build for Google Play — In progress (opened 2026-12-29)
+
+## Origin
+
+- User, 2026-12-29: option A, store build (release package, signing, AAB, both ABIs), so that the 14-day closed test can start early. Reference: `GODOT_ANDROID_PLAYBOOK.md` §0–§3, §6.
+
+## State of the project (checked 2026-12-29, files only)
+
+- Google Play asks for target API 36 (Android 16) for new apps and updates since 2026-08-31 (Play Console help 11926878; extension forms ended 2026-11-01). The Android template of Godot 4.5.1 has compile/target SDK 35; the one of 4.7.2 has 36. Godot 4.7.2 and its templates are installed, and the previous app was published with it.
+- Installed: JDK 17, SDK platform 36, build-tools 36.1.0 (what 4.7.2 asks for). Platform 35 and build-tools 35.0.0 (what 4.5.1 asks for) are not installed.
+- `export_presets.cfg`: only debug presets (package `com.msalvide.nimortal.debug`, armeabi-v7a, no Gradle). No release preset, no Gradle template (`app/android/`), no upload key set up for this app as far as the project shows.
+- The app icon is still Godot's default (`icon.svg`); no launcher icons set. No `config/version`. No store folder (listing, graphics, privacy policy).
+- Orientation is not set in `project.godot`: Godot's default is landscape.
+
+## Decisions pending (user)
+
+1. Godot version: A upgrade to 4.7.2, tried first in a separate copy (recommended); B stay on 4.5.1 and force target 36.
+2. Package name, permanent after the first upload: `com.msalvide.nimortal` (recommended); public name `Nimortal`.
+3. Ads: A first closed-test build without ads, ads added during the 14 days (recommended); B ads before the first upload.
+4. Icon: A Claude renders candidates from the game (recommended); B the user designs it.
+5. Version: 0.9.0 (code 1) for the tests, 1.0.0 for production (recommended); B 1.0.0 from the start.
+
+## Steps (proposal)
+
+- [ ] Decisions 1–5.
+- [ ] Godot upgrade tried in a separate copy: 26 tests, screenshots against the present look, A11 frame rate and cold start; then applied to the project.
+- [ ] Icon (512 px, adaptive foreground / background / monochrome) and `config/version`.
+- [ ] Gradle template and release preset: AAB, armeabi-v7a + arm64-v8a, min SDK 24, target SDK 36.
+- [ ] Upload key: created by the user, with the user's passwords; stored outside the project, with a backup.
+- [ ] AAB checked: version, permissions, signature, size, 16 KB alignment, target SDK. Release build tested on the A11.
+- [ ] User: draft app in Play Console; check whether the 12 testers × 14 days apply; internal test upload.
+- [ ] Listing EN/ES, graphics, privacy policy, declarations; closed test.
+- [ ] Docs EN/ES, `appStatus.md`, playbook.

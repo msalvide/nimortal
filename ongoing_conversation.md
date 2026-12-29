@@ -967,3 +967,9 @@ User checks `music2d` on the A11 (win a game; speaker and headphones); then push
 
 **Resume point**
 No task in progress. User chooses the next task: store build for Google Play (recommended), first-launch introduction, or ads. Possible later: `playerWin` / `playerLose` sounds (candidates of the user, untracked, in `audio_sources/`).
+
+**Update (2026-12-29, Task 25 opened)**
+- User: store build. Analysis in `TASKS.md` Task 25; no project file changed. Main finding: Godot 4.5.1 targets Android API 35, Google Play asks for 36; Godot 4.7.2 (installed) targets 36.
+
+**Resume point**
+Task 25: user's decisions 1–5; then the Godot upgrade trial in a separate copy.
