@@ -980,3 +980,4 @@ Task 25: user's decisions 1–5; then the Godot upgrade trial in a separate copy
 
 **Resume point**
 Task 25: icon candidates for the user to pick; then Gradle template, release preset and upload key.
+- Icon candidates A to D ready: `drafts/icon_candidates.png` (untracked; drafts, not final files). Trial worktree removed; its build kept as `build/nimortal-godot472.apk` (installed on the A11).
