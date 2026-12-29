@@ -981,3 +981,9 @@ Task 25: user's decisions 1–5; then the Godot upgrade trial in a separate copy
 **Resume point**
 Task 25: icon candidates for the user to pick; then Gradle template, release preset and upload key.
 - Icon candidates A to D ready: `drafts/icon_candidates.png` (untracked; drafts, not final files). Trial worktree removed; its build kept as `build/nimortal-godot472.apk` (installed on the A11).
+
+**Update (2026-12-29, icon, preset, test bundle)**
+- User: Guardian icon; five commits pushed (`d119375`). Icon, version 0.9.0, release preset "Android" and Gradle template done; test bundle built and checked (details in `TASKS.md` Task 25).
+
+**Resume point**
+Task 25: user creates the upload key (keytool, own passwords, folder outside the project, backup) and enters it in Godot's export window; user checks the icon on the A11 and the testers rule in Play Console. Then signed release bundle.

@@ -1234,7 +1234,7 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [x] Decisions 1–5 (2026-12-29).
 - [x] Godot upgrade (2026-12-29): tried in a separate worktree, then applied (one line in `project.godot`). 26 tests pass; five views look the same in both versions. A11, 4.5.1 against 4.7.2: cold start 5.4–5.6 s against 5.4–5.7 s; game 57–58 against 56–58 fps; final scene 60 against 60 fps; Back and reopening work. `test_sparkle_speed` failed once in the trial (right after a busy phase) and passed the next five times: timing, not the engine.
 - [x] Icon and version (2026-12-29): user chose A, the Guardian; made by `store/tools/make_icon.sh` (launcher layers in `app/icon/`, 512 px in `store/graphics/`), Godot's default icon removed; `config/version` and presets at 0.9.0. 26 tests pass; `build/nimortal-0.9.0-debug.apk` on the A11.
-- [ ] Gradle template and release preset: AAB, armeabi-v7a + arm64-v8a, min SDK 24, target SDK 36.
+- [x] Gradle template and release preset (2026-12-29): test bundle `build/nimortal-0.9.0-test.aab` built in 182 s (80 MB with both ABIs, debug signature, not for upload). Checked: package `com.msalvide.nimortal`, 0.9.0 (1), min 24, target 36, landscape, `appCategory="game"`, no permissions, both ABIs, arm64 libraries aligned to 16 KB, no tests inside. Not installed on a phone. `nimGuardian.glb` (5 MB before compression, used by no scene) still goes in: could be excluded.
 - [ ] Upload key: created by the user, with the user's passwords; stored outside the project, with a backup.
 - [ ] AAB checked: version, permissions, signature, size, 16 KB alignment, target SDK. Release build tested on the A11.
 - [ ] User: draft app in Play Console; check whether the 12 testers × 14 days apply; internal test upload.
