@@ -1000,3 +1000,9 @@ Task 25: user plays a win and a loss with the release version on the A11, confir
 
 **Resume point**
 Task 25: user reviews the drafts and decides the contact address, developer name and place of the privacy policy, and the target age; then declarations, internal test upload by the user, closed test with 12 testers.
+
+**Update (2026-12-29, privacy pages online)**
+- User approved graphics, 2A–5A; listing text changed by the user. Privacy pages uploaded by the user and checked online. Answers for the console forms in `store/play_console_answers.md`.
+
+**Resume point**
+Task 25, user: internal test upload (`build/nimortal-0.9.0-1.aab`), store listing, declarations, then closed test with 12 testers. *Join the Points!* has no Git repository (only its web pages are on GitHub): offered to the user, undecided.
