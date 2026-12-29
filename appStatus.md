@@ -172,3 +172,4 @@ The entire app is subject to review and potential complete restructuring. The fo
 
 - The store build for Google Play has started. The project now uses Godot 4.7.2 (before 4.5.1), because Google Play asks for Android API 36. The game looks and runs the same on the Galaxy A11.
 - The app has its own icon, the Guardian (chosen by the owner), and version 0.9.0. A first test bundle for Google Play builds correctly; the upload key is still to be created by the owner.
+- The first signed bundle for Google Play is ready (version 0.9.0). The release version starts in about 2.7 seconds on the Galaxy A11, half the time of the debug version. Still to be played through by the owner before the upload.

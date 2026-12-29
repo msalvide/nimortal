@@ -987,3 +987,9 @@ Task 25: icon candidates for the user to pick; then Gradle template, release pre
 
 **Resume point**
 Task 25: user creates the upload key (keytool, own passwords, folder outside the project, backup) and enters it in Godot's export window; user checks the icon on the A11 and the testers rule in Play Console. Then signed release bundle.
+
+**Update (2026-12-29, signed bundle)**
+- User created the upload key and entered it in Godot. Signed bundle built and checked; the release version (as APK) is on the A11 next to the debug one. Godot's export window added default values to `export_presets.cfg` (no keystore data in it).
+
+**Resume point**
+Task 25: user plays a win and a loss with the release version on the A11, confirms the key backup and the testers rule in Play Console; then listing (EN/ES), graphics, privacy policy; internal test upload by the user.
