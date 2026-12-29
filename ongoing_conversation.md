@@ -1006,3 +1006,18 @@ Task 25: user reviews the drafts and decides the contact address, developer name
 
 **Resume point**
 Task 25, user: internal test upload (`build/nimortal-0.9.0-1.aab`), store listing, declarations, then closed test with 12 testers. *Join the Points!* has no Git repository (only its web pages are on GitHub): offered to the user, undecided.
+
+**Update (2026-12-29, end of the day)**
+- Commits pushed up to `4aa8800`; for the later ones, check `git status -sb` (ahead of `origin/main` = not pushed yet). User: store listing filled in `en-US`, `es-419`, `es-ES`; pictures labelled as AI except the fountain (inscriptions, door symbol and helmet sign came from ChatGPT or Gemini); content rating done, all ages.
+- Decisions: ads every 4 games, added during the 14 days (Task 26). Purchase to remove ads: undecided.
+
+**Open items**
+- Untested: a 64-bit phone; the version installed from Play.
+- `nimGuardian.glb` goes into the bundle without being used (≈ 5 MB before compression): could be excluded.
+- *Join the Points!* has no Git repository: private repository left for another time (user).
+
+**Resume point (next session)**
+1. User, Play Console: remaining forms (`store/play_console_answers.md`), category Board, contact details.
+2. User: internal test with `build/nimortal-0.9.0-1.aab`; add own account as tester; uninstall `Nimortal` from the A11, install it from Play. Release notes in three languages: "First test version of Nimortal. Can you defeat the Guardian of the temple?" / "Primera versión de prueba de Nimortal. ¿Podrás vencer al Guardián del templo?"
+3. Claude: check that version on the A11 by USB.
+4. Closed test with 12 testers or more; then Task 26 (ads).

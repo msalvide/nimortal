@@ -214,6 +214,7 @@ Resultado en el A11, 2026-12-19 (Tarea 16, 3D al 75 %, cámara acercada, borde s
 | Arquitecturas | "Android": `armeabi-v7a` y `arm64-v8a`. Presets de depuración: solo `armeabi-v7a`, porque el A11 usa Android de 32 bits. | [Código] [Prueba] |
 | Compilación Gradle | Solo "Android": AAB, SDK mínimo 24, SDK objetivo 36. La plantilla va en `app/android/` (fuera de Git): si falta, añadir `--install-android-build-template` al comando de exportación. | [Código] |
 | Icono | `app/icon/` (capas del lanzador) y `store/graphics/icon_512.png` (ficha de Play), hechos a partir del juego con `sh store/tools/make_icon.sh <godot>` | [Código] |
+| Material de la tienda | `store/`: textos de la ficha EN/ES, capturas, gráfico de funciones, plantillas de la política de privacidad, respuestas para Play Console; los scripts que los generan están en `store/tools/` | [Código] |
 | Filtro de exportación | `all_resources`; "Android debug" incluye además `fonts/OFL.txt` (Tarea 20) | [Código] |
 | Exportación headless | `Godot_v4.7.2-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<nombre>.apk`, con el editor cerrado | [Prueba] |
 | Fotogramas/s sin código | Desde Godot 4.7 las opciones no se pueden pasar desde `adb`: poner `command_line/extra_args="--print-fps"` en el preset de exportación de una compilación de prueba, iniciarla con `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotAppLauncher` y leer `adb logcat -s godot`. Para abrir una escena directamente, ponerla como escena principal de la compilación de prueba (`--scene` se rechaza). No confirmar en Git ninguno de los dos cambios. | [Prueba] |
@@ -261,10 +262,10 @@ El playbook se escribió para *Join the Points!* (Godot 4.7.2); los §9–§10 s
 |---|---|
 | Usar `gl_compatibility` en teléfonos de gama baja | Hecho (Tarea 7). |
 | `get_tree().quit()` falla en Android; pasar la tarea a segundo plano | Hecho en `SceneManager.quit_app()`; salida y Atrás comprobados en el A11 (Tareas 3/4). |
-| Plantilla de compilación Gradle, paquete de la tienda, keystore de publicación, AAB | En curso (Tarea 25): plantilla y preset listos, falta la clave de subida. |
+| Plantilla de compilación Gradle, paquete de la tienda, keystore de publicación, AAB | Sí (Tarea 25, 2026-12-29): paquete firmado `build/nimortal-0.9.0-1.aab`, 75 MB; se hace con `--export-release "Android"`. La clave de subida es del propietario y no está en el proyecto. |
 | Ambas ABI para la tienda | Sí, en el preset "Android" (Tarea 25). |
-| Declaración de orientación horizontal en el manifiesto | A comprobar al preparar la compilación para la tienda. [No verificado] |
+| Declaración de orientación horizontal en el manifiesto | Comprobado en el paquete: `screenOrientation="landscape"` (Tarea 25). [Prueba] |
 | Textos EN + ES con prueba de traducción | Aún no: los únicos textos (`YOU WIN`/`YOU LOSE`) están ocultos. |
 | Pruebas headless en `app/tests/` | Sí desde la Tarea 14: 26 pruebas desde la Tarea 21 (solver, fin de partida, reset, UI, ajustes, ayuda, escena final, audio), un único lanzador: `<godot> --headless --path app -s res://tests/run_tests.gd` (código de salida 1 si algo falla). Se ejecutan antes de cada publicación. |
-| AdMob, anuncios cada 4 tableros | Previsto en `appStatus.md`; sin código. |
+| AdMob, anuncios cada 4 partidas | Decidido el 2026-12-29 (Tarea 26), se añadirán durante la prueba cerrada; aún sin código. |
 | Versión del motor | 4.7.2, la misma que en el playbook (desde la Tarea 25). |

@@ -90,7 +90,7 @@ Answered on 2026-12-08 (`05_issues_and_recommendations_response.md`):
 
 Still open:
 
-1. When should the store build (release package, AAB, both ABIs) be prepared?
+1. (Answered 2026-12-29: store build in progress, Task 25.) Should a purchase to remove the ads be offered? To decide after launch.
 
 ## 5. Recommendations (advisory only)
 
@@ -105,7 +105,7 @@ Nothing here is authorised until the owner chooses it as a task.
 ### 5.2 Mobile and release
 
 1. **Done (Task 13):** UI task — wide screens, image size, final-scene layout (B15, B25, B26); `settingButton` hidden (D8).
-2. **Store build:** Gradle build template, release keystore, AAB, both ABIs, landscape declaration, `config/version` in `project.godot` (playbook §2).
+2. **Store build:** bundle, listing and privacy policy done (Task 25). Remaining: rest of the console forms, internal test, closed test (12 testers, 14 days), ads (Task 26), production as 1.0.0.
 3. Keep the perf probe as the acceptance gate for every new asset (document 06).
 4. **Done (Task 15):** fire fade look (faster, random soft patches) and conical flame.
 

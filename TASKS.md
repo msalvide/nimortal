@@ -1243,5 +1243,29 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [x] Store material (2026-12-29), approved by the user. Decisions 1–5: graphics OK, fountain screenshot kept, policy on `msalvide.github.io`, same name and contact as *Join the Points!*, target age 13+. Listing EN/ES in `store/store_listing.md` (length limits checked), six screenshots per language (1920 × 1080), feature graphic (1024 × 500), privacy policy EN/ES in `store/privacy/` (templates without contact data; `store/tools/make_privacy_pages.sh` fills them into `build/site/`). Claims checked in the code: only language and two volumes are saved, no network calls. In random mode 92.5 % of the boards can be won; the default board cannot, and the text does not promise it. User (2026-12-29): text changed, no mention of the unwinnable first board nor of the mathematical theory.
 - [x] Privacy pages uploaded by the user (2026-12-29): https://msalvide.github.io/nimortal-privacy.html and `nimortal-privacy-es.html`, both answer 200 and match `build/site/`.
 - [x] Store listing filled in three languages, AI label on the pictures except the fountain; content rating done: all ages (user, 2026-12-29).
-- [ ] Declarations in Play Console (answers in `store/play_console_answers.md`); closed test.
-- [ ] Docs EN/ES, `appStatus.md`, playbook.
+- [ ] User: remaining forms in Play Console (answers in `store/play_console_answers.md`): privacy policy, app access, ads, target audience, data safety, advertising ID, government, financial, health; category Board; contact details.
+- [ ] Claude: check the version installed from Play on the A11 (version, start time, errors).
+- [ ] User: closed test with at least 12 testers opted in for 14 days in a row.
+- [x] Docs EN/ES, `appStatus.md`, playbook up to date (2026-12-29); to repeat when the task closes.
+
+---
+
+# Task 26: Ads (AdMob) — To do, during the 14 days of the closed test
+
+## Origin and decisions
+
+- User, 2026-12-29: an ad every 4 games; added during the 14 days of the closed test, so that the testers try it before production.
+- Undecided: a one-time purchase that removes the ads (Claude recommends deciding after launch).
+
+## Proposal of Claude, to confirm when the task starts
+
+- Full-screen ad (interstitial) as a new game starts; never during play, never between a win and the final scene.
+- Only games with at least one move count, so that resetting to look for a good random board shows no ads.
+- No ad available or no connection: the game goes on.
+
+## Steps
+
+- [ ] User: AdMob app and ad unit for Nimortal; the identifiers for the project.
+- [ ] Plugin, consent form, code and tests, with Google's test ads (playbook §4; `ads.gd` of *Join the Points!* as reference).
+- [ ] Test on the A11: start time, fps, no ad and no connection, Back.
+- [ ] Before uploading: privacy policy, and the Ads, Data safety and Advertising ID forms. Replace the internal test build too (playbook §2: an active build without `AD_ID` blocks new releases).

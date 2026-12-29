@@ -90,7 +90,7 @@ Respondidas el 2026-12-08 (`05_issues_and_recommendations_response.md`):
 
 Aún abiertas:
 
-1. ¿Cuándo se debe preparar la compilación para la tienda (paquete de publicación, AAB, ambas ABI)?
+1. (Respondida el 2026-12-29: compilación para la tienda en curso, Tarea 25.) ¿Ofrecer una compra para quitar los anuncios? A decidir tras el lanzamiento.
 
 ## 5. Recomendaciones (solo orientativas)
 
@@ -105,7 +105,7 @@ Nada de esto está autorizado hasta que el propietario lo elija como tarea.
 ### 5.2 Móvil y publicación
 
 1. **Hecho (Tarea 13):** tarea de UI — pantallas anchas, tamaño de imágenes, diseño de la escena final (B15, B25, B26); `settingButton` oculto (D8).
-2. **Compilación para la tienda:** plantilla de compilación Gradle, keystore de publicación, AAB, ambas ABI, declaración de orientación horizontal, `config/version` en `project.godot` (playbook §2).
+2. **Compilación para la tienda:** paquete, ficha y política de privacidad hechos (Tarea 25). Queda: resto de los formularios de la consola, prueba interna, prueba cerrada (12 testers, 14 días), anuncios (Tarea 26), producción como 1.0.0.
 3. Mantener el perf probe como criterio de aceptación de cada recurso nuevo (documento 06).
 4. **Hecho (Tarea 15):** aspecto del apagado del fuego (más rápido, manchas aleatorias suaves) y llama cónica.
 

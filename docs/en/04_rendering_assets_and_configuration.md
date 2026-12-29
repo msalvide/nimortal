@@ -214,6 +214,7 @@ Result on the A11, 2026-12-19 (Task 16, 3D at 75 %, zoomed camera, soft fire edg
 | Architectures | "Android": `armeabi-v7a` and `arm64-v8a`. Debug presets: `armeabi-v7a` only, because the A11 runs 32-bit Android. | [Code] [Test] |
 | Gradle build | "Android" only: AAB, min SDK 24, target SDK 36. The template goes in `app/android/` (not in Git): add `--install-android-build-template` to the export command if it is missing. | [Code] |
 | Icon | `app/icon/` (launcher layers) and `store/graphics/icon_512.png` (Play listing), made from the game by `sh store/tools/make_icon.sh <godot>` | [Code] |
+| Store material | `store/`: listing texts EN/ES, screenshots, feature graphic, privacy policy templates, Play Console answers; the scripts that make them are in `store/tools/` | [Code] |
 | Export filter | `all_resources`; "Android debug" also includes `fonts/OFL.txt` (Task 20) | [Code] |
 | Headless export | `Godot_v4.7.2-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<name>.apk`, with the editor closed | [Test] |
 | Frame rate without code | Since Godot 4.7 the options cannot be given from `adb`: set `command_line/extra_args="--print-fps"` in the export preset of a test build, start it with `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotAppLauncher` and read `adb logcat -s godot`. To open one scene directly, make it the main scene of the test build (`--scene` is refused). Do not commit either change. | [Test] |
@@ -261,10 +262,10 @@ The playbook was written for *Join the Points!* (Godot 4.7.2); §9–§10 were a
 |---|---|
 | Use `gl_compatibility` for low-end phones | Done (Task 7). |
 | `get_tree().quit()` crashes on Android; move the task to background | Done in `SceneManager.quit_app()`; quit and Back checked on the A11 (Task 3/4). |
-| Gradle build template, store package, release keystore, AAB | In progress (Task 25): template and preset ready, upload key pending. |
+| Gradle build template, store package, release keystore, AAB | Yes (Task 25, 2026-12-29): signed bundle `build/nimortal-0.9.0-1.aab`, 75 MB; made with `--export-release "Android"`. The upload key belongs to the owner and is not in the project. |
 | Both ABIs for the store | Yes, in the "Android" preset (Task 25). |
-| Landscape manifest declaration | To check when the store build is prepared. [Unverified] |
+| Landscape manifest declaration | Checked in the bundle: `screenOrientation="landscape"` (Task 25). [Test] |
 | EN + ES texts with a translation test | Not yet: the only texts (`YOU WIN`/`YOU LOSE`) are hidden. |
 | Headless tests in `app/tests/` | Yes since Task 14: 26 tests since Task 21 (solver, end of game, reset, UI, settings, help, final scene, audio), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure). Run before every release. |
-| AdMob, ads every 4 boards | Planned in `appStatus.md`; no code. |
+| AdMob, ads every 4 games | Decided 2026-12-29 (Task 26), to be added during the closed test; no code yet. |
 | Engine version | 4.7.2, the same as in the playbook (since Task 25). |
