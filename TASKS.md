@@ -1194,3 +1194,10 @@ User, 2026-12-27:
 The game has music, sounds and two volume sliders; the doors move for as long as their sound lasts; a gong marks the player's win. Documentation EN/ES and `appStatus.md` updated. 26 tests (the time-based `test_sparkle_speed` failed once while an export was running, and passes alone). Last build: `build/nimortal-task21d.apk`, 63.5 MB. Approved by the user on the A11 on 2026-12-27.
 
 Set aside, only if the user finds better files: `backgroundMusic` (its wind / reverberation covers the track), `playerWin`, `playerLose`. Steps: original in `audio_sources/` with its line in `README.md`, trimmed copy in `app/audio/` with the same name.
+
+### Update 2026-12-29: new game music
+
+- User: `backgroundMusic2.ogg` ("Ancient Odyssey", ONECinematicStudio, Pixabay) replaces the game music; lower volume; the pause at the loop is fine; game and final-scene music equally loud.
+- [x] In the game as `app/audio/backgroundMusic.ogg`; `audio.gd` plays it at -3.0 dB and the final track at -1.7 dB (both measured at -13.4 LUFS). 26 tests pass.
+- [ ] User check of the volumes on the A11 (`build/nimortal-music2b.apk`).
+- Still set aside: `playerWin`, `playerLose`.

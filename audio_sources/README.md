@@ -2,11 +2,12 @@
 
 Original files as provided by the user, kept outside `app/` so they do not go into the APK.
 The game uses the copies in `app/audio/` (sounds trimmed, mono, peak -3 dB; music unchanged).
-Links given by the user on 2026-12-27.
+Links given by the user on 2026-12-27 (`backgroundMusic2.ogg`: 2026-12-29).
 
 | File | Title | Author | Licence | Link |
 |---|---|---|---|---|
-| `backgroundMusic.ogg` | Cave Theme | Brandon75689 (submitted by HaelDB) | CC0 (also offered under OGA-BY 3.0); we use CC0 | https://opengameart.org/content/cave-theme |
+| `backgroundMusic.ogg` (replaced 2026-12-29, not in the game) | Cave Theme | Brandon75689 (submitted by HaelDB) | CC0 (also offered under OGA-BY 3.0); we use CC0 | https://opengameart.org/content/cave-theme |
+| `backgroundMusic2.ogg` (in the game as `backgroundMusic.ogg`) | Ancient Odyssey _ Mystic Middle Eastern & Ethnic Cinematic Music | ONECinematicStudio | Pixabay Content License | https://pixabay.com/music/orchestral-ancient-odyssey-mystic-middle-eastern-amp-ethnic-cinematic-music-529047/ |
 | `finalSceneMusic.ogg` | Infinite Energy Within (labelled AI-generated) | djovan | Pixabay Content License | https://pixabay.com/sv/music/omgivande-infinite-energy-within-497084/ |
 | `selectVase.wav` | Minimal Pop Click UI 2 | floraphonic | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-minimal-pop-click-ui-2-198302/ |
 | `deleteVase.wav` | Fire Sound Effects | Alice_soundz | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-fire-sound-effects-224089/ |

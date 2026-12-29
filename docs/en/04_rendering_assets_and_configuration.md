@@ -223,7 +223,7 @@ Task 21 (2026-12-27). The code is in `Audio` (document 02 §2.4). The files in `
 
 | File in `app/audio/` | Plays when | Length |
 |---|---|---|
-| `backgroundMusic.ogg` | game, looped | 280 s |
+| `backgroundMusic.ogg` | game, looped | 212 s |
 | `finalSceneMusic.ogg` | final scene, looped | 193 s |
 | `selectVase.wav` | a lit vessel is selected or deselected; solver's move | 0.15 s |
 | `deleteVase.wav` | the player or the solver puts out vessels | 1.8 s |
@@ -233,7 +233,7 @@ Task 21 (2026-12-27). The code is in `Audio` (document 02 §2.4). The files in `
 | `playerWin.wav`, `playerLose.wav` | with the Guardian's animation of the same name | 1.76 s, 4.56 s |
 | `templeDoors.wav` | the doors open; they move for as long as it lasts | 2.4 s |
 
-- Sounds: 16-bit WAV, mono, trimmed with `ffmpeg`, peak at −3 dB (`templeDoors` −3.5 dB). Music: OGG Vorbis, unchanged. [Code]
+- Sounds: 16-bit WAV, mono, trimmed with `ffmpeg`, peak at −3 dB (`templeDoors` −3.5 dB). Music: OGG Vorbis, unchanged; `Audio` plays the game track at −3.0 dB and the final one at −1.7 dB, so both sound equally loud (≈ −13.4 LUFS; 2026-12-29). [Code]
 - To replace a sound, put the new file in `app/audio/` with the same name; the doors and the screen fade follow the length of `templeDoors.wav`. [Code]
 - On the A11 the audio pauses when the app goes to the background (Home) and goes on when it returns. [Test]
 - When the program closes with music playing, Godot logs "resources still in use at exit". It only happens while quitting and has no effect. [Test]

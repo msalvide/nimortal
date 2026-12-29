@@ -6,6 +6,9 @@ extends Node
 
 const GAME_MUSIC := preload("res://audio/backgroundMusic.ogg")
 const FINAL_MUSIC := preload("res://audio/finalSceneMusic.ogg")
+## Both tracks equally loud, about -13.4 LUFS (user, 2026-12-29).
+const GAME_MUSIC_DB := -3.0
+const FINAL_MUSIC_DB := -1.7
 
 ## playerWin / playerLose have the names of the Guardian's animations.
 const SOUNDS := {
@@ -63,7 +66,7 @@ func _start_music(track: AudioStreamOggVorbis) -> void:
 	_fade = null
 	track.loop = true
 	_music.stream = track
-	_music.volume_db = 0.0
+	_music.volume_db = GAME_MUSIC_DB if track == GAME_MUSIC else FINAL_MUSIC_DB
 	_music.play()
 
 

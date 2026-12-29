@@ -223,7 +223,7 @@ Tarea 21 (2026-12-27). El código está en `Audio` (documento 02 §2.4). Los arc
 
 | Archivo en `app/audio/` | Suena cuando | Duración |
 |---|---|---|
-| `backgroundMusic.ogg` | juego, en bucle | 280 s |
+| `backgroundMusic.ogg` | juego, en bucle | 212 s |
 | `finalSceneMusic.ogg` | escena final, en bucle | 193 s |
 | `selectVase.wav` | se selecciona o deselecciona una vasija encendida; jugada del solver | 0,15 s |
 | `deleteVase.wav` | el jugador o el solver apagan vasijas | 1,8 s |
@@ -233,7 +233,7 @@ Tarea 21 (2026-12-27). El código está en `Audio` (documento 02 §2.4). Los arc
 | `playerWin.wav`, `playerLose.wav` | con la animación del Guardián del mismo nombre | 1,76 s, 4,56 s |
 | `templeDoors.wav` | se abren las puertas; se mueven mientras dura | 2,4 s |
 
-- Sonidos: WAV de 16 bits, mono, recortados con `ffmpeg`, pico a −3 dB (`templeDoors` −3,5 dB). Música: OGG Vorbis, sin cambios. [Código]
+- Sonidos: WAV de 16 bits, mono, recortados con `ffmpeg`, pico a −3 dB (`templeDoors` −3,5 dB). Música: OGG Vorbis, sin cambios; `Audio` reproduce la del juego a −3,0 dB y la final a −1,7 dB, para que suenen igual de fuerte (≈ −13,4 LUFS; 2026-12-29). [Código]
 - Para sustituir un sonido, poner el archivo nuevo en `app/audio/` con el mismo nombre; las puertas y el fundido de pantalla siguen la duración de `templeDoors.wav`. [Código]
 - En el A11 el audio se detiene cuando la app pasa a segundo plano (Inicio) y continúa al volver. [Prueba]
 - Si el programa se cierra con música sonando, Godot registra "resources still in use at exit". Solo ocurre al salir y no tiene efecto. [Prueba]

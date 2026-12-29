@@ -929,3 +929,20 @@ Task 21: user check of the gong (sound and moment) on the A11; then close and pu
 
 **Resume point**
 No task in progress. Read this section, then ask the user to choose the next task (open item 1) and write it in `TASKS.md`.
+
+### 2026-12-29
+
+- User: try `audio_sources/backgroundMusic2.ogg` as the game music (listed as "set aside" in `TASKS.md` Task 21). Copied unchanged to `app/audio/backgroundMusic.ogg`; no code change. The old track stays in `audio_sources/backgroundMusic.ogg` and in Git.
+- Measured: 212 s (old 280 s); -10.4 LUFS, about 3 dB louder than the old one (-13.3); about 0.8 s of near silence at each end, so about 1.6 s of pause at the loop. Not listened to by Claude.
+- 26 tests pass. `build/nimortal-music2.apk` (63.2 MB) installed and started on the A11, no errors in the log. Not committed: trial.
+
+**Resume point**
+User listens on the A11 and keeps or rejects the track; if kept: title, author, link and licence for `audio_sources/README.md`, then commit.
+
+**Update (2026-12-29, track kept)**
+- Decisions (user): keep the new track, lower volume, loop pause fine; game and final-scene music at the same volume. Source given by the user, in `audio_sources/README.md` (the Pixabay page itself not opened by Claude).
+- Done: -3.0 dB (game) and -1.7 dB (final scene), both -13.4 LUFS, the level of the old game music. 26 tests pass; the new volume checks fail with the old code. Docs EN/ES (04), `appStatus.md`, `TASKS.md` updated. `build/nimortal-music2b.apk` installed and started on the A11, no errors in the log.
+- Untracked in `audio_sources/`: laughs and a growl from the user, not used yet.
+
+**Resume point**
+User checks the volumes on the A11; then push and choose the next task (store build recommended).

@@ -160,3 +160,7 @@ The entire app is subject to review and potential complete restructuring. The fo
 ### Update 27/12/2026 (Task 21, completed)
 
 - The gong was approved by the owner on the Galaxy A11. Task 21 is completed; the game music and the Guardian's two sounds may be replaced later if the owner finds better ones.
+
+### Update 29/12/2026 (Task 21, new game music)
+
+- The game has a new background track, "Ancient Odyssey" by ONECinematicStudio (Pixabay), chosen by the owner. The music of the game and of the final scene now sound equally loud, at the level the old game music had. The new volumes are still to be checked by the owner on the Galaxy A11.
