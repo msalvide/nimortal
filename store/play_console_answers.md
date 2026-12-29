@@ -26,3 +26,7 @@ Answer: "Label resources as created or edited with AI". Origin, told by the user
 - Mark: `icon_512.png` (helmet sign), `feature_graphic.png`, screenshots 1, 2, 3, 4 and 6, in the three languages.
 - Do not mark: screenshot 5 (fountain).
 - Google's page names only images and videos. The music of the final scene is labelled AI-generated on Pixabay: look at this again before uploading a video with it.
+
+## Content rating as entered (user, 2026-12-29)
+
+All questions "No". Result shown by the console: everyone / all ages in every region (ESRB Everyone, PEGI 3, USK all ages, ClassInd all ages, IARC 3+). To review if purchases are added (question about digital purchases).

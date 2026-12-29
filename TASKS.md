@@ -1242,5 +1242,6 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [ ] User: internal test upload.
 - [x] Store material (2026-12-29), approved by the user. Decisions 1–5: graphics OK, fountain screenshot kept, policy on `msalvide.github.io`, same name and contact as *Join the Points!*, target age 13+. Listing EN/ES in `store/store_listing.md` (length limits checked), six screenshots per language (1920 × 1080), feature graphic (1024 × 500), privacy policy EN/ES in `store/privacy/` (templates without contact data; `store/tools/make_privacy_pages.sh` fills them into `build/site/`). Claims checked in the code: only language and two volumes are saved, no network calls. In random mode 92.5 % of the boards can be won; the default board cannot, and the text does not promise it. User (2026-12-29): text changed, no mention of the unwinnable first board nor of the mathematical theory.
 - [x] Privacy pages uploaded by the user (2026-12-29): https://msalvide.github.io/nimortal-privacy.html and `nimortal-privacy-es.html`, both answer 200 and match `build/site/`.
+- [x] Store listing filled in three languages, AI label on the pictures except the fountain; content rating done: all ages (user, 2026-12-29).
 - [ ] Declarations in Play Console (answers in `store/play_console_answers.md`); closed test.
 - [ ] Docs EN/ES, `appStatus.md`, playbook.
