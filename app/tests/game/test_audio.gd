@@ -67,6 +67,7 @@ func test_end_sounds_and_music() -> void:
 	main.get_node("symbols/4").set_meta("selected", true)
 	main._symbolsPlayerDelete(null)
 	var heard := {}
+	var music_after_gong := false
 	var door: Node3D = main.get_node("temple/temple/templeDL")
 	var sound_end := 0
 	var door_end := 0
@@ -76,6 +77,8 @@ func test_end_sounds_and_music() -> void:
 			if id == "victory" and not heard.has(id):
 				check(not main.get_node("symbols/4").fatuo.visible, "the gong sounds before the last fire is out")
 			heard[id] = true
+		if heard.has("victory") and tree.current_scene == main and music.playing:
+			music_after_gong = true
 		if _sound("templeDoors").playing:
 			sound_end = Time.get_ticks_msec()
 		if heard.has("templeDoors") and not door.position.is_equal_approx(main.doorLopen):
@@ -85,10 +88,11 @@ func test_end_sounds_and_music() -> void:
 	var order := heard.keys()
 	check(heard.has("victory") and order.find("victory") < order.find("playerWin"), "no gong before the Guardian: %s" % [order])
 	check(absi(door_end - sound_end) < 200, "the doors stop %d ms after their sound" % (door_end - sound_end))
+	check(not music_after_gong, "music still playing after the gong")
 	await wait_for_scene("finalScene")
 	await wait(_audio().MUSIC_FADE_S + 0.3)
 	check(music.playing and music.stream == _audio().FINAL_MUSIC and music.stream.loop, "final music not looping")
-	check(is_equal_approx(music.volume_db, -1.7), "final music at %.1f dB" % music.volume_db)
+	check(is_equal_approx(music.volume_db, -0.5), "final music at %.1f dB" % music.volume_db)
 	main = await load_main()
 	main._end_game("playerLose")
 	await wait(1.3)
@@ -96,6 +100,11 @@ func test_end_sounds_and_music() -> void:
 	main._reset()
 	check(not _playing().has("playerLose"), "the laugh goes on after a reset")
 	main._set_input_locked(false)
+	# Android Back during a win goes straight back to the game.
+	_audio().stop_music()
+	_audio().play_music(_audio().GAME_MUSIC)
+	await wait(0.2)
+	check(music.playing and music.stream == _audio().GAME_MUSIC, "game music does not come back after stop_music()")
 
 
 func test_volumes() -> void:

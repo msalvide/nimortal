@@ -66,6 +66,7 @@ The former signal `GuardianAnimationFinished` and the script `nimGuardian.gd` we
 - One `AudioStreamPlayer` per sound (bus Sounds) and one for the music (bus Music), built in `_ready()`. The autoload outlives the scenes, so a scene change does not cut a sound. [Code] [Test]
 - `play(id)`, `stop(id)`, `length(id)`: `id` is a key of `SOUNDS`. `playerWin` and `playerLose` have the names of the Guardian's animations. `selectVase` plays at 75 % (owner, 2026-12-27). [Code]
 - `play_music(track)` loops `GAME_MUSIC` or `FINAL_MUSIC`; the track before fades out in 1 s. Asking for the track that is already playing changes nothing, so a reset does not restart the music. [Code] [Test]
+- `stop_music()` cuts the music at once. Called with the gong of a win, so there is no music while the Guardian reacts and the doors open; the final scene starts its own (owner, 2026-12-29). The track is forgotten, so the game music also comes back after Exit or Back during a win. [Code] [Test]
 - Which event plays which sound: document 04 §11.
 
 ## 3. Scenes and node hierarchies
@@ -184,8 +185,8 @@ finalScene (Control, full screen)
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 signal declarations. |
 | `sceneManager.gd` | autoload | 68 | Cached scenes, scene change, single quit, Android Back (section 2.2). |
-| `audio.gd` | autoload `Audio` | 76 | Music and sounds (section 2.4). |
-| `main.gd` | `main` | 368 | Game controller (this document and document 03). |
+| `audio.gd` | autoload `Audio` | 89 | Music and sounds (section 2.4). |
+| `main.gd` | `main` | 369 | Game controller (this document and document 03). |
 | `vase.gd` | `vase` | 100 | Vessel: fire, outline, click (section 3.2). |
 | `UI.gd` | `UI`, `UI_finalScene` | 81 | Buttons → `EventBus` signals; settings window (open, close, language buttons, volume sliders); button sounds. |
 | `settings.gd` | autoload `Settings` | 65 | Player settings in `user://settings.cfg`; language and volumes (section 2.3). |
@@ -202,18 +203,18 @@ finalScene (Control, full screen)
 | `_ready` | 53–75 | scene ready | Connects 4 `EventBus` signals and the Guardian's `animation_finished`, instantiates `UI.tscn` into `CanvasLayer`, calls `_addVases()` and `_reset()`, starts the game music. |
 | `_addVases` | 77–95 | `_ready` | Creates 34 `vase.tscn` instances at the hard-coded positions with a random Y rotation, names them `"1"`…`"34"`, sets metadata `row` and `selected`. |
 | `_symbolSelected` | 97–113 | `SymbolSelected` | Toggles the selection of an active vessel (green outline), deselects other rows, enables/disables delete. |
-| `_symbolsPlayerDelete` | 115–143 | `SymbolsPlayerDelete` | Applies the player's move; on a win, waits for `fire_out` of the last vessel put out, plays the gong (`victory`), then `_end_game("playerWin")`; otherwise starts `timerPlay`. |
-| `_play` | 147–206 | `timerPlay` (1.3 s) | The solver (document 03): red outline, fires put out, then `timerSymbolsOff`. |
-| `_end_game(c)` | 208–223 | win/lose | Leaves input disabled (B5), sets the label text (label stays hidden), starts the Guardian sequence. |
-| `_set_input_locked(locked)` | 229–236 | move, end of the solver's turn, end of `playerLose` | Root input on/off; disables exit, reset and settings at the same time so they look dark (Tasks 16, 18). |
-| `_reset` | 238–295 | start, `Reset` | Clears data, stops the Guardian (neutral face) and his laugh, closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires. |
-| `_on_timer_play_timeout` | 299–303 | `timerPlay` | Calls `_play()` while a row is not empty (B12). |
-| `_on_timer_symbols_off_timeout(end)` | 305–308 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, one-shot connection (B14). |
-| `_symbolsEmittingOff` | 310–316 | above | Removes the solver’s outlines; re-enables input unless the game has ended. |
-| `_activeGuardianAnimation(p)` | 318–331 | `_end_game` | Camera tween to the Guardian (1 s), then plays the animation `playerWin`/`playerLose` and its sound. |
-| `_guardianAnimationFinished(name)` | 333–337 | Guardian `animation_finished` | If `playerWin`: `_tweendoors()`; if `playerLose`: re-enables input. |
-| `_tweendoors` | 344–364 | above | Camera to the entrance (2 s) → doors open for as long as their sound lasts (2.4 s; owner, 2026-12-27) → camera moves inside (`CAMERA_ENTRY_S`, 3 s). `fade_out` starts with the doors and its speed is set so that it ends with the camera (5.4 s). |
-| `_on_transition_animation_finished` | 366–368 | `transition.animation_finished` | Rewinds `transition`, calls `SceneManager.go_to_finalScene()`. |
+| `_symbolsPlayerDelete` | 115–144 | `SymbolsPlayerDelete` | Applies the player's move; on a win, waits for `fire_out` of the last vessel put out, stops the music, plays the gong (`victory`), then `_end_game("playerWin")`; otherwise starts `timerPlay`. |
+| `_play` | 148–207 | `timerPlay` (1.3 s) | The solver (document 03): red outline, fires put out, then `timerSymbolsOff`. |
+| `_end_game(c)` | 209–224 | win/lose | Leaves input disabled (B5), sets the label text (label stays hidden), starts the Guardian sequence. |
+| `_set_input_locked(locked)` | 230–237 | move, end of the solver's turn, end of `playerLose` | Root input on/off; disables exit, reset and settings at the same time so they look dark (Tasks 16, 18). |
+| `_reset` | 239–296 | start, `Reset` | Clears data, stops the Guardian (neutral face) and his laugh, closes the doors (tween 1 s), returns the camera (tween 0.5 s), puts every fire out at once, builds the default or random board, lights the chosen fires. |
+| `_on_timer_play_timeout` | 300–304 | `timerPlay` | Calls `_play()` while a row is not empty (B12). |
+| `_on_timer_symbols_off_timeout(end)` | 306–309 | `timerSymbolsOff` (1.3 s) | Ends the game if `end`, removes the red outlines, one-shot connection (B14). |
+| `_symbolsEmittingOff` | 311–317 | above | Removes the solver’s outlines; re-enables input unless the game has ended. |
+| `_activeGuardianAnimation(p)` | 319–332 | `_end_game` | Camera tween to the Guardian (1 s), then plays the animation `playerWin`/`playerLose` and its sound. |
+| `_guardianAnimationFinished(name)` | 334–338 | Guardian `animation_finished` | If `playerWin`: `_tweendoors()`; if `playerLose`: re-enables input. |
+| `_tweendoors` | 345–365 | above | Camera to the entrance (2 s) → doors open for as long as their sound lasts (2.4 s; owner, 2026-12-27) → camera moves inside (`CAMERA_ENTRY_S`, 3 s). `fade_out` starts with the doors and its speed is set so that it ends with the camera (5.4 s). |
+| `_on_transition_animation_finished` | 367–369 | `transition.animation_finished` | Rewinds `transition`, calls `SceneManager.go_to_finalScene()`. |
 
 Unused declarations remaining in `main.gd`: `symbolsInRow`/`isymbol` in `_addVases` (`quitButton` is used since Task 16 by `_set_input_locked`). No debug `print`s are left. [Code] (B18)
 

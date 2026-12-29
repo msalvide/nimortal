@@ -946,3 +946,11 @@ User listens on the A11 and keeps or rejects the track; if kept: title, author, 
 
 **Resume point**
 User checks the volumes on the A11; then push and choose the next task (store build recommended).
+
+**Update (2026-12-29, silence after the gong)**
+- User on the A11: final-scene music seems softer. Decisions (user): raise it 15 % (-1.7 to -0.5 dB); the game music cuts out when the gong sounds, silence until the final scene (the growl and the doors still sound).
+- Done: `Audio.stop_music()`, called just before the gong. 26 tests pass; the new checks fail with the old code. `build/nimortal-music2c.apk` installed and started on the A11, no errors in the log; not yet heard by the user.
+- Measured: with equal total loudness, the final track is 4 to 6 dB weaker above 500 Hz over its first 90 s; its loudness is mostly bass, which a small phone speaker probably plays badly. So 15 % (1.2 dB) may not be enough on the phone, while headphones may already sound balanced.
+
+**Resume point**
+User checks `music2c` on the A11 (speaker and headphones); then push and choose the next task (store build recommended).

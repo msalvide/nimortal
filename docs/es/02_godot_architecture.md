@@ -66,6 +66,7 @@ La antigua señal `GuardianAnimationFinished` y el script `nimGuardian.gd` se el
 - Un `AudioStreamPlayer` por sonido (bus Sounds) y uno para la música (bus Music), creados en `_ready()`. El autoload sobrevive a las escenas, así que un cambio de escena no corta un sonido. [Código] [Prueba]
 - `play(id)`, `stop(id)`, `length(id)`: `id` es una clave de `SOUNDS`. `playerWin` y `playerLose` llevan el nombre de las animaciones del Guardián. `selectVase` suena al 75 % (propietario, 2026-12-27). [Código]
 - `play_music(track)` repite en bucle `GAME_MUSIC` o `FINAL_MUSIC`; la pista anterior se desvanece en 1 s. Pedir la pista que ya suena no cambia nada, así que un reset no reinicia la música. [Código] [Prueba]
+- `stop_music()` corta la música al instante. Se llama con el gong de una victoria, así que no hay música mientras reacciona el Guardián y se abren las puertas; la escena final inicia la suya (propietario, 2026-12-29). La pista se olvida, así que la música del juego también vuelve tras Salir o Atrás durante una victoria. [Código] [Prueba]
 - Qué sonido corresponde a cada evento: documento 04 §11.
 
 ## 3. Escenas y jerarquías de nodos
@@ -184,8 +185,8 @@ finalScene (Control, pantalla completa)
 |---|---|---|---|
 | `EventBus.gd` | autoload | 7 | 5 declaraciones de señales. |
 | `sceneManager.gd` | autoload | 68 | Escenas en caché, cambio de escena, salida única, botón Atrás de Android (sección 2.2). |
-| `audio.gd` | autoload `Audio` | 76 | Música y sonidos (sección 2.4). |
-| `main.gd` | `main` | 368 | Controlador del juego (este documento y el documento 03). |
+| `audio.gd` | autoload `Audio` | 89 | Música y sonidos (sección 2.4). |
+| `main.gd` | `main` | 369 | Controlador del juego (este documento y el documento 03). |
 | `vase.gd` | `vase` | 100 | Vasija: fuego, contorno, clic (sección 3.2). |
 | `UI.gd` | `UI`, `UI_finalScene` | 81 | Botones → señales de `EventBus`; ventana de ajustes (abrir, cerrar, botones de idioma, volúmenes); sonido de los botones. |
 | `settings.gd` | autoload `Settings` | 65 | Ajustes del jugador en `user://settings.cfg`; idioma y volúmenes (sección 2.3). |
@@ -202,18 +203,18 @@ Mapa de funciones de `main.gd`:
 | `_ready` | 53–75 | escena lista | Conecta 4 señales de `EventBus` y el `animation_finished` del Guardián, instancia `UI.tscn` en `CanvasLayer`, llama a `_addVases()` y `_reset()`, inicia la música del juego. |
 | `_addVases` | 77–95 | `_ready` | Crea 34 instancias de `vase.tscn` en las posiciones fijas con una rotación Y aleatoria, las nombra `"1"`…`"34"`, fija los metadatos `row` y `selected`. |
 | `_symbolSelected` | 97–113 | `SymbolSelected` | Alterna la selección de una vasija activa (contorno verde), deselecciona otras filas, activa/desactiva delete. |
-| `_symbolsPlayerDelete` | 115–143 | `SymbolsPlayerDelete` | Aplica la jugada del jugador; si gana, espera el `fire_out` de la última vasija apagada, hace sonar el gong (`victory`) y luego `_end_game("playerWin")`; si no, arranca `timerPlay`. |
-| `_play` | 147–206 | `timerPlay` (1,3 s) | El solver (documento 03): contorno rojo, fuegos apagados, luego `timerSymbolsOff`. |
-| `_end_game(c)` | 208–223 | victoria/derrota | Deja la entrada desactivada (B5), pone el texto de la etiqueta (la etiqueta sigue oculta), inicia la secuencia del Guardián. |
-| `_set_input_locked(locked)` | 229–236 | jugada, fin del turno del solver, fin de `playerLose` | Entrada raíz activada/desactivada; desactiva salir, reset y ajustes a la vez para que se vean oscuros (Tareas 16, 18). |
-| `_reset` | 238–295 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra) y su risa, cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos. |
-| `_on_timer_play_timeout` | 299–303 | `timerPlay` | Llama a `_play()` mientras alguna fila no esté vacía (B12). |
-| `_on_timer_symbols_off_timeout(end)` | 305–308 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, conexión de un solo uso (B14). |
-| `_symbolsEmittingOff` | 310–316 | anterior | Quita los contornos del solver; reactiva la entrada salvo si la partida ha terminado. |
-| `_activeGuardianAnimation(p)` | 318–331 | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce la animación `playerWin`/`playerLose` y su sonido. |
-| `_guardianAnimationFinished(name)` | 333–337 | `animation_finished` del Guardián | Si `playerWin`: `_tweendoors()`; si `playerLose`: reactiva la entrada. |
-| `_tweendoors` | 344–364 | anterior | Cámara a la entrada (2 s) → las puertas se abren durante lo que dura su sonido (2,4 s; propietario, 2026-12-27) → la cámara entra (`CAMERA_ENTRY_S`, 3 s). `fade_out` empieza con las puertas y su velocidad se ajusta para que termine con la cámara (5,4 s). |
-| `_on_transition_animation_finished` | 366–368 | `transition.animation_finished` | Rebobina `transition`, llama a `SceneManager.go_to_finalScene()`. |
+| `_symbolsPlayerDelete` | 115–144 | `SymbolsPlayerDelete` | Aplica la jugada del jugador; si gana, espera el `fire_out` de la última vasija apagada, detiene la música, hace sonar el gong (`victory`) y luego `_end_game("playerWin")`; si no, arranca `timerPlay`. |
+| `_play` | 148–207 | `timerPlay` (1,3 s) | El solver (documento 03): contorno rojo, fuegos apagados, luego `timerSymbolsOff`. |
+| `_end_game(c)` | 209–224 | victoria/derrota | Deja la entrada desactivada (B5), pone el texto de la etiqueta (la etiqueta sigue oculta), inicia la secuencia del Guardián. |
+| `_set_input_locked(locked)` | 230–237 | jugada, fin del turno del solver, fin de `playerLose` | Entrada raíz activada/desactivada; desactiva salir, reset y ajustes a la vez para que se vean oscuros (Tareas 16, 18). |
+| `_reset` | 239–296 | inicio, `Reset` | Limpia datos, detiene al Guardián (cara neutra) y su risa, cierra las puertas (tween 1 s), devuelve la cámara (tween 0,5 s), apaga todos los fuegos al instante, construye el tablero por defecto o aleatorio, enciende los fuegos elegidos. |
+| `_on_timer_play_timeout` | 300–304 | `timerPlay` | Llama a `_play()` mientras alguna fila no esté vacía (B12). |
+| `_on_timer_symbols_off_timeout(end)` | 306–309 | `timerSymbolsOff` (1,3 s) | Termina la partida si `end`, quita los contornos rojos, conexión de un solo uso (B14). |
+| `_symbolsEmittingOff` | 311–317 | anterior | Quita los contornos del solver; reactiva la entrada salvo si la partida ha terminado. |
+| `_activeGuardianAnimation(p)` | 319–332 | `_end_game` | Tween de cámara hacia el Guardián (1 s) y luego reproduce la animación `playerWin`/`playerLose` y su sonido. |
+| `_guardianAnimationFinished(name)` | 334–338 | `animation_finished` del Guardián | Si `playerWin`: `_tweendoors()`; si `playerLose`: reactiva la entrada. |
+| `_tweendoors` | 345–365 | anterior | Cámara a la entrada (2 s) → las puertas se abren durante lo que dura su sonido (2,4 s; propietario, 2026-12-27) → la cámara entra (`CAMERA_ENTRY_S`, 3 s). `fade_out` empieza con las puertas y su velocidad se ajusta para que termine con la cámara (5,4 s). |
+| `_on_transition_animation_finished` | 367–369 | `transition.animation_finished` | Rebobina `transition`, llama a `SceneManager.go_to_finalScene()`. |
 
 Declaraciones sin uso que quedan en `main.gd`: `symbolsInRow`/`isymbol` en `_addVases` (`quitButton` se usa desde la Tarea 16 en `_set_input_locked`). Ya no quedan `print` de depuración. [Código] (B18)
 

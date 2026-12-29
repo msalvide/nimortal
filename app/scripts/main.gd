@@ -137,6 +137,7 @@ func _symbolsPlayerDelete(button):
 		# Input stays disabled meanwhile (set above; _end_game() enables it again).
 		if lastPutOut != null and lastPutOut.has_signal("fire_out"):
 			await lastPutOut.fire_out
+		Audio.stop_music()  # silence until the final scene (user, 2026-12-29)
 		Audio.play("victory")
 		_end_game("playerWin")
 	else:

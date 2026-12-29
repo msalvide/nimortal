@@ -1199,5 +1199,7 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 
 - User: `backgroundMusic2.ogg` ("Ancient Odyssey", ONECinematicStudio, Pixabay) replaces the game music; lower volume; the pause at the loop is fine; game and final-scene music equally loud.
 - [x] In the game as `app/audio/backgroundMusic.ogg`; `audio.gd` plays it at -3.0 dB and the final track at -1.7 dB (both measured at -13.4 LUFS). 26 tests pass.
-- [ ] User check of the volumes on the A11 (`build/nimortal-music2b.apk`).
+- [x] User check on the A11 (`nimortal-music2b.apk`): final-scene music sounds softer than the game music.
+- User, 2026-12-29: final-scene music 15 % louder (-1.7 to -0.5 dB); the game music cuts out with the gong, silence until the final scene. Done, 26 tests pass.
+- [ ] User check of both on the A11 (`build/nimortal-music2c.apk`).
 - Still set aside: `playerWin`, `playerLose`.
