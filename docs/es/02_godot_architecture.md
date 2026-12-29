@@ -11,8 +11,8 @@ Idioma: [English](../en/02_godot_architecture.md) · **Español** · [Índice](R
 | application | `run/main_scene.perfprobe` | `res://tests/perf_probe/perf_probe.tscn` | Escena de inicio de las compilaciones con la etiqueta `perfprobe` (documento 04 §9). | [Código] |
 | application | `config/features` | `"4.7", "GL Compatibility"` | Godot 4.7, renderizador Compatibility (Tareas 7, 25). | [Código] |
 | application | `config/quit_on_go_back` | `false` | El botón Atrás de Android no cierra el motor; lo gestiona `SceneManager` (Tarea 3). | [Código] |
-| application | `config/icon` | `res://icon.svg` | Icono por defecto de Godot. | [Código] |
-| application | `config/version` | *(ausente)* | La versión 0.1.1 solo está en los presets de exportación (`version/name`). | [Código] |
+| application | `config/icon` | `res://icon/icon.png` | El Guardián (Tarea 25; documento 04 §10). | [Código] |
+| application | `config/version` | `"0.9.0"` | El mismo valor que `version/name` en los presets de exportación (Tarea 25). | [Código] |
 | autoload | `Settings` | `*res://scripts/settings.gd` | Singleton, primero en la lista para que el idioma quede puesto antes de dibujar texto (Tarea 19). | [Código] |
 | autoload | `EventBus` | `*res://scripts/EventBus.gd` | Singleton (`*` = variable global activada). | [Código] |
 | autoload | `Audio` | `*res://scripts/audio.gd` | Singleton, antes de `SceneManager` (Tarea 21). | [Código] |

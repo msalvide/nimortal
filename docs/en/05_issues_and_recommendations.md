@@ -20,7 +20,7 @@ Status on 2026-12-17. The owner's answers of 2026-12-08 are in `05_issues_and_re
 | D8 | `appStatus.md`: `settingButton` non-functional. | Task 18: visible in the bottom-right corner. Task 19: window with tabs Settings (language) and Help (placeholder). Task 20: Help pages done. Task 21: Music and Sounds sliders. | Owner's content list (2026-12-19): language, Help pages, music and sounds: all done |
 | D9 | `CLAUDE.md`: "…in XState." | Belonged to another project (owner); line removed from `CLAUDE.md` (Task 11). | Resolved |
 | D10 | Blender 5.3.0 in the stack, no `.blend` files. | `Blender/` now holds the sources and tools. | Resolved |
-| D11 | Name "Nimortal", version 0.1.1. | `config/name = "Nimortal"`; the version is set only in the export presets (`config/version` absent). | Partly |
+| D11 | Name "Nimortal", version 0.1.1. | `config/name = "Nimortal"`, `config/version = "0.9.0"` (Task 25). | Fixed |
 | D12 | Solver plays randomly in safe positions. | Confirmed. | Confirmed |
 
 ## 2. Defects and risks

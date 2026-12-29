@@ -11,10 +11,11 @@ config_version=5
 [application]
 
 config/name="Nimortal"
+config/version="0.9.0"
 run/main_scene="res://scenes/main.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://icon/icon.png"
 run/main_scene.perfprobe="res://tests/perf_probe/perf_probe.tscn"
 
 [autoload]

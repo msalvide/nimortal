@@ -11,8 +11,8 @@ Language: **English** · [Español](../es/02_godot_architecture.md) · [Index](R
 | application | `run/main_scene.perfprobe` | `res://tests/perf_probe/perf_probe.tscn` | Start scene of builds with the `perfprobe` feature tag (document 04 §9). | [Code] |
 | application | `config/features` | `"4.7", "GL Compatibility"` | Godot 4.7, Compatibility renderer (Tasks 7, 25). | [Code] |
 | application | `config/quit_on_go_back` | `false` | Android Back does not quit the engine; `SceneManager` handles it (Task 3). | [Code] |
-| application | `config/icon` | `res://icon.svg` | Default Godot icon. | [Code] |
-| application | `config/version` | *(absent)* | Version 0.1.1 is set only in the export presets (`version/name`). | [Code] |
+| application | `config/icon` | `res://icon/icon.png` | The Guardian (Task 25; document 04 §10). | [Code] |
+| application | `config/version` | `"0.9.0"` | Same value as `version/name` in the export presets (Task 25). | [Code] |
 | autoload | `Settings` | `*res://scripts/settings.gd` | Singleton, first in the list so the language is set before any text is drawn (Task 19). | [Code] |
 | autoload | `EventBus` | `*res://scripts/EventBus.gd` | Singleton (`*` = global variable enabled). | [Code] |
 | autoload | `Audio` | `*res://scripts/audio.gd` | Singleton, before `SceneManager` (Task 21). | [Code] |

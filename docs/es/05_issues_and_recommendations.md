@@ -20,7 +20,7 @@ Estado al 2026-12-17. Las respuestas del propietario del 2026-12-08 están en `0
 | D8 | `appStatus.md`: `settingButton` sin función. | Tarea 18: visible abajo a la derecha. Tarea 19: ventana con pestañas Ajustes (idioma) y Ayuda (provisional). Tarea 20: páginas de ayuda hechas. Tarea 21: controles de Música y Sonidos. | Contenido según el propietario (2026-12-19): idioma, páginas de ayuda, música y sonidos: todo hecho |
 | D9 | `CLAUDE.md`: "…in XState." | Pertenecía a otro proyecto (propietario); línea eliminada de `CLAUDE.md` (Tarea 11). | Resuelto |
 | D10 | Blender 5.3.0 en la tecnología, sin archivos `.blend`. | `Blender/` contiene ahora las fuentes y las herramientas. | Resuelto |
-| D11 | Nombre "Nimortal", versión 0.1.1. | `config/name = "Nimortal"`; la versión solo está en los presets de exportación (falta `config/version`). | En parte |
+| D11 | Nombre "Nimortal", versión 0.1.1. | `config/name = "Nimortal"`, `config/version = "0.9.0"` (Tarea 25). | Corregido |
 | D12 | El solver juega al azar en posiciones seguras. | Confirmado. | Confirmado |
 
 ## 2. Defectos y riesgos

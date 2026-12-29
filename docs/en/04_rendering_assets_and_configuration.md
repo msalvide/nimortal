@@ -208,11 +208,12 @@ Result on the A11, 2026-12-19 (Task 16, 3D at 75 %, zoomed camera, soft fire edg
 
 | Item | Value | Label |
 |---|---|---|
-| Presets | "Android debug" (game; `exclude_filter="tests/*"`), "Android perf probe" (`custom_features="perfprobe"`) | [Code] |
-| Package | `com.msalvide.nimortal.debug` for both (owner's decision 2026-12-08: store package `com.msalvide.nimortal`) | [Code] |
-| Version | `version/name="0.1.1"` | [Code] |
-| Architectures | `armeabi-v7a` only, because the A11 runs 32-bit Android. A store build needs `arm64-v8a` too. | [Code] [Test] |
-| Gradle build | not used yet (plain debug APK) | [Code] |
+| Presets | "Android" (store bundle, Task 25), "Android debug" (game; `exclude_filter="tests/*"`), "Android perf probe" (`custom_features="perfprobe"`) | [Code] |
+| Package | `com.msalvide.nimortal` for "Android" (permanent after the first upload; owner, 2026-12-29); `com.msalvide.nimortal.debug` for the other two, so that test builds install next to the store version | [Code] |
+| Version | `version/name="0.9.0"`, `version/code=1` | [Code] |
+| Architectures | "Android": `armeabi-v7a` and `arm64-v8a`. Debug presets: `armeabi-v7a` only, because the A11 runs 32-bit Android. | [Code] [Test] |
+| Gradle build | "Android" only: AAB, min SDK 24, target SDK 36. The template goes in `app/android/` (not in Git): add `--install-android-build-template` to the export command if it is missing. | [Code] |
+| Icon | `app/icon/` (launcher layers) and `store/graphics/icon_512.png` (Play listing), made from the game by `sh store/tools/make_icon.sh <godot>` | [Code] |
 | Export filter | `all_resources`; "Android debug" also includes `fonts/OFL.txt` (Task 20) | [Code] |
 | Headless export | `Godot_v4.7.2-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<name>.apk`, with the editor closed | [Test] |
 | Frame rate without code | Since Godot 4.7 the options cannot be given from `adb`: set `command_line/extra_args="--print-fps"` in the export preset of a test build, start it with `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotAppLauncher` and read `adb logcat -s godot`. To open one scene directly, make it the main scene of the test build (`--scene` is refused). Do not commit either change. | [Test] |
@@ -260,8 +261,8 @@ The playbook was written for *Join the Points!* (Godot 4.7.2); §9–§10 were a
 |---|---|
 | Use `gl_compatibility` for low-end phones | Done (Task 7). |
 | `get_tree().quit()` crashes on Android; move the task to background | Done in `SceneManager.quit_app()`; quit and Back checked on the A11 (Task 3/4). |
-| Gradle build template, store package, release keystore, AAB | Not yet (debug APK only). |
-| Both ABIs for the store | Not yet (`armeabi-v7a` only, for the A11). |
+| Gradle build template, store package, release keystore, AAB | In progress (Task 25): template and preset ready, upload key pending. |
+| Both ABIs for the store | Yes, in the "Android" preset (Task 25). |
 | Landscape manifest declaration | To check when the store build is prepared. [Unverified] |
 | EN + ES texts with a translation test | Not yet: the only texts (`YOU WIN`/`YOU LOSE`) are hidden. |
 | Headless tests in `app/tests/` | Yes since Task 14: 26 tests since Task 21 (solver, end of game, reset, UI, settings, help, final scene, audio), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure). Run before every release. |
