@@ -166,3 +166,4 @@ The entire app is subject to review and potential complete restructuring. The fo
 - The game has a new background track, "Ancient Odyssey" by ONECinematicStudio (Pixabay), chosen by the owner. The music of the game and of the final scene now sound equally loud, at the level the old game music had. The new volumes are still to be checked by the owner on the Galaxy A11.
 - When the player wins, the music now stops with the gong and there is no music until the final scene. The final-scene music is 15 % louder than in the first try. Both still to be checked by the owner.
 - The final-scene music now has less bass and more mids and treble, so that it can be heard better on a phone speaker (owner's choice: medium version). Still to be checked by the owner.
+- The new music, the silence after the gong and the final-scene music were approved by the owner on the Galaxy A11 (29/12/2026).

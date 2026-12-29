@@ -961,3 +961,9 @@ User checks `music2c` on the A11 (speaker and headphones); then push and choose 
 
 **Resume point**
 User checks `music2d` on the A11 (win a game; speaker and headphones); then push and choose the next task (store build recommended).
+
+**Update (2026-12-29, music approved)**
+- User: sounds right on the A11 (`build/nimortal-music2d.apk`). Commits `6034443`, `c392761` and `f5cec9f` pushed.
+
+**Resume point**
+No task in progress. User chooses the next task: store build for Google Play (recommended), first-launch introduction, or ads. Possible later: `playerWin` / `playerLose` sounds (candidates of the user, untracked, in `audio_sources/`).
