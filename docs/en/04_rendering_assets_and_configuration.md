@@ -214,8 +214,8 @@ Result on the A11, 2026-12-19 (Task 16, 3D at 75 %, zoomed camera, soft fire edg
 | Architectures | `armeabi-v7a` only, because the A11 runs 32-bit Android. A store build needs `arm64-v8a` too. | [Code] [Test] |
 | Gradle build | not used yet (plain debug APK) | [Code] |
 | Export filter | `all_resources`; "Android debug" also includes `fonts/OFL.txt` (Task 20) | [Code] |
-| Headless export | `Godot_v4.5.1-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<name>.apk`, with the editor closed | [Test] |
-| Frame rate without code | `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotApp --esa command_line_params --print-fps`. To open one scene directly, use `"--print-fps,--scene,res://scenes/finalScene.tscn"` as the value. | [Test] |
+| Headless export | `Godot_v4.7.2-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<name>.apk`, with the editor closed | [Test] |
+| Frame rate without code | Since Godot 4.7 the options cannot be given from `adb`: set `command_line/extra_args="--print-fps"` in the export preset of a test build, start it with `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotAppLauncher` and read `adb logcat -s godot`. To open one scene directly, make it the main scene of the test build (`--scene` is refused). Do not commit either change. | [Test] |
 
 ## 11. Audio
 
@@ -242,15 +242,15 @@ Task 21 (2026-12-27). The code is in `Audio` (document 02 §2.4). The files in `
 
 | Requirement | Detail | Label |
 |---|---|---|
-| Godot | 4.5.1 stable. Newer 4.x versions may convert the project on open. | [Code] |
+| Godot | 4.7.2 stable (4.5.1 until 2026-12-29; Task 25). Newer 4.x versions may convert the project on open. | [Code] |
 | Project path | Open `app/project.godot` (the Godot project is in `app/`). | [Code] |
 | Source | `git clone` of the private repository plus `git lfs pull` (images, `.glb`, `.blend`, `guardian.tscn` are in LFS). | [Code] |
 | Disk | ≈ 60 MB for `app/` without the cache; the first open imports everything and creates `.godot/` (≈ 940 MB). | [Code] |
 | Blender | 5.3, only to change the art or to run the Guardian tools. | [Code] |
 | External plugins/addons | None. | [Code] |
-| Android | JDK 17, Android SDK and debug keystore in the Godot editor settings; Godot 4.5.1 export templates. | [Test] |
+| Android | JDK 17, Android SDK and debug keystore in the Godot editor settings; Godot 4.7.2 export templates. | [Test] |
 | Editor closed | Headless import/export and edits to `project.godot` or scenes by tools need the editor closed (it can overwrite them). | [Test] |
-| Project tests | From the repository root: `Godot_v4.5.1-stable_win64_console.exe --headless --path app -s res://tests/run_tests.gd` (add `-- solver` or another file-name part to run some tests only). Prints PASS/FAIL per test, exits with code 1 on any failure (≈ 75 s in one run; groups can run at the same time in separate processes). Tests that measure time can fail on a busy PC, for example during an export: run them again alone. Also read the log for engine `ERROR` lines. | [Test] |
+| Project tests | From the repository root: `Godot_v4.7.2-stable_win64_console.exe --headless --path app -s res://tests/run_tests.gd` (add `-- solver` or another file-name part to run some tests only). Prints PASS/FAIL per test, exits with code 1 on any failure (≈ 75 s in one run; groups can run at the same time in separate processes). Tests that measure time can fail on a busy PC, for example during an export: run them again alone. Also read the log for engine `ERROR` lines. | [Test] |
 
 ## 13. Relation to `GODOT_ANDROID_PLAYBOOK.md`
 
@@ -266,4 +266,4 @@ The playbook was written for *Join the Points!* (Godot 4.7.2); §9–§10 were a
 | EN + ES texts with a translation test | Not yet: the only texts (`YOU WIN`/`YOU LOSE`) are hidden. |
 | Headless tests in `app/tests/` | Yes since Task 14: 26 tests since Task 21 (solver, end of game, reset, UI, settings, help, final scene, audio), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure). Run before every release. |
 | AdMob, ads every 4 boards | Planned in `appStatus.md`; no code. |
-| Engine version | 4.5.1 here vs 4.7.2 in the playbook. |
+| Engine version | 4.7.2, the same as in the playbook (since Task 25). |

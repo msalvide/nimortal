@@ -167,3 +167,7 @@ The entire app is subject to review and potential complete restructuring. The fo
 - When the player wins, the music now stops with the gong and there is no music until the final scene. The final-scene music is 15 % louder than in the first try. Both still to be checked by the owner.
 - The final-scene music now has less bass and more mids and treble, so that it can be heard better on a phone speaker (owner's choice: medium version). Still to be checked by the owner.
 - The new music, the silence after the gong and the final-scene music were approved by the owner on the Galaxy A11 (29/12/2026).
+
+### Update 29/12/2026 (Task 25, in progress)
+
+- The store build for Google Play has started. The project now uses Godot 4.7.2 (before 4.5.1), because Google Play asks for Android API 36. The game looks and runs the same on the Galaxy A11.

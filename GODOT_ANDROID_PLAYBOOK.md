@@ -162,3 +162,9 @@ Set up for Nimortal on 2026-12-08 (Task 2). Repeat for every new app on day 1, b
 - **Cold start on the phone:** `adb logcat -c`, launch with `am start`, then take the time from the "Start proc" line to the first line the game prints. Discard the first run after installing.
 - **Git:** stage and commit with explicit paths and check `git diff --cached --stat` first. A stray staged deletion once slipped into an unrelated commit; it was fixed forward, without rewriting history.
 - **Project tests without an add-on:** a `SceneTree` script (`-s res://tests/run_tests.gd`) that runs `test_*` functions against the real scenes, with `await` for timers and animations, exits with code 1 on failure. `root.size` and `root.push_input()` work headless, so layout and real taps can be tested. Break the code on purpose once (mutation check) to prove each test can fail. (Nimortal, 2026-12-17)
+
+## 12. Lessons from Nimortal (2026-12-29)
+
+- **The Godot version sets the target SDK.** The Android template of 4.5.1 targets API 35, the one of 4.7.2 targets 36, which Google Play asks for since 2026-08-31. Check `config.gradle` inside the version's `android_source.zip` before planning a store build.
+- **Try an engine upgrade in a separate worktree** (`git worktree add --detach <folder>`): tests, screenshots of the same views in both versions, cold start and fps on the phone; then apply it. 4.5.1 to 4.7.2 changed one line of `project.godot`, no code.
+- **Godot 4.7 test builds:** start them with `<pkg>/com.godot.game.GodotAppLauncher` (`GodotApp` is refused with "not exported"); options passed with `--esa command_line_params` are ignored: use `command_line/extra_args` in the preset; `--scene` is refused in exported builds.

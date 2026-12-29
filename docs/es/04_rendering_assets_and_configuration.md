@@ -214,8 +214,8 @@ Resultado en el A11, 2026-12-19 (Tarea 16, 3D al 75 %, cámara acercada, borde s
 | Arquitecturas | Solo `armeabi-v7a`, porque el A11 usa Android de 32 bits. Una compilación para la tienda necesita también `arm64-v8a`. | [Código] [Prueba] |
 | Compilación Gradle | aún no se usa (APK de depuración simple) | [Código] |
 | Filtro de exportación | `all_resources`; "Android debug" incluye además `fonts/OFL.txt` (Tarea 20) | [Código] |
-| Exportación headless | `Godot_v4.5.1-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<nombre>.apk`, con el editor cerrado | [Prueba] |
-| Fotogramas/s sin código | `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotApp --esa command_line_params --print-fps`. Para abrir una escena directamente, usar `"--print-fps,--scene,res://scenes/finalScene.tscn"` como valor. | [Prueba] |
+| Exportación headless | `Godot_v4.7.2-stable_win64_console.exe --headless --path app --export-debug "Android debug" ../build/<nombre>.apk`, con el editor cerrado | [Prueba] |
+| Fotogramas/s sin código | Desde Godot 4.7 las opciones no se pueden pasar desde `adb`: poner `command_line/extra_args="--print-fps"` en el preset de exportación de una compilación de prueba, iniciarla con `adb shell am start -n com.msalvide.nimortal.debug/com.godot.game.GodotAppLauncher` y leer `adb logcat -s godot`. Para abrir una escena directamente, ponerla como escena principal de la compilación de prueba (`--scene` se rechaza). No confirmar en Git ninguno de los dos cambios. | [Prueba] |
 
 ## 11. Audio
 
@@ -242,15 +242,15 @@ Tarea 21 (2026-12-27). El código está en `Audio` (documento 02 §2.4). Los arc
 
 | Requisito | Detalle | Etiqueta |
 |---|---|---|
-| Godot | 4.5.1 estable. Versiones 4.x más nuevas pueden convertir el proyecto al abrirlo. | [Código] |
+| Godot | 4.7.2 estable (4.5.1 hasta 2026-12-29; Tarea 25). Versiones 4.x más nuevas pueden convertir el proyecto al abrirlo. | [Código] |
 | Ruta del proyecto | Abrir `app/project.godot` (el proyecto Godot está en `app/`). | [Código] |
 | Código fuente | `git clone` del repositorio privado más `git lfs pull` (imágenes, `.glb`, `.blend`, `guardian.tscn` están en LFS). | [Código] |
 | Disco | ≈ 60 MB para `app/` sin la caché; la primera apertura lo importa todo y crea `.godot/` (≈ 940 MB). | [Código] |
 | Blender | 5.3, solo para cambiar el arte o ejecutar las herramientas del Guardián. | [Código] |
 | Plugins/addons externos | Ninguno. | [Código] |
-| Android | JDK 17, SDK de Android y keystore de depuración en los ajustes del editor de Godot; plantillas de exportación de Godot 4.5.1. | [Prueba] |
+| Android | JDK 17, SDK de Android y keystore de depuración en los ajustes del editor de Godot; plantillas de exportación de Godot 4.7.2. | [Prueba] |
 | Editor cerrado | La importación/exportación headless y los cambios hechos por herramientas en `project.godot` o en escenas requieren el editor cerrado (puede sobrescribirlos). | [Prueba] |
-| Pruebas del proyecto | Desde la raíz del repositorio: `Godot_v4.5.1-stable_win64_console.exe --headless --path app -s res://tests/run_tests.gd` (añadir `-- solver` u otra parte del nombre de archivo para ejecutar solo algunas pruebas). Imprime PASS/FAIL por prueba y sale con código 1 si alguna falla (≈ 75 s en una sola ejecución; los grupos pueden correr a la vez en procesos separados). Las pruebas que miden tiempo pueden fallar con el PC ocupado, por ejemplo durante una exportación: repetirlas solas. Revisar también el registro por líneas `ERROR` del motor. | [Prueba] |
+| Pruebas del proyecto | Desde la raíz del repositorio: `Godot_v4.7.2-stable_win64_console.exe --headless --path app -s res://tests/run_tests.gd` (añadir `-- solver` u otra parte del nombre de archivo para ejecutar solo algunas pruebas). Imprime PASS/FAIL por prueba y sale con código 1 si alguna falla (≈ 75 s en una sola ejecución; los grupos pueden correr a la vez en procesos separados). Las pruebas que miden tiempo pueden fallar con el PC ocupado, por ejemplo durante una exportación: repetirlas solas. Revisar también el registro por líneas `ERROR` del motor. | [Prueba] |
 
 ## 13. Relación con `GODOT_ANDROID_PLAYBOOK.md`
 
@@ -266,4 +266,4 @@ El playbook se escribió para *Join the Points!* (Godot 4.7.2); los §9–§10 s
 | Textos EN + ES con prueba de traducción | Aún no: los únicos textos (`YOU WIN`/`YOU LOSE`) están ocultos. |
 | Pruebas headless en `app/tests/` | Sí desde la Tarea 14: 26 pruebas desde la Tarea 21 (solver, fin de partida, reset, UI, ajustes, ayuda, escena final, audio), un único lanzador: `<godot> --headless --path app -s res://tests/run_tests.gd` (código de salida 1 si algo falla). Se ejecutan antes de cada publicación. |
 | AdMob, anuncios cada 4 tableros | Previsto en `appStatus.md`; sin código. |
-| Versión del motor | 4.5.1 aquí frente a 4.7.2 en el playbook. |
+| Versión del motor | 4.7.2, la misma que en el playbook (desde la Tarea 25). |

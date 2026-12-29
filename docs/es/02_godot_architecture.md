@@ -9,7 +9,7 @@ Idioma: [English](../en/02_godot_architecture.md) · **Español** · [Índice](R
 | application | `config/name` | `"Nimortal"` | Nombre de la aplicación (puesto por el propietario, 2026-12-08). | [Código] |
 | application | `run/main_scene` | `res://scenes/main.tscn` | Escena de inicio. | [Código] |
 | application | `run/main_scene.perfprobe` | `res://tests/perf_probe/perf_probe.tscn` | Escena de inicio de las compilaciones con la etiqueta `perfprobe` (documento 04 §9). | [Código] |
-| application | `config/features` | `"4.5", "GL Compatibility"` | Godot 4.5, renderizador Compatibility (Tarea 7). | [Código] |
+| application | `config/features` | `"4.7", "GL Compatibility"` | Godot 4.7, renderizador Compatibility (Tareas 7, 25). | [Código] |
 | application | `config/quit_on_go_back` | `false` | El botón Atrás de Android no cierra el motor; lo gestiona `SceneManager` (Tarea 3). | [Código] |
 | application | `config/icon` | `res://icon.svg` | Icono por defecto de Godot. | [Código] |
 | application | `config/version` | *(ausente)* | La versión 0.1.1 solo está en los presets de exportación (`version/name`). | [Código] |

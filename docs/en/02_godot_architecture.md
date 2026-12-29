@@ -9,7 +9,7 @@ Language: **English** · [Español](../es/02_godot_architecture.md) · [Index](R
 | application | `config/name` | `"Nimortal"` | Application name (set by the owner, 2026-12-08). | [Code] |
 | application | `run/main_scene` | `res://scenes/main.tscn` | Start scene. | [Code] |
 | application | `run/main_scene.perfprobe` | `res://tests/perf_probe/perf_probe.tscn` | Start scene of builds with the `perfprobe` feature tag (document 04 §9). | [Code] |
-| application | `config/features` | `"4.5", "GL Compatibility"` | Godot 4.5, Compatibility renderer (Task 7). | [Code] |
+| application | `config/features` | `"4.7", "GL Compatibility"` | Godot 4.7, Compatibility renderer (Tasks 7, 25). | [Code] |
 | application | `config/quit_on_go_back` | `false` | Android Back does not quit the engine; `SceneManager` handles it (Task 3). | [Code] |
 | application | `config/icon` | `res://icon.svg` | Default Godot icon. | [Code] |
 | application | `config/version` | *(absent)* | Version 0.1.1 is set only in the export presets (`version/name`). | [Code] |

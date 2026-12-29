@@ -973,3 +973,10 @@ No task in progress. User chooses the next task: store build for Google Play (re
 
 **Resume point**
 Task 25: user's decisions 1–5; then the Godot upgrade trial in a separate copy.
+
+**Update (2026-12-29, decisions and Godot 4.7.2)**
+- Decisions (user): 1A Godot 4.7.2, 2 package `com.msalvide.nimortal`, 3A no ads in the first test build, 4A icon candidates by Claude, 5A version 0.9.0 for the tests.
+- Upgrade tried in a worktree and applied; results in `TASKS.md` Task 25. From now on open the project with Godot 4.7.2 only. A trial build with 4.7.2 is on the A11.
+
+**Resume point**
+Task 25: icon candidates for the user to pick; then Gradle template, release preset and upload key.

@@ -1232,7 +1232,7 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 ## Steps
 
 - [x] Decisions 1–5 (2026-12-29).
-- [ ] Godot upgrade tried in a separate copy: 26 tests, screenshots against the present look, A11 frame rate and cold start; then applied to the project.
+- [x] Godot upgrade (2026-12-29): tried in a separate worktree, then applied (one line in `project.godot`). 26 tests pass; five views look the same in both versions. A11, 4.5.1 against 4.7.2: cold start 5.4–5.6 s against 5.4–5.7 s; game 57–58 against 56–58 fps; final scene 60 against 60 fps; Back and reopening work. `test_sparkle_speed` failed once in the trial (right after a busy phase) and passed the next five times: timing, not the engine.
 - [ ] Icon (512 px, adaptive foreground / background / monochrome) and `config/version`.
 - [ ] Gradle template and release preset: AAB, armeabi-v7a + arm64-v8a, min SDK 24, target SDK 36.
 - [ ] Upload key: created by the user, with the user's passwords; stored outside the project, with a backup.
