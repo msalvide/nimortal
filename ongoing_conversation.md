@@ -1064,3 +1064,19 @@ Task 26, user: review the privacy policy drafts (`store/privacy/`), decide the v
 
 **Resume point**
 Task 26, user, in this order: policy pages online (Claude checks them), console forms (`store/play_console_answers.md`, "Version with ads"), bundle 2 on the closed and internal tests. Then Claude checks the Play version on the A11.
+
+**Session closed (2026-12-30)**
+- Policy pages with ads online and checked. Data safety form saved by the user (preview correct), not sent for review yet.
+
+**Open items**
+- Closed-test link to *Fourteen*: not known whether it was given; the 14 days need 12 testers opted in.
+- Not checked: release start time with ads, real ads, a 64-bit phone.
+- Google Play Games on PC is enabled and was never tested: turn it off in Advanced settings (Claude's suggestion, undecided).
+- Purchase to remove ads: undecided.
+
+**Resume point (next session)**
+1. User, App content: Ads = Yes; Advertising ID = Yes, with Analysis, Advertising or marketing, Fraud prevention. Skip if already done.
+2. User, Closed testing → Alpha → new release: upload `build/nimortal-0.9.1-2.aab`, release notes from `store/play_console_answers.md`.
+3. User, Internal testing → new release: same bundle from the library, same notes.
+4. User, only then: Publishing overview → send everything for review.
+5. Claude: check the Play version on the A11 by USB (version, start time, ads; never tap a real ad).

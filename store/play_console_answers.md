@@ -31,7 +31,7 @@ Answer: "Label resources as created or edited with AI". Origin, told by the user
 
 All questions "No". Result shown by the console: everyone / all ages in every region (ESRB Everyone, PEGI 3, USK all ages, ClassInd all ages, IARC 3+). To review if purchases are added (question about digital purchases).
 
-## Version with ads (version code 2, prepared 2026-12-30; not entered yet)
+## Version with ads (version code 2, prepared 2026-12-30; Data safety saved that day, the rest still to enter)
 
 Replaces the rows marked *ads* above. Enter it together with the release of code 2, after the new privacy policy is online. Basis: the answers of *Join the Points!* and Google's page on the data of its ads SDK (developers.google.com, "Google Play's data disclosure requirements").
 
@@ -42,7 +42,22 @@ Replaces the rows marked *ads* above. Enter it together with the release of code
 | Data safety: collects or shares data | Yes. Encrypted in transit: yes. Accounts: none |
 | Data types (each one: collected and shared, required) | Approximate location; app interactions; crash logs; diagnostics; device or other IDs |
 | Purposes | Advertising or marketing; fraud prevention, security and compliance; analytics (all types except location) |
+| Details | Not processed ephemerally; no login with outside accounts; way to request data deletion: No |
 | Not declared | Settings (language, volumes): they never leave the device |
 | Content rating | No change: ads are not a question of digital purchases. If the form asks about ads, answer Yes |
 
 An active build without the `AD_ID` permission blocks new releases once the declaration says "Yes" (playbook §2): put code 2 on the internal test track as well.
+
+Release notes of 0.9.1 (2), closed and internal tests:
+
+```
+<en-US>
+The game now shows an ad every four games. Thank you for testing Nimortal!
+</en-US>
+<es-419>
+El juego ahora muestra un anuncio cada cuatro partidas. ¡Gracias por probar Nimortal!
+</es-419>
+<es-ES>
+El juego ahora muestra un anuncio cada cuatro partidas. ¡Gracias por probar Nimortal!
+</es-ES>
+```

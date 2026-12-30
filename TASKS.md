@@ -1272,6 +1272,7 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [x] Debug build on the A11 (`build/nimortal-ads1.apk`, 2026-12-30): test ad exactly after the fourth played game; music paused during the ad and back after closing it; without Wi-Fi the game goes on, no crash; 57–58 fps, the same as the Play version. Start 6.6–6.9 s (debug builds before: 5.4–5.7 s; first start after installing 10.3 s). During the first seconds of the test ad Back did not close it; its X did.
 - [x] Privacy policy approved by the user; pages dated 2026-12-30 in `build/site/` (the previous ones in `build/site_2026-12-29/`). Version 0.9.1 (user).
 - [x] Signed bundle `build/nimortal-0.9.1-2.aab` (76.5 MB, 2026-12-30): upload key verified, 0.9.1 (2), min 24, target 36, landscape, both ABIs, `AD_ID` permission, Nimortal's AdMob app ID, no tests, `nimGuardian.glb` left out. 30 tests pass.
-- [ ] User: policy pages online, console forms, bundle on the closed and internal tests.
+- [x] Policy pages online, identical to `build/site/` (2026-12-30). Data safety form saved by the user, preview compared with the prepared answers; not sent for review yet.
+- [ ] User: Ads and Advertising ID forms, bundle 2 on the closed and internal tests, then send everything for review.
 - [ ] Start time of the release version with ads (0.9.0 without ads: 2.3 s). Not measured: the release APK cannot be installed over the Play version.
 - [ ] Before uploading: privacy policy, and the Ads, Data safety and Advertising ID forms. Replace the internal test build too (playbook §2: an active build without `AD_ID` blocks new releases).
