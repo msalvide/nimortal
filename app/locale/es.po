@@ -84,3 +84,6 @@ msgstr "Salir del juego."
 
 msgid "Open the settings and this help."
 msgstr "Abrir los ajustes y esta ayuda."
+
+msgid "Privacy options"
+msgstr "Opciones de privacidad"

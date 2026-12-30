@@ -15,6 +15,7 @@ func _ready() -> void:
 	if has_node("settingsPanel"):  # not in UI_finalScene
 		_build_language_buttons()
 		_connect_volume_sliders()
+		_connect_privacy_button()
 		_connect_button_sound()
 
 func _on_delete_button_pressed():
@@ -61,6 +62,14 @@ func _connect_volume_sliders() -> void:
 		slider.value_changed.connect(func(v: float): Settings.set_volume(bus, v))
 	$settingsPanel/box/items/tabs/Settings/volumes/Sounds.drag_ended.connect(
 			func(_changed: bool): Audio.play("selectVase"))
+
+## Google's form to change the ads consent (Task 26, 2026-12-30): only offered
+## where Google requires it (EEA, UK, Switzerland).
+func _connect_privacy_button() -> void:
+	var b: Button = $settingsPanel/box/items/tabs/Settings/privacyButton
+	b.visible = Ads.privacy_options_required()
+	b.pressed.connect(Ads.show_privacy_options)
+	Ads.privacy_options_changed.connect(b.set_visible)
 
 ## Every button clicks, except reset and delete (they have their own sounds)
 ## and exit (the app closes).

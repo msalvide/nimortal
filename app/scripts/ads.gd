@@ -1,0 +1,135 @@
+extends Node
+## Ads (Task 26, 2026-12-30), through the Poing Studios AdMob plugin
+## (addons/admob, v5.1.0). Autoload "Ads": the count goes on when the scene
+## changes. Same order as in Join the Points!: Google's consent message (UMP)
+## where the law asks for it, then the Mobile Ads SDK, then the first ad.
+##
+## User decisions (2026-12-29 and 2026-12-30): one full-screen ad every GAMES_PER_AD
+## games, as the new game starts; only games with at least one move count, so
+## resetting to look for a good random board shows no ad. It listens to the
+## reset button of both scenes, never to the scene change: Exit also builds a
+## new game, behind the closed app. No ad ready (offline, no fill): the game
+## goes on, and the ad comes after the next played game.
+##
+## Android only: elsewhere (desktop, editor, tests) nothing is requested.
+
+## True when Google's privacy options (button in Settings) must be offered.
+signal privacy_options_changed(required: bool)
+
+const GAMES_PER_AD := 4
+## Google's test ad unit, always used by debug builds (never tap live ads of
+## your own app). Release builds use LIVE_INTERSTITIAL_ID; while it is empty
+## they show test ads too. The AdMob app ID is in project.godot
+## (admob/general/android/app_id): Google's test ID until Nimortal has its own.
+const TEST_INTERSTITIAL_ID := "ca-app-pub-3940256099942544/1033173712"
+const LIVE_INTERSTITIAL_ID := ""
+
+## The player has put out a vessel in the current game.
+var _moved := false
+## Games with a move finished or abandoned since the last ad.
+var _games := 0
+var _interstitial: InterstitialAd
+var _loading := false
+## The SDK is initialized; loading before that crashes the app.
+var _sdk_ready := false
+var _consent_asked := false
+
+
+func _ready() -> void:
+	EventBus.SymbolsPlayerDelete.connect(func(_button) -> void: _moved = true)
+	EventBus.Reset.connect(_on_reset)
+	if is_supported():
+		_ask_consent.call_deferred()
+
+
+static func is_supported() -> bool:
+	return OS.get_name() == "Android" and Engine.has_singleton("PoingGodotAdMob")
+
+
+## True when Google requires a way to change the consent.
+func privacy_options_required() -> bool:
+	return _consent_asked and UserMessagingPlatform.consent_information \
+			.get_privacy_options_requirement_status() \
+			== ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+
+
+## Settings button: Google's form to change the consent.
+func show_privacy_options() -> void:
+	if privacy_options_required():
+		UserMessagingPlatform.show_privacy_options_form(
+				func(_error: FormError) -> void: _announce_privacy_options())
+
+
+func _announce_privacy_options() -> void:
+	privacy_options_changed.emit(privacy_options_required())
+
+
+func _on_reset() -> void:
+	if _moved:
+		_moved = false
+		_games += 1
+		if _games >= GAMES_PER_AD and _interstitial != null:
+			_games = 0
+			_show_interstitial()
+			return
+	_load_interstitial()
+
+
+func _show_interstitial() -> void:
+	var ad := _interstitial
+	_interstitial = null
+	var done := func() -> void:
+		ad.destroy()
+		_load_interstitial()
+	var callback := FullScreenContentCallback.new()
+	callback.on_ad_dismissed_full_screen_content = done
+	callback.on_ad_failed_to_show_full_screen_content = func(_error: AdError) -> void: done.call()
+	ad.full_screen_content_callback = callback
+	ad.show()
+
+
+func _load_interstitial() -> void:
+	if not _sdk_ready or _loading or _interstitial != null:
+		return
+	_loading = true
+	var callback := InterstitialAdLoadCallback.new()
+	callback.on_ad_loaded = func(ad: InterstitialAd) -> void:
+		_loading = false
+		_interstitial = ad
+	callback.on_ad_failed_to_load = func(_error: LoadAdError) -> void: _loading = false
+	var live := not OS.is_debug_build() and not LIVE_INTERSTITIAL_ID.is_empty()
+	InterstitialAdLoader.new().load(
+			LIVE_INTERSTITIAL_ID if live else TEST_INTERSTITIAL_ID, AdRequest.new(), callback)
+
+
+func _ask_consent() -> void:
+	_consent_asked = true
+	# Failure (e.g. offline): the SDK still starts; Google then serves only
+	# what the stored consent, or its absence, allows.
+	UserMessagingPlatform.consent_information.update(ConsentRequestParameters.new(),
+			_on_consent_updated, func(_error: FormError) -> void: _initialize())
+
+
+func _on_consent_updated() -> void:
+	_announce_privacy_options()
+	var consent := UserMessagingPlatform.consent_information
+	if consent.get_consent_status() == ConsentInformation.ConsentStatus.REQUIRED \
+			and consent.get_is_consent_form_available():
+		UserMessagingPlatform.load_consent_form(
+				func(form: ConsentForm) -> void: form.show(_on_consent_form_closed),
+				_on_consent_form_closed)
+	else:
+		_initialize()
+
+
+func _on_consent_form_closed(_error: FormError) -> void:
+	_announce_privacy_options()
+	_initialize()
+
+
+func _initialize() -> void:
+	var listener := OnInitializationCompleteListener.new()
+	listener.on_initialization_complete = func(_status: InitializationStatus) -> void:
+		_sdk_ready = true
+		_load_interstitial()
+	MobileAds.initialize(listener)

@@ -261,6 +261,14 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
+[node name="privacyButton" type="Button" parent="settingsPanel/box/items/tabs/Settings"]
+visible = false
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 28
+text = "Privacy options"
+
 [node name="Help" type="VBoxContainer" parent="settingsPanel/box/items/tabs"]
 visible = false
 script = ExtResource("13_help")

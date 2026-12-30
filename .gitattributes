@@ -20,6 +20,7 @@
 *.otf     filter=lfs diff=lfs merge=lfs -text
 *.pdf     filter=lfs diff=lfs merge=lfs -text
 *.odt     filter=lfs diff=lfs merge=lfs -text
+*.aar     filter=lfs diff=lfs merge=lfs -text
 
 # Git LFS: very large text scenes (GitHub warns > 50 MB, refuses > 100 MB).
 # Temporary until B9 shrinks them.
