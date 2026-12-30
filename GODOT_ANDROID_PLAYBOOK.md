@@ -173,3 +173,11 @@ Set up for Nimortal on 2026-12-08 (Task 2). Repeat for every new app on day 1, b
 - **AI label in the store listing (new form):** Google asks which pictures were created or edited with AI, one by one. Write down the origin of every drawing and texture when it enters the project.
 - **"Some languages have errors"** after adding translations only means that their texts are still empty.
 - **Store pictures by script** (`store/tools/`): a window with borders cannot be larger than the PC screen; `root.borderless = true` gives real 1920 × 1080 pictures.
+
+## 13. Lessons from Nimortal (2026-12-30)
+
+- **First install from an internal test can fail** for a while after publishing (Play error 1010, "Delivery received non-OK response 2" in logcat). The same bundle installed about half an hour later: wait before rebuilding.
+- **"Version code already used"** when uploading: the bundle is already in Play Console; add it to the release from the library.
+- **AdMob plugin in a new project:** copy only `gdscript/src`, `internal`, `assets`, `android/bin/ads` and both `package.gd` files (a headless start downloads the binaries if one is missing). Every Android preset needs Gradle. Exclude `assets`, `ios`, `internal/mock`, `internal/editor` and `internal/exporters` from the export.
+- **Count games on the reset button, not on the scene change:** Exit also rebuilds the game, behind the closed app, and an ad must not appear there.
+- **"Do not consent" missing in the consent test:** a phone outside Europe, even with the EEA debug setting, follows the option "rest of the world". Select it too.

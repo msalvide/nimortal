@@ -1057,3 +1057,10 @@ Task 26, user: publish the GDPR message (English, Spanish, "Do not consent"); Cl
 
 **Resume point**
 Task 26, user: review the privacy policy drafts (`store/privacy/`), decide the version name. Then Claude: pages in `build/site/`, release bundle with version code 2. Then user: upload the pages, the console forms and the bundle (closed and internal test).
+
+**Update (2026-12-30, bundle 0.9.1)**
+- Decisions (user): policy approved, version 0.9.1, `nimGuardian.glb` out of the bundle. Commits pushed up to `5c9b2e7`.
+- Signed bundle `build/nimortal-0.9.1-2.aab` built and checked. Its real ads and its start time are not checked: that needs the version installed from Play.
+
+**Resume point**
+Task 26, user, in this order: policy pages online (Claude checks them), console forms (`store/play_console_answers.md`, "Version with ads"), bundle 2 on the closed and internal tests. Then Claude checks the Play version on the A11.
