@@ -18,11 +18,14 @@ signal privacy_options_changed(required: bool)
 
 const GAMES_PER_AD := 4
 ## Google's test ad unit, always used by debug builds (never tap live ads of
-## your own app). Release builds use LIVE_INTERSTITIAL_ID; while it is empty
-## they show test ads too. The AdMob app ID is in project.godot
-## (admob/general/android/app_id): Google's test ID until Nimortal has its own.
+## your own app). Release builds use LIVE_INTERSTITIAL_ID ("Interstitial new
+## game"). The AdMob app ID is in project.godot (admob/general/android/app_id).
 const TEST_INTERSTITIAL_ID := "ca-app-pub-3940256099942544/1033173712"
-const LIVE_INTERSTITIAL_ID := ""
+const LIVE_INTERSTITIAL_ID := "ca-app-pub-2041856645066774/5964890386"
+## Debug builds on these devices behave as if they were in the EEA, to see the
+## consent message; release builds and other devices are not affected. UMP
+## prints the hashed ID in logcat ("addTestDeviceHashedId").
+const DEBUG_EEA_DEVICES: Array[String] = ["1E7AFDA9A4A6EF58E1FC72DA66FDA8F8"]  # Galaxy A11
 
 ## The player has put out a vessel in the current game.
 var _moved := false
@@ -97,16 +100,20 @@ func _load_interstitial() -> void:
 		_loading = false
 		_interstitial = ad
 	callback.on_ad_failed_to_load = func(_error: LoadAdError) -> void: _loading = false
-	var live := not OS.is_debug_build() and not LIVE_INTERSTITIAL_ID.is_empty()
 	InterstitialAdLoader.new().load(
-			LIVE_INTERSTITIAL_ID if live else TEST_INTERSTITIAL_ID, AdRequest.new(), callback)
+			TEST_INTERSTITIAL_ID if OS.is_debug_build() else LIVE_INTERSTITIAL_ID, AdRequest.new(), callback)
 
 
 func _ask_consent() -> void:
 	_consent_asked = true
+	var params := ConsentRequestParameters.new()
+	if OS.is_debug_build():
+		params.consent_debug_settings = ConsentDebugSettings.new()
+		params.consent_debug_settings.debug_geography = DebugGeography.Values.EEA
+		params.consent_debug_settings.test_device_hashed_ids = DEBUG_EEA_DEVICES
 	# Failure (e.g. offline): the SDK still starts; Google then serves only
 	# what the stored consent, or its absence, allows.
-	UserMessagingPlatform.consent_information.update(ConsentRequestParameters.new(),
+	UserMessagingPlatform.consent_information.update(params,
 			_on_consent_updated, func(_error: FormError) -> void: _initialize())
 
 

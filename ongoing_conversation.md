@@ -1042,3 +1042,11 @@ Task 25, user: closed test (countries, at least 12 testers, release with bundle 
 
 **Resume point**
 Task 26, user: AdMob app, interstitial ad unit and GDPR message for Nimortal; give Claude the app ID and the ad unit ID. Then the privacy policy, the console forms and the release bundle with version code 2. Task 25, user: when Google approves the closed test, give the link to *Fourteen*.
+
+**Update (2026-12-30, closed test approved, AdMob IDs)**
+- Google approved the closed test (sent 11:49, published the same day).
+- AdMob app and ad unit created by the user; IDs in the project. Debug builds still use Google's test ads and, on the A11, behave as if in Europe. `build/nimortal-ads2.apk` installed: no crash, but no consent message yet, because none is configured in AdMob.
+- Privacy policy for the version with ads drafted (`store/privacy/`), not published: it goes online just before that version.
+
+**Resume point**
+Task 26, user: publish the GDPR message (English, Spanish, "Do not consent"); Claude checks it on the A11 with `nimortal-ads2.apk`. Then user's review of the policy, console forms, release bundle with version code 2. Task 25, user: closed-test link to *Fourteen*, 12 testers for 14 days.

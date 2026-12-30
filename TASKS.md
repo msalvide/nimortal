@@ -1265,7 +1265,8 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 
 ## Steps
 
-- [ ] User: AdMob app and ad unit for Nimortal; the identifiers for the project.
+- [x] User: AdMob app and interstitial ad unit "Interstitial new game" (2026-12-30); IDs in `project.godot` and `ads.gd`. `app-ads.txt` of *Join the Points!* already covers Nimortal (same account).
+- [ ] User: GDPR message for Nimortal in AdMob (not published yet: on 2026-12-30 the A11, set as if in Europe, reported "no form(s) configured").
 - [x] Plugin, code and tests, with Google's test ads (2026-12-30): Poing Studios AdMob v5.1.0 copied from *Join the Points!* without iOS binaries, C#, samples and other ad networks (1.9 MB before trimming the assets); autoload `Ads` (`app/scripts/ads.gd`) listens to the reset button, not to the scene change, so Exit shows no ad; "Privacy options" button in Settings, visible only where Google requires it; all three presets use Gradle, which the plugin needs. 30 tests pass (4 new in `test_ads.gd`); counting every reset makes two of them fail.
 - [ ] Consent form seen on the phone: needs the AdMob app and its GDPR message.
 - [x] Debug build on the A11 (`build/nimortal-ads1.apk`, 2026-12-30): test ad exactly after the fourth played game; music paused during the ad and back after closing it; without Wi-Fi the game goes on, no crash; 57–58 fps, the same as the Play version. Start 6.6–6.9 s (debug builds before: 5.4–5.7 s; first start after installing 10.3 s). During the first seconds of the test ad Back did not close it; its X did.
