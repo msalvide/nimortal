@@ -1021,3 +1021,17 @@ Task 25, user: internal test upload (`build/nimortal-0.9.0-1.aab`), store listin
 2. User: internal test with `build/nimortal-0.9.0-1.aab`; add own account as tester; uninstall `Nimortal` from the A11, install it from Play. Release notes in three languages: "First test version of Nimortal. Can you defeat the Guardian of the temple?" / "Primera versión de prueba de Nimortal. ¿Podrás vencer al Guardián del templo?"
 3. Claude: check that version on the A11 by USB.
 4. Closed test with 12 testers or more; then Task 26 (ads).
+
+### 2026-12-30
+
+- User: store settings (category, contact, external marketing on) and internal test of 0.9.0 (1) published. The bundle was already in the Play Console library, so it was added from there.
+- First installs from Play on the A11 failed (10:42 and 10:49, `status_code=1010`, "Delivery received non-OK response 2"): Google's server refused before any download; no old version installed, 16 GB free. It installed at 11:21 with the same bundle. Cause not confirmed; probably the delay after the first publication.
+- Checked by Claude on the A11: version, installer Google Play, cold start 2.3 s three times, no engine errors, Back and reopening. Checked by the user: a loss, a win in random mode, language and volumes kept after closing. App content: nothing pending (user).
+
+**Open items**
+- Untested: a 64-bit phone.
+- `nimGuardian.glb` in the bundle without being used: could be excluded in the next build.
+- Purchase to remove ads: undecided.
+
+**Resume point**
+Task 25, user: closed test (countries, at least 12 testers, release with bundle 1 from the library, send to review). Meanwhile Task 26 (ads) can start with Google's test ads, once the user confirms the proposal in `TASKS.md`.

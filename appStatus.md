@@ -175,3 +175,7 @@ The entire app is subject to review and potential complete restructuring. The fo
 - The first signed bundle for Google Play is ready (version 0.9.0). The release version starts in about 2.7 seconds on the Galaxy A11, half the time of the debug version. Still to be played through by the owner before the upload.
 - The owner played the release version on the Galaxy A11: all good. Google Play asks for 12 testers during 14 days. Drafts of the store texts, screenshots, feature graphic and privacy policy are ready for the owner's review (`store/`).
 - The store listing (three languages) and the privacy policy pages are ready, and the content rating is "all ages". Ads will appear every 4 games and will be added during the closed test (Task 26); a purchase to remove them is still undecided.
+
+### Update 30/12/2026 (Task 25, in progress)
+
+- Version 0.9.0 is in the internal test of Google Play. Installed from Play on the Galaxy A11, it starts in 2.3 seconds; the owner played a loss and a win, and the settings are kept: all good. Next: the closed test with at least 12 testers for 14 days.
