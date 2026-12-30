@@ -30,3 +30,19 @@ Answer: "Label resources as created or edited with AI". Origin, told by the user
 ## Content rating as entered (user, 2026-12-29)
 
 All questions "No". Result shown by the console: everyone / all ages in every region (ESRB Everyone, PEGI 3, USK all ages, ClassInd all ages, IARC 3+). To review if purchases are added (question about digital purchases).
+
+## Version with ads (version code 2, prepared 2026-12-30; not entered yet)
+
+Replaces the rows marked *ads* above. Enter it together with the release of code 2, after the new privacy policy is online. Basis: the answers of *Join the Points!* and Google's page on the data of its ads SDK (developers.google.com, "Google Play's data disclosure requirements").
+
+| Form | Answer |
+|---|---|
+| Ads | Yes, the app contains ads |
+| Advertising ID | Yes. Purposes: advertising or marketing, analytics, fraud prevention |
+| Data safety: collects or shares data | Yes. Encrypted in transit: yes. Accounts: none |
+| Data types (each one: collected and shared, required) | Approximate location; app interactions; crash logs; diagnostics; device or other IDs |
+| Purposes | Advertising or marketing; fraud prevention, security and compliance; analytics (all types except location) |
+| Not declared | Settings (language, volumes): they never leave the device |
+| Content rating | No change: ads are not a question of digital purchases. If the form asks about ads, answer Yes |
+
+An active build without the `AD_ID` permission blocks new releases once the declaration says "Yes" (playbook §2): put code 2 on the internal test track as well.

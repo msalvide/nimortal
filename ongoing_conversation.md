@@ -1050,3 +1050,10 @@ Task 26, user: AdMob app, interstitial ad unit and GDPR message for Nimortal; gi
 
 **Resume point**
 Task 26, user: publish the GDPR message (English, Spanish, "Do not consent"); Claude checks it on the A11 with `nimortal-ads2.apk`. Then user's review of the policy, console forms, release bundle with version code 2. Task 25, user: closed-test link to *Fourteen*, 12 testers for 14 days.
+
+**Update (2026-12-30, consent message)**
+- GDPR message published by the user and checked on the A11 (details in `TASKS.md`). Claude had first advised to leave out the rest of the world, against what *Join the Points!* has; corrected.
+- Console answers for the version with ads prepared in `store/play_console_answers.md`.
+
+**Resume point**
+Task 26, user: review the privacy policy drafts (`store/privacy/`), decide the version name. Then Claude: pages in `build/site/`, release bundle with version code 2. Then user: upload the pages, the console forms and the bundle (closed and internal test).
