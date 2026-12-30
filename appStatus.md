@@ -179,3 +179,7 @@ The entire app is subject to review and potential complete restructuring. The fo
 ### Update 30/12/2026 (Task 25, in progress)
 
 - Version 0.9.0 is in the internal test of Google Play. Installed from Play on the Galaxy A11, it starts in 2.3 seconds; the owner played a loss and a win, and the settings are kept: all good. Next: the closed test with at least 12 testers for 14 days.
+
+### Update 30/12/2026 (Task 26, in progress)
+
+- The closed test was sent to Google for review (version without ads). Ads are now in the development version, for the moment only Google's test ads: one full-screen ad every 4 played games, as the new game starts. Checked on the Galaxy A11: the music stops during the ad, the game goes on without a connection, and the frame rate is the same as before.

@@ -15,7 +15,7 @@ For version 0.9.0, the first closed test: no ads, no purchases, no accounts. Pre
 | Government app | No |
 | Financial features | None |
 | Health | None |
-| Category | Game → Board (alternative: Puzzle) |
+| Category | Game → Puzzle (chosen by the user, 2026-12-30, who did not see Board in the list) |
 | Contact details | The same public contact as *Join the Points!* |
 | Countries of the closed test | Those of the testers |
 

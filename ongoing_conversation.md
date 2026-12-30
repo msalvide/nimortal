@@ -1035,3 +1035,10 @@ Task 25, user: internal test upload (`build/nimortal-0.9.0-1.aab`), store listin
 
 **Resume point**
 Task 25, user: closed test (countries, at least 12 testers, release with bundle 1 from the library, send to review). Meanwhile Task 26 (ads) can start with Google's test ads, once the user confirms the proposal in `TASKS.md`.
+
+**Update (2026-12-30, closed test sent, Task 26 started)**
+- User: closed test (Alpha) with bundle 1 (0.9.0) sent to Google: 177 countries and the rest of the world, testers by the Google group of *Fourteen*; category Puzzle. Google Play Games on PC is enabled there and was never tested: Claude suggests turning it off later.
+- Task 26: ads proposal confirmed. Code, tests and a debug build with Google's test ads done and checked on the A11 (details in `TASKS.md`).
+
+**Resume point**
+Task 26, user: AdMob app, interstitial ad unit and GDPR message for Nimortal; give Claude the app ID and the ad unit ID. Then the privacy policy, the console forms and the release bundle with version code 2. Task 25, user: when Google approves the closed test, give the link to *Fourteen*.
