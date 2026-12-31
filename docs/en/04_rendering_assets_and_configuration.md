@@ -266,6 +266,7 @@ The playbook was written for *Join the Points!* (Godot 4.7.2); §9–§10 were a
 | Both ABIs for the store | Yes, in the "Android" preset (Task 25). |
 | Landscape manifest declaration | Checked in the bundle: `screenOrientation="landscape"` (Task 25). [Test] |
 | EN + ES texts with a translation test | Not yet: the only texts (`YOU WIN`/`YOU LOSE`) are hidden. |
-| Headless tests in `app/tests/` | Yes since Task 14: 26 tests since Task 21 (solver, end of game, reset, UI, settings, help, final scene, audio), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure). Run before every release. |
+| Headless tests in `app/tests/` | Yes since Task 14: 35 tests since Task 27 (solver, end of game, reset, UI, settings, help, final scene, audio, ads, purchase), one runner: `<godot> --headless --path app -s res://tests/run_tests.gd` (exit code 1 on failure). Run before every release. |
 | AdMob, ads every 4 games | Done (Task 26, 2026-12-31): full-screen ad as a new game starts, `app/scripts/ads.gd`; live on the closed test in 0.9.1. |
+| Purchase that removes the ads | In progress (Task 27): code and Settings buttons done (document 02 §2.6); product, console forms and real test pending; planned for 0.9.2. |
 | Engine version | 4.7.2, the same as in the playbook (since Task 25). |

@@ -44,7 +44,7 @@ Cada afirmación importante lleva una de estas etiquetas:
 | Renderizador | `gl_compatibility` (OpenGL ES 3 / OpenGL 3.3), también en teléfonos | [Código] |
 | Nombre | `config/name = "Nimortal"`, `config/version = "0.9.0"` | [Código] |
 | Escena principal | `res://scenes/main.tscn` (`res://tests/perf_probe/perf_probe.tscn` con la etiqueta de característica `perfprobe`) | [Código] |
-| Autoloads | `Settings`, `EventBus`, `Audio`, `SceneManager` | [Código] |
+| Autoloads | `Settings`, `EventBus`, `Store`, `Ads`, `Audio`, `SceneManager` | [Código] |
 | Scripts | 10 archivos GDScript, 1.141 líneas (`main.gd`: 368); 6 shaders; pruebas del proyecto (lanzador + 8 archivos de prueba) y el perf probe en `tests/` | [Código] |
 | Tablero | 4 filas, 34 vasijas; capacidades 9, 8, 9, 8 contando desde la cámara (orden del código 8, 9, 8, 9) | [Código] |
 | Tablero por defecto | 7, 6, 3, 2 activas contando desde la cámara; nim-suma 0 (segura) | [Código] [Sim] |

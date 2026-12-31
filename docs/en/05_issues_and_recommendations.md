@@ -90,7 +90,7 @@ Answered on 2026-12-08 (`05_issues_and_recommendations_response.md`):
 
 Still open:
 
-1. (Answered 2026-12-29: store build in progress, Task 25.) Should a purchase to remove the ads be offered? To decide after launch.
+1. (Answered 2026-12-29: store build in progress, Task 25.) (Answered 2026-12-31: a purchase of USD 1.00 removes the ads, Task 27.)
 
 ## 5. Recommendations (advisory only)
 
@@ -105,13 +105,13 @@ Nothing here is authorised until the owner chooses it as a task.
 ### 5.2 Mobile and release
 
 1. **Done (Task 13):** UI task — wide screens, image size, final-scene layout (B15, B25, B26); `settingButton` hidden (D8).
-2. **Store build:** bundle, listing and privacy policy done (Task 25). Remaining: rest of the console forms, internal test, closed test (12 testers, 14 days), ads (Task 26), production as 1.0.0.
+2. **Store build:** bundle, listing and privacy policy done (Task 25). Ads done (Task 26). Remaining: closed test (12 testers, 14 days, from 2027-01-02), purchase (Task 27), production as 1.0.0.
 3. Keep the perf probe as the acceptance gate for every new asset (document 06).
 4. **Done (Task 15):** fire fade look (faster, random soft patches) and conical flame.
 
 ### 5.3 Maintainability
 
-1. **Done (Task 14):** project tests in `app/tests/` (26 tests since Task 21, one runner; document 04 §12). Run them before every release (playbook §8).
+1. **Done (Task 14):** project tests in `app/tests/` (35 tests since Task 27, one runner; document 04 §12). Run them before every release (playbook §8).
 2. Make the Guardian import repeatable (B28): a small headless Godot script in the project that copies mesh and animations from `nimGuardian.glb` into `guardian.tscn`, or an inherited scene from the `.glb`.
 3. Clean the LFS rules (B29) at a convenient moment.
 4. Add localisation (EN/ES) when user-visible texts are added (playbook §8).

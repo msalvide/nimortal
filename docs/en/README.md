@@ -44,7 +44,7 @@ Every important statement carries one of these labels:
 | Renderer | `gl_compatibility` (OpenGL ES 3 / OpenGL 3.3), also on phones | [Code] |
 | Name | `config/name = "Nimortal"`, `config/version = "0.9.0"` | [Code] |
 | Main scene | `res://scenes/main.tscn` (`res://tests/perf_probe/perf_probe.tscn` with the `perfprobe` feature tag) | [Code] |
-| Autoloads | `Settings`, `EventBus`, `Audio`, `SceneManager` | [Code] |
+| Autoloads | `Settings`, `EventBus`, `Store`, `Ads`, `Audio`, `SceneManager` | [Code] |
 | Scripts | 10 GDScript files, 1,141 lines (`main.gd`: 368); 6 shaders; project tests (runner + 8 test files) and the perf probe in `tests/` | [Code] |
 | Board | 4 rows, 34 vessels; capacities 9, 8, 9, 8 counted from the camera (code order 8, 9, 8, 9) | [Code] |
 | Default board | 7, 6, 3, 2 active counted from the camera; nim-sum 0 (safe) | [Code] [Sim] |

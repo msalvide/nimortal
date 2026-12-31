@@ -63,6 +63,8 @@ Sizes measured on 2026-12-17. [Code]
 | Perf-probe main scene | `run/main_scene.perfprobe` | Used instead when the export preset has the `perfprobe` feature tag | [Code] |
 | Autoload `Settings` | `res://scripts/settings.gd` | Player settings (language, volumes) in `user://settings.cfg`, loaded first (Task 19) | [Code] [Test] |
 | Autoload `EventBus` | `res://scripts/EventBus.gd` | Global signal hub, created before the main scene | [Code] |
+| Autoload `Store` | `res://scripts/store.gd` | One-time purchase that removes the ads, Google Play Billing (Task 27) | [Code] [Test] |
+| Autoload `Ads` | `res://scripts/ads.gd` | Full-screen ad every 4 played games, AdMob (Task 26) | [Code] [Test] |
 | Autoload `Audio` | `res://scripts/audio.gd` | Music and sounds (Task 21) | [Code] [Test] |
 | Autoload `SceneManager` | `res://scripts/sceneManager.gd` | Changes scene `main` ↔ `finalScene`, handles quit and Android Back | [Code] |
 | `main.gd::_ready()` | root node of `main.tscn` | Connects signals, builds the UI and the 34 vessels, then calls `_reset()` | [Code] |
@@ -91,6 +93,9 @@ graph LR
   PG[project.godot] --> MAIN[main.tscn / main.gd]
   PG --> ST[Settings autoload]
   PG --> EB[EventBus autoload]
+  PG --> STO[Store autoload]
+  PG --> ADS[Ads autoload]
+  STO --> ADS
   PG --> AU[Audio autoload]
   PG --> SM[SceneManager autoload]
   MAIN --> VASE[vase.tscn / vase.gd]

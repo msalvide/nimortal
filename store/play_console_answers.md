@@ -61,3 +61,42 @@ El juego ahora muestra un anuncio cada cuatro partidas. ¡Gracias por probar Nim
 El juego ahora muestra un anuncio cada cuatro partidas. ¡Gracias por probar Nimortal!
 </es-ES>
 ```
+
+## Version with the purchase (0.9.2, version code 3, prepared 2026-12-31, nothing entered yet)
+
+Changes to the answers above; everything else stays. Basis: the answers of *Join the Points!* and the playbook §5–§6. The labels in the console may differ a little.
+
+| Form | Answer |
+|---|---|
+| Product (Monetize → In-app products / One-time products) | ID `remove_ads` (permanent), non-consumable, price USD 1.00, active. The payments profile already exists |
+| Product name and description, en-US | "Remove ads" / "Removes the ads from the game. One-time payment." |
+| Product name and description, es-419 and es-ES | "Quitar anuncios" / "Elimina los anuncios del juego. Pago único." |
+| Promo codes (Monetize → Promo codes) | A promotion "Review access" for `remove_ads`, 5 single-use codes, one year. The user keeps the codes; never in Git |
+| License testing (developer home → Settings) | The user's own Google account, to buy without paying |
+| App access | Yes, part of the app needs a payment. Entry "Ad-free version": one promo code and the steps below |
+| Data safety | Add Financial info → Purchase history: collected, not shared, not ephemeral, optional, purpose App functionality. The ads types stay |
+| Content rating | Answer the questionnaire again: digital purchases = Yes |
+| Privacy policy | New pages with the section "Purchase", online before sending the version |
+
+Steps for the reviewers (App access):
+
+```
+The game is fully playable without paying. The only paid item removes the ads.
+To try it: open the game, tap the gear button (bottom right), tap "Remove ads", and in Google Play's dialog choose "Redeem code" as the payment method and enter the promo code.
+```
+
+Order: 1) privacy pages; 2) bundle 3 uploaded (the console may only allow products once a bundle with the BILLING permission is there); 3) product, codes, forms; 4) send for review.
+
+Release notes of 0.9.2 (3):
+
+```
+<en-US>
+New: you can remove the ads with a one-time purchase, in Settings.
+</en-US>
+<es-419>
+Novedad: puedes quitar los anuncios con una compra única, en Ajustes.
+</es-419>
+<es-ES>
+Novedad: puedes quitar los anuncios con una compra única, en Ajustes.
+</es-ES>
+```

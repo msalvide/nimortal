@@ -1154,3 +1154,9 @@ Task 27 step 2: buttons in the Settings tab. User: turn off Android XR.
 
 **Resume point**
 Task 27 step 3: user checks look and texts (EN/ES) on the A11 with `nimortal-task27b.apk`. Then step 4: privacy policy, console answers, docs.
+
+**Update (2026-12-31, Task 27 steps 3 and 4)**
+- Step 3 approved by the user on the A11. Step 4: policy drafts, console answers and docs EN/ES ready; nothing published.
+
+**Resume point**
+User reviews the policy drafts (new section 3 "Purchase"). Then Claude fills the pages into `build/site/`, checks the export that does not close, and builds the bundle 0.9.2 (3).

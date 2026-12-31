@@ -266,6 +266,7 @@ El playbook se escribió para *Join the Points!* (Godot 4.7.2); los §9–§10 s
 | Ambas ABI para la tienda | Sí, en el preset "Android" (Tarea 25). |
 | Declaración de orientación horizontal en el manifiesto | Comprobado en el paquete: `screenOrientation="landscape"` (Tarea 25). [Prueba] |
 | Textos EN + ES con prueba de traducción | Aún no: los únicos textos (`YOU WIN`/`YOU LOSE`) están ocultos. |
-| Pruebas headless en `app/tests/` | Sí desde la Tarea 14: 26 pruebas desde la Tarea 21 (solver, fin de partida, reset, UI, ajustes, ayuda, escena final, audio), un único lanzador: `<godot> --headless --path app -s res://tests/run_tests.gd` (código de salida 1 si algo falla). Se ejecutan antes de cada publicación. |
+| Pruebas headless en `app/tests/` | Sí desde la Tarea 14: 35 pruebas desde la Tarea 27 (solver, fin de partida, reset, UI, ajustes, ayuda, escena final, audio, anuncios, compra), un único lanzador: `<godot> --headless --path app -s res://tests/run_tests.gd` (código de salida 1 si algo falla). Se ejecutan antes de cada publicación. |
 | AdMob, anuncios cada 4 partidas | Hecho (Tarea 26, 2026-12-31): anuncio a pantalla completa al empezar una partida nueva, `app/scripts/ads.gd`; publicado en la prueba cerrada con la 0.9.1. |
+| Compra que quita los anuncios | En curso (Tarea 27): código y botones de Ajustes hechos (documento 02 §2.6); faltan el producto, los formularios de la consola y la prueba real; prevista para la 0.9.2. |
 | Versión del motor | 4.7.2, la misma que en el playbook (desde la Tarea 25). |

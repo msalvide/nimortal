@@ -12,9 +12,11 @@ Idioma: [English](../en/02_godot_architecture.md) · **Español** · [Índice](R
 | application | `config/features` | `"4.7", "GL Compatibility"` | Godot 4.7, renderizador Compatibility (Tareas 7, 25). | [Código] |
 | application | `config/quit_on_go_back` | `false` | El botón Atrás de Android no cierra el motor; lo gestiona `SceneManager` (Tarea 3). | [Código] |
 | application | `config/icon` | `res://icon/icon.png` | El Guardián (Tarea 25; documento 04 §10). | [Código] |
-| application | `config/version` | `"0.9.0"` | El mismo valor que `version/name` en los presets de exportación (Tarea 25). | [Código] |
+| application | `config/version` | `"0.9.1"` | El mismo valor que `version/name` en los presets de exportación (Tarea 25). | [Código] |
 | autoload | `Settings` | `*res://scripts/settings.gd` | Singleton, primero en la lista para que el idioma quede puesto antes de dibujar texto (Tarea 19). | [Código] |
 | autoload | `EventBus` | `*res://scripts/EventBus.gd` | Singleton (`*` = variable global activada). | [Código] |
+| autoload | `Store` | `*res://scripts/store.gd` | Singleton, antes de `Ads`, que lo escucha (Tarea 27). | [Código] |
+| autoload | `Ads` | `*res://scripts/ads.gd` | Singleton (Tarea 26). | [Código] |
 | autoload | `Audio` | `*res://scripts/audio.gd` | Singleton, antes de `SceneManager` (Tarea 21). | [Código] |
 | autoload | `SceneManager` | `*res://scripts/sceneManager.gd` | Singleton. | [Código] |
 | internationalization | `locale/translations` | `res://locale/es.po` | Textos en español (Tarea 19); los textos en inglés de escenas y código son los identificadores. | [Código] |
@@ -55,7 +57,7 @@ La antigua señal `GuardianAnimationFinished` y el script `nimGuardian.gd` se el
 
 ### 2.3 `Settings` (`scripts/settings.gd`, Tarea 19)
 
-- Guarda los ajustes del jugador en `user://settings.cfg` (`ConfigFile`, secciones `general` y `audio`); si el archivo no existe quedan los valores por defecto. [Código] [Prueba]
+- Guarda los ajustes del jugador en `user://settings.cfg` (`ConfigFile`, secciones `general`, `audio` y `purchase`); si el archivo no existe quedan los valores por defecto. [Código] [Prueba]
 - Idioma (decisiones del propietario 2026-12-19): `LANGUAGES` = Dispositivo (`""`), English (`en`), Español (`es`); por defecto inglés. `""` sigue el idioma del teléfono (`OS.get_locale()`); un idioma distinto de inglés o español muestra inglés. La opción Dispositivo se mantiene por ahora y puede quitarse más adelante. [Código] [Prueba]
 - `set_language(code)` fija `TranslationServer` y guarda; Godot redibuja al instante todo `Control` traducido. Los textos puestos por código (`resultLabel`) los traduce la propia etiqueta, así que el código conserva el texto en inglés. [Código] [Prueba]
 - Volúmenes (Tarea 21): `volumes` guarda un valor por bus de audio, de 0 a 1 (`DEFAULT_VOLUMES`: Music 0,5, Sounds 1,0). `set_volume(bus, value)` ajusta el bus (0 lo silencia) y guarda. [Código] [Prueba]
@@ -68,6 +70,20 @@ La antigua señal `GuardianAnimationFinished` y el script `nimGuardian.gd` se el
 - `play_music(track)` repite en bucle `GAME_MUSIC` o `FINAL_MUSIC`; la pista anterior se desvanece en 1 s. Pedir la pista que ya suena no cambia nada, así que un reset no reinicia la música. [Código] [Prueba]
 - `stop_music()` corta la música al instante. Se llama con el gong de una victoria, así que no hay música mientras reacciona el Guardián y se abren las puertas; la escena final inicia la suya (propietario, 2026-12-29). La pista se olvida, así que la música del juego también vuelve tras Salir o Atrás durante una victoria. [Código] [Prueba]
 - Qué sonido corresponde a cada evento: documento 04 §11.
+
+### 2.5 `Ads` (`scripts/ads.gd`, Tarea 26)
+
+- AdMob mediante el plugin de Poing Studios (`addons/admob`, v5.1.0), solo en Android. Al empezar: el mensaje de consentimiento de Google donde corresponde, después el SDK de anuncios y después se carga el primer anuncio. [Código]
+- Un anuncio a pantalla completa cada 4 partidas (`GAMES_PER_AD`), al empezar la partida nueva. Solo cuentan las partidas en las que el jugador apagó una vasija. Escucha el botón de reset, no el cambio de escena, así que Salir no muestra anuncios. Si no hay anuncio listo, el juego sigue y el anuncio llega tras la siguiente partida jugada. [Código] [Prueba]
+- Las compilaciones debug usan el anuncio de prueba de Google. «Opciones de privacidad» solo aparece en Ajustes donde Google lo exige. [Código] [Prueba]
+- Quien ha comprado (`Settings.ads_removed`): sin mensaje de consentimiento, sin iniciar el SDK y sin anuncios. Tras un reembolso vuelven los anuncios. [Código] [Prueba]
+
+### 2.6 `Store` (`scripts/store.gd`, Tarea 27)
+
+- Un producto no consumible, `remove_ads`, mediante el plugin oficial de Google Play Billing (`addons/GodotGooglePlayBilling`, v3.3.0). Solo en compilaciones release de Android. [Código]
+- `check_purchases()` se ejecuta al empezar y con «Restaurar compra»: la respuesta de Google Play sustituye a `Settings.ads_removed`; sin respuesta se conserva el valor guardado, así que quien ha comprado no ve anuncios sin conexión. [Código] [Prueba]
+- `purchase()` abre el diálogo de Google Play y devuelve `DONE`, `CANCELED`, `PENDING` o `ERROR`. Toda compra pagada se confirma (acknowledge); Google reembolsa las demás a los 3 días. [Código] [Prueba]
+- `ads_removed_changed` avisa a `Ads` y a la pestaña Ajustes. Las compilaciones debug compran sin pagar y pueden deshacerlo. Las pruebas usan un Google Play simulado; falta probar la tienda real. [Código] [Prueba]
 
 ## 3. Escenas y jerarquías de nodos
 
@@ -186,15 +202,17 @@ finalScene (Control, pantalla completa)
 | `EventBus.gd` | autoload | 7 | 5 declaraciones de señales. |
 | `sceneManager.gd` | autoload | 68 | Escenas en caché, cambio de escena, salida única, botón Atrás de Android (sección 2.2). |
 | `audio.gd` | autoload `Audio` | 89 | Música y sonidos (sección 2.4). |
+| `ads.gd` | autoload `Ads` | 163 | Anuncios (sección 2.5). |
+| `store.gd` | autoload `Store` | 173 | Compra que quita los anuncios (sección 2.6). |
 | `main.gd` | `main` | 369 | Controlador del juego (este documento y el documento 03). |
 | `vase.gd` | `vase` | 100 | Vasija: fuego, contorno, clic (sección 3.2). |
-| `UI.gd` | `UI`, `UI_finalScene` | 81 | Botones → señales de `EventBus`; ventana de ajustes (abrir, cerrar, botones de idioma, volúmenes); sonido de los botones. |
-| `settings.gd` | autoload `Settings` | 65 | Ajustes del jugador en `user://settings.cfg`; idioma y volúmenes (sección 2.3). |
+| `UI.gd` | `UI`, `UI_finalScene` | 149 | Botones → señales de `EventBus`; ventana de ajustes (abrir, cerrar, botones de idioma, volúmenes, compra); sonido de los botones. |
+| `settings.gd` | autoload `Settings` | 74 | Ajustes del jugador en `user://settings.cfg`; idioma y volúmenes (sección 2.3). |
 | `finalScene.gd` | `finalScene` | 52 | Crea la UI, fundido de entrada, movimiento de cámara de 8 s y después muestra el botón de reset; reset → `SceneManager.go_to_main()`. |
 | `finalSceneLook.gd` | `finalScene/world` | 97 | Colores, brillo, malla y velocidad de los destellos (sección 3.7). |
 | `help_pages.gd` | `UI` (pestaña Help) | 227 | Las tres páginas de ayuda (Tarea 20). |
 | `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Prueba de fps (documento 04 §9); no forma parte de la compilación del juego. |
-| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (se ejecutan con `-s`) | — | Pruebas del proyecto (Tarea 14): lanzador, utilidades comunes, 26 pruebas en 8 archivos. No forman parte de la compilación del juego. |
+| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (se ejecutan con `-s`) | — | Pruebas del proyecto (Tarea 14): lanzador, utilidades comunes, 35 pruebas en 10 archivos. No forman parte de la compilación del juego. |
 
 Mapa de funciones de `main.gd`:
 

@@ -63,6 +63,8 @@ Tamaños medidos el 2026-12-17. [Código]
 | Escena principal del perf probe | `run/main_scene.perfprobe` | Se usa en su lugar cuando el preset de exportación tiene la etiqueta `perfprobe` | [Código] |
 | Autoload `Settings` | `res://scripts/settings.gd` | Ajustes del jugador (idioma, volúmenes) en `user://settings.cfg`, se carga primero (Tarea 19) | [Código] [Prueba] |
 | Autoload `EventBus` | `res://scripts/EventBus.gd` | Centro global de señales, creado antes de la escena principal | [Código] |
+| Autoload `Store` | `res://scripts/store.gd` | Compra única que quita los anuncios, Google Play Billing (Tarea 27) | [Código] [Prueba] |
+| Autoload `Ads` | `res://scripts/ads.gd` | Anuncio a pantalla completa cada 4 partidas jugadas, AdMob (Tarea 26) | [Código] [Prueba] |
 | Autoload `Audio` | `res://scripts/audio.gd` | Música y sonidos (Tarea 21) | [Código] [Prueba] |
 | Autoload `SceneManager` | `res://scripts/sceneManager.gd` | Cambia de escena `main` ↔ `finalScene`, gestiona la salida y el botón Atrás de Android | [Código] |
 | `main.gd::_ready()` | nodo raíz de `main.tscn` | Conecta señales, crea la UI y las 34 vasijas y luego llama a `_reset()` | [Código] |
@@ -91,6 +93,9 @@ graph LR
   PG[project.godot] --> MAIN[main.tscn / main.gd]
   PG --> ST[Settings autoload]
   PG --> EB[EventBus autoload]
+  PG --> STO[Store autoload]
+  PG --> ADS[Ads autoload]
+  STO --> ADS
   PG --> AU[Audio autoload]
   PG --> SM[SceneManager autoload]
   MAIN --> VASE[vase.tscn / vase.gd]

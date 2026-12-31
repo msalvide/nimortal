@@ -90,7 +90,7 @@ Respondidas el 2026-12-08 (`05_issues_and_recommendations_response.md`):
 
 Aún abiertas:
 
-1. (Respondida el 2026-12-29: compilación para la tienda en curso, Tarea 25.) ¿Ofrecer una compra para quitar los anuncios? A decidir tras el lanzamiento.
+1. (Respondida el 2026-12-29: compilación para la tienda en curso, Tarea 25.) (Respondida el 2026-12-31: una compra de 1,00 USD quita los anuncios, Tarea 27.)
 
 ## 5. Recomendaciones (solo orientativas)
 
@@ -105,13 +105,13 @@ Nada de esto está autorizado hasta que el propietario lo elija como tarea.
 ### 5.2 Móvil y publicación
 
 1. **Hecho (Tarea 13):** tarea de UI — pantallas anchas, tamaño de imágenes, diseño de la escena final (B15, B25, B26); `settingButton` oculto (D8).
-2. **Compilación para la tienda:** paquete, ficha y política de privacidad hechos (Tarea 25). Queda: resto de los formularios de la consola, prueba interna, prueba cerrada (12 testers, 14 días), anuncios (Tarea 26), producción como 1.0.0.
+2. **Compilación para la tienda:** paquete, ficha y política de privacidad hechos (Tarea 25). Anuncios hechos (Tarea 26). Queda: prueba cerrada (12 testers, 14 días, desde el 2027-01-02), compra (Tarea 27), producción como 1.0.0.
 3. Mantener el perf probe como criterio de aceptación de cada recurso nuevo (documento 06).
 4. **Hecho (Tarea 15):** aspecto del apagado del fuego (más rápido, manchas aleatorias suaves) y llama cónica.
 
 ### 5.3 Mantenibilidad
 
-1. **Hecho (Tarea 14):** pruebas del proyecto en `app/tests/` (26 pruebas desde la Tarea 21, un único lanzador; documento 04 §12). Ejecutarlas antes de cada publicación (playbook §8).
+1. **Hecho (Tarea 14):** pruebas del proyecto en `app/tests/` (35 pruebas desde la Tarea 27, un único lanzador; documento 04 §12). Ejecutarlas antes de cada publicación (playbook §8).
 2. Hacer repetible la importación del Guardián (B28): un pequeño script headless de Godot en el proyecto que copie la malla y las animaciones de `nimGuardian.glb` a `guardian.tscn`, o una escena heredada del `.glb`.
 3. Limpiar las reglas de LFS (B29) en un momento oportuno.
 4. Añadir localización (EN/ES) cuando se añadan textos visibles para el usuario (playbook §8).

@@ -12,9 +12,11 @@ Language: **English** · [Español](../es/02_godot_architecture.md) · [Index](R
 | application | `config/features` | `"4.7", "GL Compatibility"` | Godot 4.7, Compatibility renderer (Tasks 7, 25). | [Code] |
 | application | `config/quit_on_go_back` | `false` | Android Back does not quit the engine; `SceneManager` handles it (Task 3). | [Code] |
 | application | `config/icon` | `res://icon/icon.png` | The Guardian (Task 25; document 04 §10). | [Code] |
-| application | `config/version` | `"0.9.0"` | Same value as `version/name` in the export presets (Task 25). | [Code] |
+| application | `config/version` | `"0.9.1"` | Same value as `version/name` in the export presets (Task 25). | [Code] |
 | autoload | `Settings` | `*res://scripts/settings.gd` | Singleton, first in the list so the language is set before any text is drawn (Task 19). | [Code] |
 | autoload | `EventBus` | `*res://scripts/EventBus.gd` | Singleton (`*` = global variable enabled). | [Code] |
+| autoload | `Store` | `*res://scripts/store.gd` | Singleton, before `Ads`, which listens to it (Task 27). | [Code] |
+| autoload | `Ads` | `*res://scripts/ads.gd` | Singleton (Task 26). | [Code] |
 | autoload | `Audio` | `*res://scripts/audio.gd` | Singleton, before `SceneManager` (Task 21). | [Code] |
 | autoload | `SceneManager` | `*res://scripts/sceneManager.gd` | Singleton. | [Code] |
 | internationalization | `locale/translations` | `res://locale/es.po` | Spanish texts (Task 19); English texts in scenes and code are the message ids. | [Code] |
@@ -55,7 +57,7 @@ The former signal `GuardianAnimationFinished` and the script `nimGuardian.gd` we
 
 ### 2.3 `Settings` (`scripts/settings.gd`, Task 19)
 
-- Keeps the player's settings in `user://settings.cfg` (`ConfigFile`, sections `general` and `audio`); a missing file leaves the defaults. [Code] [Test]
+- Keeps the player's settings in `user://settings.cfg` (`ConfigFile`, sections `general`, `audio` and `purchase`); a missing file leaves the defaults. [Code] [Test]
 - Language (owner's decisions 2026-12-19): `LANGUAGES` = Device (`""`), English (`en`), Español (`es`); default English. `""` follows the phone's language (`OS.get_locale()`); a language other than English or Spanish shows English. The Device option is kept for now and may be removed later. [Code] [Test]
 - `set_language(code)` sets `TranslationServer` and saves; Godot redraws every translated `Control` at once. Texts set in code (`resultLabel`) are translated by the label itself, so code keeps the English text. [Code] [Test]
 - Volumes (Task 21): `volumes` holds one value per audio bus, 0 to 1 (`DEFAULT_VOLUMES`: Music 0.5, Sounds 1.0). `set_volume(bus, value)` sets the bus (0 mutes it) and saves. [Code] [Test]
@@ -68,6 +70,20 @@ The former signal `GuardianAnimationFinished` and the script `nimGuardian.gd` we
 - `play_music(track)` loops `GAME_MUSIC` or `FINAL_MUSIC`; the track before fades out in 1 s. Asking for the track that is already playing changes nothing, so a reset does not restart the music. [Code] [Test]
 - `stop_music()` cuts the music at once. Called with the gong of a win, so there is no music while the Guardian reacts and the doors open; the final scene starts its own (owner, 2026-12-29). The track is forgotten, so the game music also comes back after Exit or Back during a win. [Code] [Test]
 - Which event plays which sound: document 04 §11.
+
+### 2.5 `Ads` (`scripts/ads.gd`, Task 26)
+
+- AdMob through the Poing Studios plugin (`addons/admob`, v5.1.0), Android only. At start: Google's consent message where it applies, then the ads SDK, then the first ad is loaded. [Code]
+- One full-screen ad every 4 games (`GAMES_PER_AD`), as the new game starts. Only games in which the player put out a vessel count. It listens to the reset button, not to the scene change, so Exit shows no ad. No ad ready: the game goes on, and the ad comes after the next played game. [Code] [Test]
+- Debug builds use Google's test ad. "Privacy options" in Settings shows only where Google requires it. [Code] [Test]
+- Owners of the purchase (`Settings.ads_removed`): no consent message, no SDK start, no ad. After a refund the ads come back. [Code] [Test]
+
+### 2.6 `Store` (`scripts/store.gd`, Task 27)
+
+- One non-consumable product, `remove_ads`, through the official Google Play Billing plugin (`addons/GodotGooglePlayBilling`, v3.3.0). Release builds on Android only. [Code]
+- `check_purchases()` runs at start and for "Restore purchase": the answer of Google Play replaces `Settings.ads_removed`; without an answer the saved value stays, so an owner sees no ads offline. [Code] [Test]
+- `purchase()` opens the dialog of Google Play and returns `DONE`, `CANCELED`, `PENDING` or `ERROR`. Every paid purchase is acknowledged; Google refunds the others after 3 days. [Code] [Test]
+- `ads_removed_changed` tells `Ads` and the Settings tab. Debug builds buy without paying and can undo it. The tests use a fake Google Play; the real store is still to be tested. [Code] [Test]
 
 ## 3. Scenes and node hierarchies
 
@@ -186,15 +202,17 @@ finalScene (Control, full screen)
 | `EventBus.gd` | autoload | 7 | 5 signal declarations. |
 | `sceneManager.gd` | autoload | 68 | Cached scenes, scene change, single quit, Android Back (section 2.2). |
 | `audio.gd` | autoload `Audio` | 89 | Music and sounds (section 2.4). |
+| `ads.gd` | autoload `Ads` | 163 | Ads (section 2.5). |
+| `store.gd` | autoload `Store` | 173 | Purchase that removes the ads (section 2.6). |
 | `main.gd` | `main` | 369 | Game controller (this document and document 03). |
 | `vase.gd` | `vase` | 100 | Vessel: fire, outline, click (section 3.2). |
-| `UI.gd` | `UI`, `UI_finalScene` | 81 | Buttons → `EventBus` signals; settings window (open, close, language buttons, volume sliders); button sounds. |
-| `settings.gd` | autoload `Settings` | 65 | Player settings in `user://settings.cfg`; language and volumes (section 2.3). |
+| `UI.gd` | `UI`, `UI_finalScene` | 149 | Buttons → `EventBus` signals; settings window (open, close, language buttons, volume sliders, purchase); button sounds. |
+| `settings.gd` | autoload `Settings` | 74 | Player settings in `user://settings.cfg`; language and volumes (section 2.3). |
 | `finalScene.gd` | `finalScene` | 52 | Builds the UI, fade-in, 8 s camera move, then shows the reset button; reset → `SceneManager.go_to_main()`. |
 | `finalSceneLook.gd` | `finalScene/world` | 97 | Colours, brightness, sparkle mesh and speed (section 3.7). |
 | `help_pages.gd` | `UI` (Help tab) | 227 | The three help pages (Task 20). |
 | `tests/perf_probe/perf_probe.gd` | `perf_probe.tscn` | — | Frame-rate test (document 04 §9); not part of the game build. |
-| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (run with `-s`) | — | Project tests (Task 14): runner, shared helpers, 26 tests in 8 files. Not part of the game build. |
+| `tests/run_tests.gd`, `tests/game_test.gd`, `tests/game/test_*.gd` | — (run with `-s`) | — | Project tests (Task 14): runner, shared helpers, 35 tests in 10 files. Not part of the game build. |
 
 `main.gd` function map:
 
