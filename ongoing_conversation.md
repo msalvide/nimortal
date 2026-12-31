@@ -1092,3 +1092,10 @@ Task 26, user, in this order: policy pages online (Claude checks them), console 
 
 **Resume point**
 User: the console steps of 2026-12-30 and decisions 1–3 of Task 27. Then Claude checks the Play version on the A11 and starts Task 27.
+
+**Update (2026-12-31, Task 27 decisions)**
+- Decisions (user): purchase inside the free app; in 0.9.2, after 0.9.1 with ads; button in the Settings tab only.
+- User is in Play Console, unsure which steps of 2026-12-30 are done; Claude gave a list to check.
+
+**Resume point**
+User reports what Play Console shows and completes the pending steps for 0.9.1 (2). Then Claude checks the Play version on the A11 and plans Task 27.

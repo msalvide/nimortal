@@ -1280,7 +1280,7 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 
 ---
 
-# Task 27: One-time purchase that removes the ads — Decisions pending (opened 2026-12-31)
+# Task 27: One-time purchase that removes the ads — Open, starts after 0.9.1 is sent for review (opened 2026-12-31)
 
 ## Origin and decisions
 
@@ -1291,13 +1291,13 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - *Join the Points!* already has a one-time purchase (`app/scripts/store.gd`, Google Play Billing plugin 3.3.0); it can be adapted. Flow and console steps: `GODOT_ANDROID_PLAYBOOK.md` §5 and §6.
 - To redo in Nimortal: `ads.gd` (no ads for owners), a purchase button and a restore button, privacy policy (it says "no purchases"), Data safety (purchase history), content rating (digital purchases), app access (a promo code for the reviewers).
 
-## Decisions pending (user)
+## Decisions (user, 2026-12-31)
 
-1. Form: purchase inside the free app (Claude's recommendation) or a separate paid app.
-2. Moment: 0.9.1 with ads first and the purchase in 0.9.2 during the closed test (Claude's recommendation), or wait and send both together.
-3. Place of the purchase button: Settings tab (Claude's recommendation) or also elsewhere.
+1. Purchase inside the free app.
+2. 0.9.1 with ads goes out first; the purchase comes in 0.9.2, during the closed test.
+3. Purchase button in the Settings tab only.
 
 ## Steps
 
-- [ ] Decisions 1–3.
-- [ ] Plan the remaining steps with the user once the decisions are taken.
+- [x] Decisions 1–3 (2026-12-31).
+- [ ] Plan the remaining steps with the user.
