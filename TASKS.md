@@ -1276,9 +1276,10 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [x] Policy pages online, identical to `build/site/` (2026-12-30). Data safety form saved by the user, preview compared with the prepared answers; not sent for review yet.
 - [x] User: Ads and Advertising ID forms, bundle 2 on the closed test; 3 changes (release 2, Ads, Data safety) sent for review (2026-12-31). The old 0.9.0 on the internal test, without `AD_ID`, blocked the release: internal track paused.
 - [x] Approved and published on the closed test (2026-12-31, 15:45).
-- [ ] User: bundle 2 on the internal test and resume that track; update the A11 from Play. Claude: check that version.
+- [x] User: bundle 2 on the internal test; A11 updated from Play (2026-12-31).
+- [ ] Real ad on the A11 after four played games (user plays, never taps the ad).
 - [ ] Closed test: starts 2027-01-02 with the testers of *Fourteen* (user).
-- [ ] Start time of the release version with ads (0.9.0 without ads: 2.3 s). Not measured: the release APK cannot be installed over the Play version.
+- [x] Version from Play on the A11 (2026-12-31): 0.9.1 (2), `AD_ID` granted, no engine errors; start 2.5 s in three starts, 3.2 s the first time after installing (0.9.0 without ads: 2.3 s). No consent message: Google reports that the GDPR does not apply on this phone (Argentina).
 - [x] Privacy policy and the Ads, Data safety and Advertising ID forms, before sending the bundle (2026-12-31).
 
 ---

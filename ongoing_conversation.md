@@ -1119,3 +1119,9 @@ When Google approves: user puts bundle 2 on the internal test, resumes that trac
 
 **Resume point**
 User: bundle 2 on the internal test, resume that track, update the A11 from Play. Claude: check it by USB. Task 27: waiting for the user's approval of the plan and of the product ID `remove_ads`.
+
+**Update (2026-12-31, Play version on the A11)**
+- 0.9.1 (2) installed from Play. Start 2.5 s (0.9.0: 2.3 s), no engine errors, game screen correct, ads SDK started. No consent message on this phone in the release version (GDPR does not apply there).
+
+**Resume point**
+User plays four games on the A11 to see a real ad (close it, never tap it). Task 27: waiting for the user's approval of the plan and of the product ID `remove_ads`. Android XR: undecided.
