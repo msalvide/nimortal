@@ -1125,3 +1125,15 @@ User: bundle 2 on the internal test, resume that track, update the A11 from Play
 
 **Resume point**
 User plays four games on the A11 to see a real ad (close it, never tap it). Task 27: waiting for the user's approval of the plan and of the product ID `remove_ads`. Android XR: undecided.
+
+**Update (2026-12-31, Task 26 completed)**
+- User on the A11, version from Play: real ad on the fourth reset, music stops and comes back. Log: one ad, no errors. Task 26 closed.
+- Decision (user): studio logo at start for the next app, noted in `GODOT_ANDROID_PLAYBOOK.md` §14; the user has an advanced draft.
+- Docs 04 EN/ES: only the ads row updated; a full description of ads (and the purchase) in the docs is due with 0.9.2.
+
+**Open items**
+- Spelling of the studio name: the user wrote both ElementalsApps and ElementalApps.
+- Android XR still active (undecided); opt-in link and 12 testers of *Fourteen* not confirmed; 64-bit phone not tested.
+
+**Resume point**
+Task 27: waiting for the user's approval of the plan and of the product ID `remove_ads`. Closed test starts 2027-01-02.

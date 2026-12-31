@@ -191,3 +191,4 @@ The entire app is subject to review and potential complete restructuring. The fo
 - Decided by the owner: a single payment of USD 1.00, inside the free app, will remove the ads; its button goes in the Settings tab, in version 0.9.2 (Task 27, not started).
 - Correction (31/12/2026): Google Play Games on PC is still active in Advanced settings; Android XR is active too. Neither was tested.
 - Later the same day: Google approved version 0.9.1, with ads; it is published on the closed test (15:45). Google Play Games on PC is now removed; Android XR stays active for the moment.
+- The ads work in the version from Google Play (A11, checked by the owner): the ad comes on the fourth reset, and the music stops and comes back. Task 26 is completed.

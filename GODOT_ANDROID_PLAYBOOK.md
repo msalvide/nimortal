@@ -181,3 +181,12 @@ Set up for Nimortal on 2026-12-08 (Task 2). Repeat for every new app on day 1, b
 - **AdMob plugin in a new project:** copy only `gdscript/src`, `internal`, `assets`, `android/bin/ads` and both `package.gd` files (a headless start downloads the binaries if one is missing). Every Android preset needs Gradle. Exclude `assets`, `ios`, `internal/mock`, `internal/editor` and `internal/exporters` from the export.
 - **Count games on the reset button, not on the scene change:** Exit also rebuilds the game, behind the closed app, and an ad must not appear there.
 - **"Do not consent" missing in the consent test:** a phone outside Europe, even with the EEA debug setting, follows the option "rest of the world". Select it too.
+
+## 14. For the next app: studio logo at start (noted 2026-12-31)
+
+- Decision (user, 2026-12-31): the next app shows the studio logo (the developer name on Google Play) in place of the Godot logo at start. The user has an advanced draft of the logo. Nimortal keeps the Godot logo.
+- How: Project Settings → Application → Boot Splash: own PNG and background colour (`application/boot_splash/image`, `application/boot_splash/bg_color`). No code; the picture is static and shows while the engine loads.
+- Logo simple and centred on a plain colour, so that it fits every screen shape. Android 12 and later first shows its own short screen with the app icon.
+- An animated intro (own scene) adds its length to every start; a loading screen with a progress bar only pays off when the game takes long to load.
+- The Godot logo is not required, but its MIT licence text must be included somewhere (for example a credits screen).
+- Not tried yet in any project: check it on the phone, cold start included.

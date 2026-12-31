@@ -1245,12 +1245,12 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [x] Store listing filled in three languages, AI label on the pictures except the fountain; content rating done: all ages (user, 2026-12-29).
 - [x] User: "App content" has nothing pending (2026-12-30); saved category and contact details not checked by Claude. Remaining forms in Play Console (answers in `store/play_console_answers.md`): privacy policy, app access, ads, target audience, data safety, advertising ID, government, financial, health; category Board; contact details.
 - [x] Version installed from Play on the A11 (2026-12-30): 0.9.0 (1), 32-bit split, cold start 2.3 s (three starts), no engine errors, Back and reopening work. New permission `CHECK_LICENSE`, not in our bundle (probably added by Google Play's protection). User: a loss, a win in random mode and the saved settings, all OK. Not tested: a 64-bit phone.
-- [ ] User: closed test with at least 12 testers opted in for 14 days in a row.
+- [ ] User: closed test with at least 12 testers opted in for 14 days in a row; starts 2027-01-02 with the testers of *Fourteen*.
 - [x] Docs EN/ES, `appStatus.md`, playbook up to date (2026-12-29); to repeat when the task closes.
 
 ---
 
-# Task 26: Ads (AdMob) — In progress (started 2026-12-30)
+# Task 26: Ads (AdMob) — Completed [x] (2026-12-31, v0.9.1)
 
 ## Origin and decisions
 
@@ -1277,8 +1277,7 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [x] User: Ads and Advertising ID forms, bundle 2 on the closed test; 3 changes (release 2, Ads, Data safety) sent for review (2026-12-31). The old 0.9.0 on the internal test, without `AD_ID`, blocked the release: internal track paused.
 - [x] Approved and published on the closed test (2026-12-31, 15:45).
 - [x] User: bundle 2 on the internal test; A11 updated from Play (2026-12-31).
-- [ ] Real ad on the A11 after four played games (user plays, never taps the ad).
-- [ ] Closed test: starts 2027-01-02 with the testers of *Fourteen* (user).
+- [x] Real ad on the A11 (2026-12-31, version from Play): on the fourth reset, music stops during the ad and comes back (user); the log shows one ad and no errors.
 - [x] Version from Play on the A11 (2026-12-31): 0.9.1 (2), `AD_ID` granted, no engine errors; start 2.5 s in three starts, 3.2 s the first time after installing (0.9.0 without ads: 2.3 s). No consent message: Google reports that the GDPR does not apply on this phone (Argentina).
 - [x] Privacy policy and the Ads, Data safety and Advertising ID forms, before sending the bundle (2026-12-31).
 
