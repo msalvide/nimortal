@@ -1256,6 +1256,7 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 
 - User, 2026-12-29: an ad every 4 games; added during the 14 days of the closed test, so that the testers try it before production.
 - Undecided: a one-time purchase that removes the ads (Claude recommends deciding after launch).
+- Decided 2026-12-31 (user): yes, USD 1.00, see Task 27.
 
 ## Proposal of Claude, confirmed by the user (2026-12-30)
 
@@ -1276,3 +1277,27 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [ ] User: Ads and Advertising ID forms, bundle 2 on the closed and internal tests, then send everything for review.
 - [ ] Start time of the release version with ads (0.9.0 without ads: 2.3 s). Not measured: the release APK cannot be installed over the Play version.
 - [ ] Before uploading: privacy policy, and the Ads, Data safety and Advertising ID forms. Replace the internal test build too (playbook §2: an active build without `AD_ID` blocks new releases).
+
+---
+
+# Task 27: One-time purchase that removes the ads — Decisions pending (opened 2026-12-31)
+
+## Origin and decisions
+
+- User, 2026-12-31: yes, offer an ad-free version for a single payment of USD 1.00 (this closes the "undecided" point of Task 26).
+
+## Findings (2026-12-31, files only)
+
+- *Join the Points!* already has a one-time purchase (`app/scripts/store.gd`, Google Play Billing plugin 3.3.0); it can be adapted. Flow and console steps: `GODOT_ANDROID_PLAYBOOK.md` §5 and §6.
+- To redo in Nimortal: `ads.gd` (no ads for owners), a purchase button and a restore button, privacy policy (it says "no purchases"), Data safety (purchase history), content rating (digital purchases), app access (a promo code for the reviewers).
+
+## Decisions pending (user)
+
+1. Form: purchase inside the free app (Claude's recommendation) or a separate paid app.
+2. Moment: 0.9.1 with ads first and the purchase in 0.9.2 during the closed test (Claude's recommendation), or wait and send both together.
+3. Place of the purchase button: Settings tab (Claude's recommendation) or also elsewhere.
+
+## Steps
+
+- [ ] Decisions 1–3.
+- [ ] Plan the remaining steps with the user once the decisions are taken.

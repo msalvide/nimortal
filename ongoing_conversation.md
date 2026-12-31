@@ -1080,3 +1080,15 @@ Task 26, user, in this order: policy pages online (Claude checks them), console 
 3. User, Internal testing → new release: same bundle from the library, same notes.
 4. User, only then: Publishing overview → send everything for review.
 5. Claude: check the Play version on the A11 by USB (version, start time, ads; never tap a real ad).
+
+### 2026-12-31
+
+- User: the *Fourteen* testers are assembled and testing begins on 2027-01-02; Google Play Games on PC disabled.
+- Decision (user): offer an ad-free version for a single payment of USD 1.00. Task 27 opened in `TASKS.md`; form, moment and place of the button to be decided. No code changed.
+
+**Open items**
+- Not known yet whether steps 1–4 of the resume point of 2026-12-30 (console forms, bundle 0.9.1 (2), review) are done.
+- Not checked: release start time with ads, real ads, a 64-bit phone.
+
+**Resume point**
+User: the console steps of 2026-12-30 and decisions 1–3 of Task 27. Then Claude checks the Play version on the A11 and starts Task 27.
