@@ -213,7 +213,7 @@ current_tab = 0
 [node name="Settings" type="VBoxContainer" parent="settingsPanel/box/items/tabs"]
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 metadata/_tab_index = 0
 
 [node name="languageTitle" type="Label" parent="settingsPanel/box/items/tabs/Settings"]
@@ -268,6 +268,29 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 28
 text = "Privacy options"
+
+[node name="purchase" type="HBoxContainer" parent="settingsPanel/box/items/tabs/Settings"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="removeAds" type="Button" parent="settingsPanel/box/items/tabs/Settings/purchase"]
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Remove ads"
+
+[node name="restore" type="Button" parent="settingsPanel/box/items/tabs/Settings/purchase"]
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Restore purchase"
+
+[node name="purchaseMessage" type="Label" parent="settingsPanel/box/items/tabs/Settings"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
 
 [node name="Help" type="VBoxContainer" parent="settingsPanel/box/items/tabs"]
 visible = false

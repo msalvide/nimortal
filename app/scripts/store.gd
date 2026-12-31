@@ -53,7 +53,7 @@ static func is_supported() -> bool:
 
 ## Price as Google Play writes it for the player ("US$1.00"), "" until known.
 func price() -> String:
-	return _price
+	return "US$ 1.00" if _billing == null and OS.is_debug_build() else _price
 
 
 ## Reads the purchases from Google Play (at start, and to restore them).
@@ -86,6 +86,12 @@ func purchase() -> Purchase:
 	if launch.get("response_code", -1) != BillingClient.BillingResponseCode.OK:
 		return Purchase.ERROR
 	return await _purchase_result
+
+
+## Debug builds only: back to the version with ads.
+func undo_test_purchase() -> void:
+	if OS.is_debug_build():
+		_set_removed(false)
 
 
 func _set_removed(removed: bool) -> void:

@@ -1145,3 +1145,12 @@ Task 27: waiting for the user's approval of the plan and of the product ID `remo
 
 **Resume point**
 Task 27 step 2: buttons in the Settings tab. User: turn off Android XR.
+
+**Update (2026-12-31, Android XR)**
+- Decision (user): Android XR stays as it is (option A). Play Console has no button to disable it, Google documents no way to do it, and only 2 XR devices are listed. The dedicated channel must not be selected.
+
+**Update (2026-12-31, Task 27 step 2)**
+- Purchase buttons in the Settings tab done (details in `TASKS.md`); debug build `build/nimortal-task27b.apk` for the A11 (icon "Nimortal (debug)", simulated purchase, nothing is charged).
+
+**Resume point**
+Task 27 step 3: user checks look and texts (EN/ES) on the A11 with `nimortal-task27b.apk`. Then step 4: privacy policy, console answers, docs.

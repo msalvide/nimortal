@@ -87,3 +87,23 @@ msgstr "Abrir los ajustes y esta ayuda."
 
 msgid "Privacy options"
 msgstr "Opciones de privacidad"
+
+
+# Purchase that removes the ads (Task 27, 2026-12-31), drafted by Claude.
+msgid "Remove ads"
+msgstr "Quitar anuncios"
+
+msgid "Restore purchase"
+msgstr "Restaurar compra"
+
+msgid "The ads are removed. Thank you!"
+msgstr "Sin anuncios. ¡Gracias por tu compra!"
+
+msgid "Payment pending. The ads will go when Google Play confirms it."
+msgstr "Pago pendiente. Los anuncios desaparecerán cuando Google Play lo confirme."
+
+msgid "No purchase found for this Google account."
+msgstr "No se encontró ninguna compra en esta cuenta de Google."
+
+msgid "Google Play is not available. Try again later."
+msgstr "Google Play no está disponible. Inténtalo más tarde."

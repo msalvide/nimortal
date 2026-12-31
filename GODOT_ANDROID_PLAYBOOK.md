@@ -50,6 +50,7 @@ Total from first AAB to production: ≈ 3 weeks.
 
 ### Manifest traps
 
+- Form factors (Advanced settings, 2026-12-31): Google Play Games on PC has Disable and then Remove; Android XR has no such button (leave the mobile channel selected).
 - **Portrait lock** makes Play imply `android.hardware.screen.portrait` required, which blocked submission. Fix in `android/build/src/main/AndroidManifest.xml`:
   `<uses-feature android:name="android.hardware.screen.portrait" android:required="false" />`
 - `android:appCategory="game"` (template default): exempts the game from Android 16's override of orientation/resizability on large screens.

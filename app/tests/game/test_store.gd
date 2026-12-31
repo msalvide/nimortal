@@ -109,3 +109,42 @@ func test_purchase_results() -> void:
 	check(_settings().ads_removed, "already owned: ads still on")
 	_settings().set_ads_removed(false)
 	store.queue_free()
+
+
+func test_settings_buttons() -> void:
+	_settings().set_ads_removed(false)
+	_settings().set_language("en")
+	var main = await load_main()
+	var ui: Control = main.get_node("CanvasLayer").get_child(0)
+	ui._on_setting_button_pressed()
+	var tab: Node = ui.get_node("settingsPanel/box/items/tabs/Settings")
+	var buy: Button = tab.get_node("purchase/removeAds")
+	var restore: Button = tab.get_node("purchase/restore")
+	var message: Label = tab.get_node("purchaseMessage")
+	check(buy.is_visible_in_tree() and restore.is_visible_in_tree(), "purchase buttons not shown")
+	check(buy.text == "Remove ads (US$ 1.00)", "button text '%s'" % buy.text)
+	restore.pressed.emit()
+	await tree.process_frame
+	check(message.visible and message.text.begins_with("No purchase"), "restore without a purchase: '%s'" % message.text)
+	_settings().set_language("es")
+	await tree.process_frame
+	check(buy.text == "Quitar anuncios (US$ 1.00)", "Spanish button text '%s'" % buy.text)
+	var es := TranslationServer.get_translation_object("es")
+	for text in ["Restore purchase", "The ads are removed. Thank you!", "No purchase found for this Google account.",
+			"Payment pending. The ads will go when Google Play confirms it.", "Google Play is not available. Try again later."]:
+		check(es.get_message(text) != "", "no Spanish text for '%s'" % text)
+	# Everything at once, also Google's privacy button: it must fit the window.
+	tab.get_node("privacyButton").visible = true
+	message.text = "Payment pending. The ads will go when Google Play confirms it."
+	message.visible = true
+	await tree.process_frame
+	await tree.process_frame
+	var box: Control = ui.get_node("settingsPanel/box")
+	check(box.size.y <= 620.0 and box.size.x <= 1020.0, "settings window grew to %s" % box.size)
+	buy.pressed.emit()
+	await tree.process_frame
+	check(_settings().ads_removed, "Remove ads did not buy")
+	check(not buy.visible and message.visible, "no thank-you after the purchase")
+	restore.pressed.emit()
+	check(not _settings().ads_removed and buy.visible, "test build cannot go back to the ads")
+	_settings().set_language("en")
