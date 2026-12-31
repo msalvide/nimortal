@@ -68,11 +68,11 @@ Changes to the answers above; everything else stays. Basis: the answers of *Join
 
 | Form | Answer |
 |---|---|
-| Product (Monetize → In-app products / One-time products) | ID `remove_ads` (permanent), non-consumable, price USD 1.00, active. The payments profile already exists |
-| Product name and description, en-US | "Remove ads" / "Removes the ads from the game. One-time payment." |
-| Product name and description, es-419 and es-ES | "Quitar anuncios" / "Elimina los anuncios del juego. Pago único." |
+| Product (Monetize with Play → Products → One-time products, "Unique products" in the translated console) | ID `remove_ads` (permanent), non-consumable, price USD 1.00, active. The payments profile already exists |
+| Product name and description (50 characters or more), en-US | "Remove ads" / "Removes all ads from the game. One-time payment, no subscription." |
+| Product name and description, es-419 and es-ES | "Quitar anuncios" / "Elimina los anuncios del juego. Pago único, sin suscripción." |
 | Promo codes (Monetize → Promo codes) | A promotion "Review access" for `remove_ads`, 5 single-use codes, one year. The user keeps the codes; never in Git |
-| License testing (developer home → Settings) | The user's own Google account, to buy without paying |
+| License testing (developer home → Manage account → Play app settings → Monetization settings) | The user's own Google account, to buy without paying |
 | App access | Yes, part of the app needs a payment. Entry "Ad-free version": one promo code and the steps below |
 | Data safety | Add Financial info → Purchase history: collected, not shared, not ephemeral, optional, purpose App functionality. The ads types stay |
 | Content rating | Answer the questionnaire again: digital purchases = Yes |

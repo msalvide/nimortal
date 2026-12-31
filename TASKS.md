@@ -1308,7 +1308,7 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [x] Step 2 (2026-12-31): "Remove ads" with the price of Google Play and "Restore purchase" in the Settings tab, with messages for a pending payment, no purchase and no connection; an owner sees a thank-you line. English and Spanish. Debug builds show a sample price and an "Undo (test build)" button. 35 tests pass; screenshots checked by Claude.
 - [x] Step 3, user (2026-12-31): look, behaviour and Spanish texts approved on the A11 (`build/nimortal-task27b.apk`, simulated purchase, ads back after the undo).
 - [x] Step 4 (2026-12-31): policy approved by the user, pages dated 2026-12-31 in `build/site/` (previous ones in `build/site_2026-12-30/`); console answers in `store/play_console_answers.md`; docs EN/ES updated.
-- [ ] User: pages online; Claude compares them.
+- [x] Policy pages online, identical to `build/site/` (2026-12-31). Bundle 3 on the internal test (user).
 - [x] Step 5 (2026-12-31): signed bundle `build/nimortal-0.9.2-3.aab` (77.1 MB, 107 s): upload key verified, 0.9.2 (3), min 24, target 36, both ABIs, `BILLING` and `AD_ID` permissions, no tests. 35 tests pass. The export that did not close: Godot's console waits for the Gradle daemon; with `GRADLE_OPTS=-Dorg.gradle.daemon=false` it ends by itself (playbook §2).
 - [ ] Step 6, user: upload it, create the USD 1.00 product and a promo code for the reviewers, add the own account as license tester.
 - [ ] Step 7, together: test purchase on the A11, refund, ads back.
