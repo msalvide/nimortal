@@ -1099,3 +1099,14 @@ User: the console steps of 2026-12-30 and decisions 1–3 of Task 27. Then Claud
 
 **Resume point**
 User reports what Play Console shows and completes the pending steps for 0.9.1 (2). Then Claude checks the Play version on the A11 and plans Task 27.
+
+**Update (2026-12-31, 0.9.1 in review)**
+- User: Alpha release 2 (0.9.1), Ads and Data safety sent for review; Advertising ID declared. The release was first refused because of an active build without `AD_ID`; pausing the internal track cleared it.
+
+**Open items**
+- Until the approval the testers get 0.9.0. Not confirmed: the opt-in link given to *Fourteen*, and 12 testers opted in.
+- Not checked: real ads and start time of the release with ads, a 64-bit phone.
+- The Alpha page still listed Google Play Games on PC after the user disabled it: check in Advanced settings.
+
+**Resume point**
+When Google approves: user puts bundle 2 on the internal test, resumes that track and updates the A11 from Play; Claude checks it by USB. Meanwhile: plan Task 27 with the user.

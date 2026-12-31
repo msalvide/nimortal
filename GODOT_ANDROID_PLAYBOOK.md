@@ -53,7 +53,7 @@ Total from first AAB to production: ≈ 3 weeks.
 - **Portrait lock** makes Play imply `android.hardware.screen.portrait` required, which blocked submission. Fix in `android/build/src/main/AndroidManifest.xml`:
   `<uses-feature android:name="android.hardware.screen.portrait" android:required="false" />`
 - `android:appCategory="game"` (template default): exempts the game from Android 16's override of orientation/resizability on large screens.
-- **`AD_ID` permission**: every active release on every track must have it once the Advertising ID declaration says "Yes". An old internal-test build without AdMob blocked new releases: pause that track or put a current build on it.
+- **`AD_ID` permission**: every active release on every track must have it once the Advertising ID declaration says "Yes". An old internal-test build without AdMob blocked new releases: pause that track or put a current build on it. Pausing cleared it both times (Join the Points!, Nimortal 2026-12-31): pause the internal track before creating the closed release, and resume it with the new build after the approval.
 
 ## 3. Performance and stability
 

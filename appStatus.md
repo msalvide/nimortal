@@ -184,3 +184,8 @@ The entire app is subject to review and potential complete restructuring. The fo
 
 - The closed test was sent to Google for review (version without ads). Ads are now in the development version, for the moment only Google's test ads: one full-screen ad every 4 played games, as the new game starts. Checked on the Galaxy A11: the music stops during the ad, the game goes on without a connection, and the frame rate is the same as before.
 - Google approved the closed test the same day. Version 0.9.1, with real ads and Google's consent message for Europe, is built and ready to upload; the new privacy policy is online.
+
+### Update 31/12/2026 (Tasks 25–27)
+
+- Version 0.9.1, with ads, was sent to Google for review for the closed test. The closed test with the testers of *Fourteen* begins on 02/01/2027. Google Play Games on PC was turned off by the owner.
+- Decided by the owner: a single payment of USD 1.00, inside the free app, will remove the ads; its button goes in the Settings tab, in version 0.9.2 (Task 27, not started).
