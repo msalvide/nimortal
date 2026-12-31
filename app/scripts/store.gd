@@ -15,6 +15,8 @@ extends Node
 ## editor, tests) buy without paying, to try both states.
 
 signal ads_removed_changed(removed: bool)
+## Google Play sent the price, some time after the start.
+signal price_loaded
 signal _connection_result(ok: bool)
 signal _purchase_result(result: Purchase)
 
@@ -132,6 +134,7 @@ func _load_details() -> bool:
 			var offers = details.get("one_time_purchase_offer_details_list")
 			if offers is Array and not offers.is_empty():
 				_price = str(offers[0].get("formatted_price", ""))
+				price_loaded.emit()
 	return _details_loaded
 
 

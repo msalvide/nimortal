@@ -79,6 +79,7 @@ func _connect_purchase() -> void:
 	row.get_node("removeAds").pressed.connect(_on_remove_ads_pressed)
 	row.get_node("restore").pressed.connect(_on_restore_pressed)
 	Store.ads_removed_changed.connect(_show_purchase.unbind(1))
+	Store.price_loaded.connect(_show_purchase)
 	_show_purchase()
 
 func _show_purchase(message := "") -> void:

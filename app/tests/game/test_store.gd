@@ -148,3 +148,24 @@ func test_settings_buttons() -> void:
 	restore.pressed.emit()
 	check(not _settings().ads_removed and buy.visible, "test build cannot go back to the ads")
 	_settings().set_language("en")
+
+
+## Google Play answers after the buttons are made (bug found on the A11 with
+## 0.9.2 (3): the price never appeared).
+func test_late_price_reaches_the_button() -> void:
+	_settings().set_ads_removed(false)
+	_settings().set_language("en")
+	var store: Node = tree.root.get_node("Store")
+	var billing := FakeBilling.new()
+	store._use(billing)
+	var main = await load_main()
+	var buy: Button = main.get_node("CanvasLayer").get_child(0).get_node(
+			"settingsPanel/box/items/tabs/Settings/purchase/removeAds")
+	check(buy.text == "Remove ads", "price shown before it is known: '%s'" % buy.text)
+	await store.check_purchases()
+	await tree.process_frame
+	check(buy.text == "Remove ads (US$1.00)", "late price not shown: '%s'" % buy.text)
+	store._billing = null
+	store._details_loaded = false
+	store._price = ""
+	billing.queue_free()
