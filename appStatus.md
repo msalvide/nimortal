@@ -190,3 +190,4 @@ The entire app is subject to review and potential complete restructuring. The fo
 - Version 0.9.1, with ads, was sent to Google for review for the closed test. The closed test with the testers of *Fourteen* begins on 02/01/2027. Google Play Games on PC was turned off by the owner.
 - Decided by the owner: a single payment of USD 1.00, inside the free app, will remove the ads; its button goes in the Settings tab, in version 0.9.2 (Task 27, not started).
 - Correction (31/12/2026): Google Play Games on PC is still active in Advanced settings; Android XR is active too. Neither was tested.
+- Later the same day: Google approved version 0.9.1, with ads; it is published on the closed test (15:45). Google Play Games on PC is now removed; Android XR stays active for the moment.

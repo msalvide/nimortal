@@ -1113,3 +1113,9 @@ When Google approves: user puts bundle 2 on the internal test, resumes that trac
 
 **Correction (2026-12-31, form factors)**
 - Advanced settings, pasted by the user: Google Play Games on PC is still active, although it was reported as disabled; Android XR is active too. Neither was ever tested. To be turned off by the user (PC decided; XR to be decided).
+
+**Update (2026-12-31, 0.9.1 approved)**
+- Release 2 (0.9.1) and the App content forms published on the closed test (15:45, same day). Google Play Games on PC disabled and removed by the user; Android XR still active (undecided).
+
+**Resume point**
+User: bundle 2 on the internal test, resume that track, update the A11 from Play. Claude: check it by USB. Task 27: waiting for the user's approval of the plan and of the product ID `remove_ads`.

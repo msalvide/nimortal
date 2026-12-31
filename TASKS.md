@@ -1275,7 +1275,8 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [x] Signed bundle `build/nimortal-0.9.1-2.aab` (76.5 MB, 2026-12-30): upload key verified, 0.9.1 (2), min 24, target 36, landscape, both ABIs, `AD_ID` permission, Nimortal's AdMob app ID, no tests, `nimGuardian.glb` left out. 30 tests pass.
 - [x] Policy pages online, identical to `build/site/` (2026-12-30). Data safety form saved by the user, preview compared with the prepared answers; not sent for review yet.
 - [x] User: Ads and Advertising ID forms, bundle 2 on the closed test; 3 changes (release 2, Ads, Data safety) sent for review (2026-12-31). The old 0.9.0 on the internal test, without `AD_ID`, blocked the release: internal track paused.
-- [ ] After the approval, user: bundle 2 on the internal test and resume that track; update the A11 from Play. Claude: check that version.
+- [x] Approved and published on the closed test (2026-12-31, 15:45).
+- [ ] User: bundle 2 on the internal test and resume that track; update the A11 from Play. Claude: check that version.
 - [ ] Closed test: starts 2027-01-02 with the testers of *Fourteen* (user).
 - [ ] Start time of the release version with ads (0.9.0 without ads: 2.3 s). Not measured: the release APK cannot be installed over the Play version.
 - [x] Privacy policy and the Ads, Data safety and Advertising ID forms, before sending the bundle (2026-12-31).
