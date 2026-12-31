@@ -12,7 +12,7 @@ Idioma: [English](../en/02_godot_architecture.md) · **Español** · [Índice](R
 | application | `config/features` | `"4.7", "GL Compatibility"` | Godot 4.7, renderizador Compatibility (Tareas 7, 25). | [Código] |
 | application | `config/quit_on_go_back` | `false` | El botón Atrás de Android no cierra el motor; lo gestiona `SceneManager` (Tarea 3). | [Código] |
 | application | `config/icon` | `res://icon/icon.png` | El Guardián (Tarea 25; documento 04 §10). | [Código] |
-| application | `config/version` | `"0.9.1"` | El mismo valor que `version/name` en los presets de exportación (Tarea 25). | [Código] |
+| application | `config/version` | `"0.9.2"` | El mismo valor que `version/name` en los presets de exportación (Tarea 25). | [Código] |
 | autoload | `Settings` | `*res://scripts/settings.gd` | Singleton, primero en la lista para que el idioma quede puesto antes de dibujar texto (Tarea 19). | [Código] |
 | autoload | `EventBus` | `*res://scripts/EventBus.gd` | Singleton (`*` = variable global activada). | [Código] |
 | autoload | `Store` | `*res://scripts/store.gd` | Singleton, antes de `Ads`, que lo escucha (Tarea 27). | [Código] |

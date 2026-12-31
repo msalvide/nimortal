@@ -1160,3 +1160,9 @@ Task 27 step 3: user checks look and texts (EN/ES) on the A11 with `nimortal-tas
 
 **Resume point**
 User reviews the policy drafts (new section 3 "Purchase"). Then Claude fills the pages into `build/site/`, checks the export that does not close, and builds the bundle 0.9.2 (3).
+
+**Update (2026-12-31, bundle 0.9.2)**
+- Policy approved (user); pages in `build/site/`, not online yet. Signed bundle `build/nimortal-0.9.2-3.aab` built and checked. The purchase against the real store is not tested.
+
+**Resume point**
+User, in this order: policy pages online (Claude checks them), then the console steps of 0.9.2 (`store/play_console_answers.md`, last section): bundle 3, product `remove_ads`, promo codes, license tester, forms, review.

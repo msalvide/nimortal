@@ -47,6 +47,7 @@ Total from first AAB to production: ≈ 3 weeks.
 - `adb` may not be on PATH: `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`.
 - Check every release AAB before upload: version code/name in the manifest, permissions (`AD_ID`, `BILLING`), signed with the upload key (SHA-256), size; arm64 native libraries 16 KB aligned (template default is fine).
 - Warnings "no deobfuscation file / no native debug symbols": harmless for Godot.
+- An Android export from the command line may finish the file and never close: Godot's console waits for the Gradle daemon it started. Run it with `GRADLE_OPTS=-Dorg.gradle.daemon=false` (Nimortal, 2026-12-31).
 
 ### Manifest traps
 
