@@ -81,7 +81,7 @@ Total from first AAB to production: ≈ 3 weeks.
 
 - Official `godot-google-play-billing` v3.3.0 (Billing Library 9.1.0) in `addons/GodotGooglePlayBilling`.
 - Flow: connect → read purchases at start (owned/not owned replaces the local flag; no answer keeps it, so offline play works) → product details (price) → purchase → **acknowledge every unacknowledged purchase** (otherwise Google refunds after 3 days) → pending payments unlock when completed → `ITEM_ALREADY_OWNED` → read purchases again. Restore button reads purchases.
-- Payments profile first; product = in-app product (non-consumable). Bulk price dialog only takes the profile's currency: enter the equivalent, then set the US row.
+- Payments profile first; product = in-app product (non-consumable). Bulk price dialog only takes the profile's currency: enter the equivalent, then set the US row. The list may first take the amount as USD; on a second edit the selector is back in USD (Nimortal, 2026-12-31): check a few countries before activating.
 - **License testers** (developer home → Settings → License testing): test card, refunds with "Remove access" to test the way back.
 - Debug builds: a test unlock without the store.
 

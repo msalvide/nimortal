@@ -1312,3 +1312,5 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [x] Step 5 (2026-12-31): signed bundle `build/nimortal-0.9.2-3.aab` (77.1 MB, 107 s): upload key verified, 0.9.2 (3), min 24, target 36, both ABIs, `BILLING` and `AD_ID` permissions, no tests. 35 tests pass. The export that did not close: Godot's console waits for the Gradle daemon; with `GRADLE_OPTS=-Dorg.gradle.daemon=false` it ends by itself (playbook §2).
 - [ ] Step 6, user: upload it, create the USD 1.00 product and a promo code for the reviewers, add the own account as license tester.
 - [ ] Step 7, together: test purchase on the A11, refund, ads back.
+- [x] Product `remove_ads` active, license testing set, bundle 3 on the internal test (user, 2026-12-31).
+- [ ] Step 7, real store on the A11 (2026-12-31, in progress): the test purchase was registered. Price missing on the button: fixed (`374193a`, 36 tests), goes in the next bundle. **Black screen after buying: open, cause unknown, blocks the Alpha release.** Still to check: state after a restart, no ads, refund. Details in `ongoing_conversation.md`.

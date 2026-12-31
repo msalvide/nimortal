@@ -1166,3 +1166,21 @@ User reviews the policy drafts (new section 3 "Purchase"). Then Claude fills the
 
 **Resume point**
 User, in this order: policy pages online (Claude checks them), then the console steps of 0.9.2 (`store/play_console_answers.md`, last section): bundle 3, product `remove_ads`, promo codes, license tester, forms, review.
+
+**Update (2026-12-31, test purchase on the A11, 0.9.2 (3) from the internal test)**
+- User: policy online; bundle 3 on the internal test; product `remove_ads` with option `buy` active, US price USD 1.00 (Argentina: ARS 1,650 plus taxes); license testing saved with `RESPOND_NORMALLY`, account of the A11 in the list.
+- Google's window: "Test card, always approves", no charge. The product name appears in English: Spanish texts of the product probably missing in the console.
+- **Purchase registered** by the game (20:13:36, it dropped its loaded ad). Not checked yet: thank-you line, state after a restart, no ads.
+- **Bug 1, price missing on the button:** the text was written before Google Play answered. Fixed with a test that failed before (`374193a`, 36 tests pass); not in bundle 3. The price had also not reached the game before the purchase; suspected cause: the product was new (not proven).
+- **Bug 2, open, blocks the release: black screen after buying**, music still playing. The game kept running and still black after going to the background and back twice; at 20:19 the picture was there again. Cause not known. Suspect: Google's window is locked to portrait and turns our landscape window to 720x1560 and back (*Join the Points!* is portrait). Not reproduced on the debug build with a rotation forced by adb (there the window became 720x720, not the same case).
+- Claude's rotation test probably left the phone's screen stuck (frozen at 20:21); rotation settings were restored; the user was asked to restart the phone. Do not repeat that test with `cmd window fixed-to-user-rotation`.
+- Local copies, not in Git: `build/logs/a11_purchase_2026-12-31.log`, `build/logs/a11_black_2026-12-31.png`.
+- **Do not send bundle 3 to the Alpha.** Claude's proposal, not yet answered by the user: both fixes in 0.9.2 (4).
+
+**Resume point (next session)**
+1. User: restart the A11; open Nimortal (not the debug one): thank-you line in Settings, no purchase buttons? Reset 5 or 6 times: no ad? Which buttons were pressed during the black screen (Back, Home, power)?
+2. User: refund the test order in Play Console with "Remove access"; check that the ads and the buttons come back.
+3. Together: open Google's purchase window again and cancel it, with Claude recording the log: does the black screen always happen? Then find the cause and fix it.
+4. After the user's yes: bundle 0.9.2 (4), internal test, price and purchase checked on the A11; Spanish texts of the product; then promo code, App access, Data safety, content rating and Alpha, sent together.
+5. The closed test starts 2027-01-02 with 0.9.1, already published: nothing here blocks it. Check that at least 12 testers opted in (10 of 15 had installed it).
+6. Spelling of the studio name: ElementalsApps or ElementalApps.
