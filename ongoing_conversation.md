@@ -1110,3 +1110,6 @@ User reports what Play Console shows and completes the pending steps for 0.9.1 (
 
 **Resume point**
 When Google approves: user puts bundle 2 on the internal test, resumes that track and updates the A11 from Play; Claude checks it by USB. Meanwhile: plan Task 27 with the user.
+
+**Correction (2026-12-31, form factors)**
+- Advanced settings, pasted by the user: Google Play Games on PC is still active, although it was reported as disabled; Android XR is active too. Neither was ever tested. To be turned off by the user (PC decided; XR to be decided).
