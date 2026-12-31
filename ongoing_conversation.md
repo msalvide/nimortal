@@ -1137,3 +1137,11 @@ User plays four games on the A11 to see a real ad (close it, never tap it). Task
 
 **Resume point**
 Task 27: waiting for the user's approval of the plan and of the product ID `remove_ads`. Closed test starts 2027-01-02.
+
+**Update (2026-12-31, Task 27 started)**
+- Plan and product ID `remove_ads` approved (user). Step 1 (purchase code, no buttons yet) done; details in `TASKS.md`. Commits pushed up to `8b37bdb`.
+- *Fourteen* (user): 10 of 15 testers have the app installed; at least 12 opted in are needed.
+- Android XR: to be turned off (user's decision, 2026-12-31).
+
+**Resume point**
+Task 27 step 2: buttons in the Settings tab. User: turn off Android XR.

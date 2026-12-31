@@ -1,0 +1,111 @@
+extends "res://tests/game_test.gd"
+## Purchase that removes the ads (Task 27, 2026-12-31), against a fake Google
+## Play. The real store only answers a version installed from Google Play.
+
+const StoreScript := preload("res://scripts/store.gd")
+
+
+## Answers a frame later, as the real one does.
+class FakeBilling extends BillingClient:
+	var online := true
+	var up := false
+	var owned: Array = []
+	var acknowledged: Array = []
+	## What the purchase dialog reports.
+	var dialog := {}
+
+	func start_connection() -> void:
+		up = online
+		if online:
+			connected.emit.call_deferred()
+		else:
+			connect_error.emit.call_deferred(2, "offline")
+
+	func is_ready() -> bool:
+		return up
+
+	func query_purchases(_type: ProductType, _suspended := false) -> void:
+		query_purchases_response.emit.call_deferred({"response_code": 0, "purchases": owned})
+
+	func query_product_details(_list: PackedStringArray, _type: ProductType) -> void:
+		query_product_details_response.emit.call_deferred({"response_code": 0, "product_details": [
+			{"product_id": "remove_ads", "one_time_purchase_offer_details_list": [{"formatted_price": "US$1.00"}]}]})
+
+	func purchase(_id: String, _option := "", _offer := "", _personalized := false) -> Dictionary:
+		on_purchase_updated.emit.call_deferred(dialog)
+		return {"response_code": 0}
+
+	func acknowledge_purchase(token: String) -> void:
+		acknowledged.append(token)
+
+
+func _settings() -> Node:
+	return tree.root.get_node("Settings")
+
+
+func _item(state: int, acknowledged := false, id := "remove_ads") -> Dictionary:
+	return {"product_ids": [id], "purchase_state": state, "is_acknowledged": acknowledged, "purchase_token": "token"}
+
+
+func _store(billing: FakeBilling) -> Node:
+	var store: Node = StoreScript.new()
+	store._use(billing)
+	return store
+
+
+func test_purchases_read_at_start() -> void:
+	_settings().set_ads_removed(false)
+	var billing := FakeBilling.new()
+	var store := _store(billing)
+	check(await store.check_purchases() == store.Check.NOT_OWNED, "nothing bought, but reported as owned")
+	billing.owned = [_item(BillingClient.PurchaseState.PURCHASED, true, "other")]
+	check(await store.check_purchases() == store.Check.NOT_OWNED, "another product removes the ads")
+	billing.owned = [_item(BillingClient.PurchaseState.PENDING)]
+	check(await store.check_purchases() == store.Check.NOT_OWNED, "a pending payment removes the ads")
+	check(billing.acknowledged.is_empty(), "acknowledged something not bought")
+	billing.owned = [_item(BillingClient.PurchaseState.PURCHASED)]
+	check(await store.check_purchases() == store.Check.OWNED, "purchase not found")
+	check(billing.acknowledged == ["token"], "purchase not acknowledged: Google would refund it")
+	check(store.price() == "US$1.00", "price '%s'" % store.price())
+	_settings().ads_removed = false
+	_settings().load_settings()
+	check(_settings().ads_removed, "purchase not saved")
+	billing.owned = []
+	await store.check_purchases()
+	check(not _settings().ads_removed, "refunded purchase still removes the ads")
+	store.queue_free()
+
+
+func test_offline_keeps_the_purchase() -> void:
+	var billing := FakeBilling.new()
+	billing.online = false
+	var store := _store(billing)
+	_settings().set_ads_removed(true)
+	check(await store.check_purchases() == store.Check.ERROR, "offline check gave an answer")
+	check(await store.purchase() == store.Purchase.ERROR, "offline purchase did not fail")
+	check(_settings().ads_removed, "purchase lost while offline")
+	_settings().set_ads_removed(false)
+	store.queue_free()
+
+
+func test_purchase_results() -> void:
+	_settings().set_ads_removed(false)
+	var billing := FakeBilling.new()
+	var store := _store(billing)
+	billing.dialog = {"response_code": BillingClient.BillingResponseCode.USER_CANCELED}
+	check(await store.purchase() == store.Purchase.CANCELED, "cancel not reported")
+	billing.dialog = {"response_code": 0, "purchases": [_item(BillingClient.PurchaseState.PENDING)]}
+	check(await store.purchase() == store.Purchase.PENDING, "pending payment not reported")
+	billing.dialog = {"response_code": BillingClient.BillingResponseCode.ERROR}
+	check(await store.purchase() == store.Purchase.ERROR, "error not reported")
+	check(not _settings().ads_removed, "ads removed without a payment")
+	billing.dialog = {"response_code": 0, "purchases": [_item(BillingClient.PurchaseState.PURCHASED)]}
+	check(await store.purchase() == store.Purchase.DONE, "purchase not reported")
+	check(_settings().ads_removed and billing.acknowledged == ["token"], "purchase not saved or not acknowledged")
+	_settings().set_ads_removed(false)
+	billing.owned = [_item(BillingClient.PurchaseState.PURCHASED, true)]
+	billing.dialog = {"response_code": BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED}
+	check(await store.purchase() == store.Purchase.DONE, "already owned: not restored")
+	check(_settings().ads_removed, "already owned: ads still on")
+	_settings().set_ads_removed(false)
+	store.queue_free()

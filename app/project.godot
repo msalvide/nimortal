@@ -27,6 +27,7 @@ run/main_scene.perfprobe="res://tests/perf_probe/perf_probe.tscn"
 
 Settings="*res://scripts/settings.gd"
 EventBus="*res://scripts/EventBus.gd"
+Store="*res://scripts/store.gd"
 Ads="*res://scripts/ads.gd"
 Audio="*res://scripts/audio.gd"
 SceneManager="*res://scripts/sceneManager.gd"
@@ -40,7 +41,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/admob/plugin.cfg")
+enabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg", "res://addons/admob/plugin.cfg")
 
 [internationalization]
 

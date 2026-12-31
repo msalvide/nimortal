@@ -6,12 +6,16 @@ extends "res://tests/game_test.gd"
 ## Counts how often it is shown, without any plugin behind it.
 class FakeAd extends InterstitialAd:
 	var shown := 0
+	var destroyed := 0
 
 	func _init() -> void:
 		pass
 
 	func show() -> void:
 		shown += 1
+
+	func destroy() -> void:
+		destroyed += 1
 
 
 func _ads() -> Node:
@@ -93,6 +97,27 @@ func test_final_scene_counts_and_scene_change_does_not() -> void:
 	_start(null)
 	await tree.process_frame
 	await wait_for_scene("main")
+
+
+## Bought in the middle of a session, then refunded (Task 27).
+func test_no_ads_after_the_purchase() -> void:
+	var main = await load_main()
+	var ad := FakeAd.new()
+	_start(ad)
+	var store := tree.root.get_node("Store")
+	store._set_removed(true)
+	check(ad.destroyed == 1 and _ads()._interstitial == null, "loaded ad kept after the purchase")
+	ad = FakeAd.new()
+	_ads()._interstitial = ad
+	for i in 5:
+		_play_and_reset(main)
+	check(ad.shown == 0, "ad shown to a player who bought the removal")
+	store._set_removed(false)
+	_start(ad)
+	for i in 4:
+		_play_and_reset(main)
+	check(ad.shown == 1, "no ads after a refund")
+	_start(null)
 
 
 func test_privacy_button() -> void:

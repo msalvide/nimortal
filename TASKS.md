@@ -1283,7 +1283,7 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 
 ---
 
-# Task 27: One-time purchase that removes the ads — Open, starts after 0.9.1 is sent for review (opened 2026-12-31)
+# Task 27: One-time purchase that removes the ads — In progress (opened 2026-12-31)
 
 ## Origin and decisions
 
@@ -1303,4 +1303,11 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 ## Steps
 
 - [x] Decisions 1–3 (2026-12-31).
-- [ ] Plan the remaining steps with the user.
+- [x] Plan and product ID `remove_ads` approved (user, 2026-12-31).
+- [x] Step 1, code (2026-12-31): Billing plugin 3.3.0 from *Join the Points!*; autoload `Store` (`app/scripts/store.gd`), result kept in `Settings.ads_removed` for offline play; `Ads` asks nothing and shows nothing to owners, and starts again after a refund. Debug builds buy without paying. 34 tests pass (4 new, against a fake Google Play); breaking the code in three ways makes them fail. Not checked yet: the real store.
+- [ ] Step 2, Claude: "Remove ads" (with price) and "Restore purchase" in the Settings tab, English and Spanish, with tests.
+- [ ] Step 3, user: look and texts on the A11 (debug build, simulated purchase).
+- [ ] Step 4: privacy policy and console answers (Claude drafts, user publishes); docs EN/ES for ads and purchase.
+- [ ] Step 5, Claude: signed bundle 0.9.2 (3).
+- [ ] Step 6, user: upload it, create the USD 1.00 product and a promo code for the reviewers, add the own account as license tester.
+- [ ] Step 7, together: test purchase on the A11, refund, ads back.

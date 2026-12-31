@@ -18,6 +18,8 @@ const PATH := "user://settings.cfg"
 var path := PATH
 var language := DEFAULT_LANGUAGE
 var volumes := DEFAULT_VOLUMES.duplicate()
+## Bought: no ads (Task 27). Written by Store, which asks Google Play at each start.
+var ads_removed := false
 
 
 func _ready() -> void:
@@ -28,6 +30,7 @@ func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(path)  # a missing file leaves the defaults
 	language = cfg.get_value("general", "language", DEFAULT_LANGUAGE)
+	ads_removed = cfg.get_value("purchase", "ads_removed", false) == true
 	_apply_language()
 	for bus in DEFAULT_VOLUMES:
 		volumes[bus] = clampf(cfg.get_value("audio", bus, DEFAULT_VOLUMES[bus]), 0.0, 1.0)
@@ -46,6 +49,11 @@ func _apply_volume(bus: String) -> void:
 	AudioServer.set_bus_mute(index, volumes[bus] <= 0.0)
 
 
+func set_ads_removed(removed: bool) -> void:
+	ads_removed = removed
+	_save()
+
+
 func set_language(code: String) -> void:
 	language = code
 	_apply_language()
@@ -60,6 +68,7 @@ func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(path)  # keep values written by other code
 	cfg.set_value("general", "language", language)
+	cfg.set_value("purchase", "ads_removed", ads_removed)
 	for bus in volumes:
 		cfg.set_value("audio", bus, volumes[bus])
 	cfg.save(path)

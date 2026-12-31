@@ -11,6 +11,9 @@ extends Node
 ## new game, behind the closed app. No ad ready (offline, no fill): the game
 ## goes on, and the ad comes after the next played game.
 ##
+## Nothing for players who bought the removal (Store, Task 27): no consent
+## message, no SDK, no ad. If the purchase is refunded, the ads come back.
+##
 ## Android only: elsewhere (desktop, editor, tests) nothing is requested.
 
 ## True when Google's privacy options (button in Settings) must be offered.
@@ -41,7 +44,8 @@ var _consent_asked := false
 func _ready() -> void:
 	EventBus.SymbolsPlayerDelete.connect(func(_button) -> void: _moved = true)
 	EventBus.Reset.connect(_on_reset)
-	if is_supported():
+	Store.ads_removed_changed.connect(_on_ads_removed_changed)
+	if is_supported() and not Settings.ads_removed:
 		_ask_consent.call_deferred()
 
 
@@ -67,7 +71,21 @@ func _announce_privacy_options() -> void:
 	privacy_options_changed.emit(privacy_options_required())
 
 
+## Bought: the loaded ad is dropped. Refunded: the ads start, if they had not.
+func _on_ads_removed_changed(removed: bool) -> void:
+	if removed:
+		if _interstitial != null:
+			_interstitial.destroy()
+			_interstitial = null
+	elif is_supported() and not _consent_asked:
+		_ask_consent()
+	else:
+		_load_interstitial()
+
+
 func _on_reset() -> void:
+	if Settings.ads_removed:
+		return
 	if _moved:
 		_moved = false
 		_games += 1
@@ -92,13 +110,16 @@ func _show_interstitial() -> void:
 
 
 func _load_interstitial() -> void:
-	if not _sdk_ready or _loading or _interstitial != null:
+	if not _sdk_ready or _loading or _interstitial != null or Settings.ads_removed:
 		return
 	_loading = true
 	var callback := InterstitialAdLoadCallback.new()
 	callback.on_ad_loaded = func(ad: InterstitialAd) -> void:
 		_loading = false
-		_interstitial = ad
+		if Settings.ads_removed:  # bought while it was loading
+			ad.destroy()
+		else:
+			_interstitial = ad
 	callback.on_ad_failed_to_load = func(_error: LoadAdError) -> void: _loading = false
 	InterstitialAdLoader.new().load(
 			TEST_INTERSTITIAL_ID if OS.is_debug_build() else LIVE_INTERSTITIAL_ID, AdRequest.new(), callback)
