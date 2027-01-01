@@ -1200,3 +1200,11 @@ User: website field. Task 27: the resume point of 2026-12-31 is still valid, not
 
 **Resume point**
 User: refund the test order with "Remove access". Then ads and buttons back; then the purchase window opened and cancelled while Claude records the log.
+
+**Update (2027-01-01, refund and cancelled purchase window)**
+- User: test order refunded with access removed; the purchase buttons are back. Log: the ads SDK starts and loads an ad again.
+- Purchase window opened and cancelled by the user (outside tap, open 30 s): picture back, music playing. **The suspect of this morning is refuted:** Android did the same 1560x720 → 720x1560 → 1560x720 resize during the pause as in the purchase with the black screen, and the picture came back.
+- Remaining differences of the black case: the purchase was completed (the game then dropped its loaded ad, just before it resumed), and the window was open 4 minutes instead of 30 s. Log: `build/logs/a11_cancel_2027-01-01.log` (not in Git).
+
+**Resume point**
+Second test purchase (test card, by the user) done in about 30 s with the log recording: black again, or not?
