@@ -1237,3 +1237,9 @@ Check the purchase query at the start; then bundle 0.9.2 (4) without diagnostics
 - Five cold starts on the A11 with store events in the log: Google Play was already connected before the game asked (5 of 5), so the `connected` signal never came, and the price query waited for it. The purchase check at the start worked (5 of 5 found the purchase): refunds and reinstalls are noticed.
 - Fix: the price is asked with the purchase check (`store.gd`). New test, fails with the old code; 38 tests pass. Not seen on the A11 yet.
 - Version code 4 in the presets (name 0.9.2); bundle `build/nimortal-0.9.2-4.aab` next.
+
+**Update (2027-01-01, bundle 0.9.2 (4))**
+- `build/nimortal-0.9.2-4.aab` (77.1 MB) exported and checked: signature verified, same upload key as bundle 3, 0.9.2 (4), min 24, target 36, both ABIs, `BILLING` and `AD_ID`, no tests, no diagnostics. Not uploaded.
+
+**Resume point**
+User: refund the last order; uninstall Nimortal (not the debug one) from the A11; bundle 4 on the **internal** test only; install from Play. Then, with Claude recording the log: price on the button, test purchase, picture or black.
