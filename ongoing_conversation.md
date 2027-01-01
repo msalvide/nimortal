@@ -1193,3 +1193,10 @@ User, in this order: policy pages online (Claude checks them), then the console 
 
 **Resume point**
 User: website field. Task 27: the resume point of 2026-12-31 is still valid, nothing of it done yet.
+
+**Update (2027-01-01, purchase after a phone restart)**
+- User: website field saved; A11 restarted. Checked by Claude by USB (0.9.2 (3) from Play): the game starts with a correct picture; Settings shows "Sin anuncios. ¡Gracias por tu compra!" and no purchase buttons; the log shows no consent request, no start of the ads SDK and no ad loading. Not checked: several games in a row.
+- Black screen, from the log of 2026-12-31: Google's window stayed open for 4 minutes (20:09:32 to 20:13:36). Android resized the game's drawing surface to 720x1560 without destroying it, while the game was paused, and back to 1560x720 on return. Afterwards Android did show the game's surface, so the game itself was drawing black. No engine error at that moment. Suspect (not proven): Godot handles that resize during the pause badly.
+
+**Resume point**
+User: refund the test order with "Remove access". Then ads and buttons back; then the purchase window opened and cancelled while Claude records the log.

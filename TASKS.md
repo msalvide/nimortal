@@ -1246,7 +1246,7 @@ Set aside, only if the user finds better files: `backgroundMusic` (its wind / re
 - [x] User: "App content" has nothing pending (2026-12-30); saved category and contact details not checked by Claude. Remaining forms in Play Console (answers in `store/play_console_answers.md`): privacy policy, app access, ads, target audience, data safety, advertising ID, government, financial, health; category Board; contact details.
 - [x] Version installed from Play on the A11 (2026-12-30): 0.9.0 (1), 32-bit split, cold start 2.3 s (three starts), no engine errors, Back and reopening work. New permission `CHECK_LICENSE`, not in our bundle (probably added by Google Play's protection). User: a loss, a win in random mode and the saved settings, all OK. Not tested: a 64-bit phone.
 - [ ] User: closed test with at least 12 testers opted in for 14 days in a row; starts 2027-01-02 with the testers of *Fourteen*.
-- [ ] User: Play Console → Store settings → contact details → website `https://msalvide.github.io` (found empty on 2027-01-01). AdMob looks for `app-ads.txt` there.
+- [x] User: Play Console → Store settings → contact details → website `https://msalvide.github.io` (found empty and filled on 2027-01-01). AdMob looks for `app-ads.txt` there.
 - [ ] User, after the production release: AdMob → Nimortal → "Add store" → `com.msalvide.nimortal`; `app-ads.txt` tab → "Check for updates"; wait for the AdMob app review. Until then AdMob limits the ads of Nimortal.
 - [x] Docs EN/ES, `appStatus.md`, playbook up to date (2026-12-29); to repeat when the task closes.
 
