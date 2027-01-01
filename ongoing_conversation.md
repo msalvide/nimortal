@@ -1255,3 +1255,7 @@ User: refund the last order; uninstall Nimortal (not the debug one) from the A11
 
 **Resume point**
 User: the console steps above, then bundle 4 from the library to the Alpha, all sent for review together.
+
+**Decision (user, 2027-01-01)**
+- Option A: the closed test starts on 2027-01-02 with 0.9.1; 0.9.2 (4) goes to the Alpha a few days later. The console forms can be prepared before, but are sent together with that release.
+- Next subject (user): how to manage all the apps, the present two and future ones.
