@@ -1208,3 +1208,13 @@ User: refund the test order with "Remove access". Then ads and buttons back; the
 
 **Resume point**
 Second test purchase (test card, by the user) done in about 30 s with the log recording: black again, or not?
+
+**Update (2027-01-01, black screen reproduced)**
+- Second test purchase by the user (test card, window open 8 s, 10:17:52 to 10:18:00): **black screen again**. So 2 of 2 completed purchases go black, 1 of 1 cancelled window does not. The long wait is ruled out as the cause.
+- Checked by Claude while black: the game window is in front, the game keeps drawing about 60 frames per second, all black; leaving and coming back (new drawing surface, same size) does not heal it; taps on Close and Settings show nothing. No engine error, no crash.
+- Code that runs only after a completed purchase: save the flag, destroy the loaded ad (`ads.gd`), acknowledge the purchase, change the Settings texts. Destroying the ad as the game resumes is the first thing to test; not proven. In the debug build the same steps without Google's window gave no black screen.
+- No matching Godot report found on the web.
+- Local copies, not in Git: `build/logs/a11_purchase2_2027-01-01.log`, `build/logs/a11_black_2027-01-01.png`.
+
+**Resume point**
+User's decision: how to test the fix (test build installed by USB, or a new bundle on the internal test). The second test order needs a refund with access removed before the next purchase.
