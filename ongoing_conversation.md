@@ -1263,3 +1263,4 @@ User: the console steps above, then bundle 4 from the library to the Alpha, all 
 **Update (2027-01-01, managing the apps)**
 - Order agreed by the user: 1) Git for *Join the Points!*; 2) its metrics, then its Tasks 44 and 45; 3) `APPS.md`, shared playbook and general `CLAUDE.md` in `apps_projects`; 4) ideas for the next app.
 - `apps_projects` now holds only `JointThePoints` (moved and reduced by the user) and `Nim`. Step 1: local Git repository made there (`9b043ef`), 14 tests pass, clone identical. GitHub upload pending: the user creates the empty private repository.
+- Studio name decided (user): **ElementalApps**, already the developer name on Google Play. A YouTube channel with that name will serve all the apps.
