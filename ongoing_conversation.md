@@ -1184,3 +1184,12 @@ User, in this order: policy pages online (Claude checks them), then the console 
 4. After the user's yes: bundle 0.9.2 (4), internal test, price and purchase checked on the A11; Spanish texts of the product; then promo code, App access, Data safety, content rating and Alpha, sent together.
 5. The closed test starts 2027-01-02 with 0.9.1, already published: nothing here blocks it. Check that at least 12 testers opted in (10 of 15 had installed it).
 6. Spelling of the studio name: ElementalsApps or ElementalApps.
+
+### 2027-01-01
+
+- AdMob warning received by the user: `app-ads.txt` not found or invalid. Checked by Claude: `https://msalvide.github.io/app-ads.txt` is online and its publisher ID matches Nimortal's. In AdMob (user), *Join the Points!* is linked to Google Play; Nimortal has no store, needs review and has limited ad serving. The message does not name the app; probable reading: it is Nimortal, which has no public listing during the closed test (its public page gives 404).
+- Found (user): the website field of Nimortal in Play Console is empty. To be filled with `https://msalvide.github.io`. Steps added to `TASKS.md` Task 25.
+- During the closed test the testers may see few or no ads: not necessarily a bug.
+
+**Resume point**
+User: website field. Task 27: the resume point of 2026-12-31 is still valid, nothing of it done yet.
