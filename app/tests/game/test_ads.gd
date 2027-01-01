@@ -106,7 +106,7 @@ func test_no_ads_after_the_purchase() -> void:
 	_start(ad)
 	var store := tree.root.get_node("Store")
 	store._set_removed(true)
-	check(ad.destroyed == 1 and _ads()._interstitial == null, "loaded ad kept after the purchase")
+	check(ad.destroyed == 0 and _ads()._interstitial == null, "loaded ad kept, or destroyed, after the purchase")
 	ad = FakeAd.new()
 	_ads()._interstitial = ad
 	for i in 5:

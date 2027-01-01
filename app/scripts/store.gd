@@ -58,6 +58,13 @@ func price() -> String:
 	return "US$ 1.00" if _billing == null and OS.is_debug_build() else _price
 
 
+## Asks for the price again when the answer at the start brought none (seen on the
+## A11, 2027-01-01); `price_loaded` tells when it comes.
+func request_price() -> void:
+	if _billing != null and _billing.is_ready():
+		_load_details()
+
+
 ## Reads the purchases from Google Play (at start, and to restore them).
 func check_purchases() -> Check:
 	if _billing == null:

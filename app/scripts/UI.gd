@@ -144,6 +144,7 @@ func _on_setting_button_pressed() -> void:
 	$settingsPanel/box/items/tabs.current_tab = 0
 	$settingsPanel/box/items/tabs/Help.show_page(0)  # Help always opens on its first page
 	_show_purchase()
+	Store.request_price()
 	$settingsPanel.visible = true
 
 func _on_close_settings_pressed() -> void:

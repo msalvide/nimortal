@@ -1218,3 +1218,17 @@ Second test purchase (test card, by the user) done in about 30 s with the log re
 
 **Resume point**
 User's decision: how to test the fix (test build installed by USB, or a new bundle on the internal test). The second test order needs a refund with access removed before the next purchase.
+
+**Update (2027-01-01, fix for the black screen, price fix)**
+- Tests by USB (user's decision, option A): a release build signed with the upload key replaced the Play version on the A11. Google Play then uses the **first** Google account of the phone, not the one that installed the game: that account had to be a license tester and an internal tester too (done by the user).
+- **Black screen:** `ads.gd` no longer destroys the loaded ad on a purchase, it only drops it. One test purchase with that build (window open 29 s): picture correct, purchase registered, thank-you line. Before: 2 of 2 purchases black. Not proven yet: only one purchase, and the build had temporary diagnostics that read the picture every second for 15 s, which might hide the fault.
+- **Price:** the query at the start got no answer (cause not known). Opening Settings now asks again (`Store.request_price()`): price seen on the A11.
+- 37 tests pass (1 new). The temporary diagnostics are in `build/diag/` (not in Git, not in the app).
+
+**Open items**
+- Does the purchase check at the start also get lost sometimes? Then a refund, or a purchase after reinstalling, would go unnoticed until "Restore purchase".
+- The A11 has the USB test build, not the Play version: uninstall it before installing from Play.
+- The last test order needs a refund with access removed before the next purchase.
+
+**Resume point**
+Check the purchase query at the start; then bundle 0.9.2 (4) without diagnostics on the internal test, and a purchase there as the final check.

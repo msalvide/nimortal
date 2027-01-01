@@ -13,6 +13,8 @@ class FakeBilling extends BillingClient:
 	var acknowledged: Array = []
 	## What the purchase dialog reports.
 	var dialog := {}
+	## Google Play answers without the product.
+	var no_details := false
 
 	func start_connection() -> void:
 		up = online
@@ -28,6 +30,9 @@ class FakeBilling extends BillingClient:
 		query_purchases_response.emit.call_deferred({"response_code": 0, "purchases": owned})
 
 	func query_product_details(_list: PackedStringArray, _type: ProductType) -> void:
+		if no_details:
+			query_product_details_response.emit.call_deferred({"response_code": 6, "product_details": []})
+			return
 		query_product_details_response.emit.call_deferred({"response_code": 0, "product_details": [
 			{"product_id": "remove_ads", "one_time_purchase_offer_details_list": [{"formatted_price": "US$1.00"}]}]})
 
@@ -165,6 +170,32 @@ func test_late_price_reaches_the_button() -> void:
 	await store.check_purchases()
 	await tree.process_frame
 	check(buy.text == "Remove ads (US$1.00)", "late price not shown: '%s'" % buy.text)
+	store._billing = null
+	store._details_loaded = false
+	store._price = ""
+	billing.queue_free()
+
+
+## The answer at the start had no product: opening Settings asks again (bug
+## found on the A11, 2027-01-01).
+func test_price_asked_again_in_settings() -> void:
+	_settings().set_ads_removed(false)
+	_settings().set_language("en")
+	var store: Node = tree.root.get_node("Store")
+	var billing := FakeBilling.new()
+	billing.no_details = true
+	store._use(billing)
+	var main = await load_main()
+	var ui: Node = main.get_node("CanvasLayer").get_child(0)
+	var buy: Button = ui.get_node("settingsPanel/box/items/tabs/Settings/purchase/removeAds")
+	await store.check_purchases()
+	await tree.process_frame
+	check(buy.text == "Remove ads", "price without an answer: '%s'" % buy.text)
+	billing.no_details = false
+	ui._on_setting_button_pressed()
+	await tree.process_frame
+	await tree.process_frame
+	check(buy.text == "Remove ads (US$1.00)", "price not asked again: '%s'" % buy.text)
 	store._billing = null
 	store._details_loaded = false
 	store._price = ""

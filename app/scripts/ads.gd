@@ -72,11 +72,11 @@ func _announce_privacy_options() -> void:
 
 
 ## Bought: the loaded ad is dropped. Refunded: the ads start, if they had not.
+## The ad is not destroyed: this runs while the game comes back from the purchase
+## window of Google, where the screen stayed black (Task 27, 2027-01-01).
 func _on_ads_removed_changed(removed: bool) -> void:
 	if removed:
-		if _interstitial != null:
-			_interstitial.destroy()
-			_interstitial = null
+		_interstitial = null
 	elif is_supported() and not _consent_asked:
 		_ask_consent()
 	else:
@@ -116,9 +116,7 @@ func _load_interstitial() -> void:
 	var callback := InterstitialAdLoadCallback.new()
 	callback.on_ad_loaded = func(ad: InterstitialAd) -> void:
 		_loading = false
-		if Settings.ads_removed:  # bought while it was loading
-			ad.destroy()
-		else:
+		if not Settings.ads_removed:  # bought while it was loading: not kept
 			_interstitial = ad
 	callback.on_ad_failed_to_load = func(_error: LoadAdError) -> void: _loading = false
 	InterstitialAdLoader.new().load(
