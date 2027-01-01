@@ -58,14 +58,15 @@ func price() -> String:
 	return "US$ 1.00" if _billing == null and OS.is_debug_build() else _price
 
 
-## Asks for the price again when the answer at the start brought none (seen on the
-## A11, 2027-01-01); `price_loaded` tells when it comes.
+## Asks for the price again when the answer at the start brought none; `price_loaded` tells when it comes.
 func request_price() -> void:
 	if _billing != null and _billing.is_ready():
 		_load_details()
 
 
-## Reads the purchases from Google Play (at start, and to restore them).
+## Reads the purchases from Google Play (at start, and to restore them), and the
+## price. Not in `_on_connected`: Google Play is often connected before the game
+## asks, and then that signal never comes (A11, 2027-01-01).
 func check_purchases() -> Check:
 	if _billing == null:
 		if OS.is_debug_build():
@@ -73,6 +74,7 @@ func check_purchases() -> Check:
 		return Check.ERROR
 	if not await _connect():
 		return Check.ERROR
+	_load_details()
 	_billing.query_purchases(BillingClient.ProductType.INAPP)
 	var response: Dictionary = await _billing.query_purchases_response
 	if response.get("response_code", -1) != BillingClient.BillingResponseCode.OK:
@@ -121,7 +123,6 @@ func _connect() -> bool:
 func _on_connected() -> void:
 	_connecting = false
 	_connection_result.emit(true)
-	_load_details()
 
 
 func _on_connection_failed() -> void:

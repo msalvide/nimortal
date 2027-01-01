@@ -1232,3 +1232,8 @@ User's decision: how to test the fix (test build installed by USB, or a new bund
 
 **Resume point**
 Check the purchase query at the start; then bundle 0.9.2 (4) without diagnostics on the internal test, and a purchase there as the final check.
+
+**Update (2027-01-01, start check, version code 4)**
+- Five cold starts on the A11 with store events in the log: Google Play was already connected before the game asked (5 of 5), so the `connected` signal never came, and the price query waited for it. The purchase check at the start worked (5 of 5 found the purchase): refunds and reinstalls are noticed.
+- Fix: the price is asked with the purchase check (`store.gd`). New test, fails with the old code; 38 tests pass. Not seen on the A11 yet.
+- Version code 4 in the presets (name 0.9.2); bundle `build/nimortal-0.9.2-4.aab` next.

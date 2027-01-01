@@ -200,3 +200,15 @@ func test_price_asked_again_in_settings() -> void:
 	store._details_loaded = false
 	store._price = ""
 	billing.queue_free()
+
+
+## Google Play already connected when the game starts, so no `connected` signal
+## (cause of the missing price on the A11, 2027-01-01).
+func test_price_when_already_connected() -> void:
+	var billing := FakeBilling.new()
+	billing.up = true
+	var store := _store(billing)
+	await store.check_purchases()
+	await tree.process_frame
+	check(store.price() == "US$1.00", "no price at the start: '%s'" % store.price())
+	store.queue_free()
