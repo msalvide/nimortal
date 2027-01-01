@@ -1243,3 +1243,15 @@ Check the purchase query at the start; then bundle 0.9.2 (4) without diagnostics
 
 **Resume point**
 User: refund the last order; uninstall Nimortal (not the debug one) from the A11; bundle 4 on the **internal** test only; install from Play. Then, with Claude recording the log: price on the button, test purchase, picture or black.
+
+**Update (2027-01-01, 0.9.2 (4) from Google Play on the A11)**
+- Price on the button at once. Test purchase by the user (window open 15 s): **picture correct**, no ad destroyed, no errors. After a restart: no ad requested, purchase kept. So with the fix 2 of 2 purchases are good (one without diagnostics); before it 2 of 2 were black. Why destroying the ad at that moment blackens the picture is not known.
+- Commits pushed up to `e14fd01`; the later ones are local.
+
+**Open items**
+- Before the Alpha: Spanish texts of the product, promo code, App access, Data safety, content rating (`store/play_console_answers.md`).
+- Order of the two releases: the closed test starts 2027-01-02 with 0.9.1. At least 12 testers opted in: not confirmed.
+- Spelling of the studio name; a 64-bit phone is not tested.
+
+**Resume point**
+User: the console steps above, then bundle 4 from the library to the Alpha, all sent for review together.

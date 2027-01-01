@@ -192,3 +192,10 @@ Set up for Nimortal on 2026-12-08 (Task 2). Repeat for every new app on day 1, b
 - An animated intro (own scene) adds its length to every start; a loading screen with a progress bar only pays off when the game takes long to load.
 - The Godot logo is not required, but its MIT licence text must be included somewhere (for example a credits screen).
 - Not tried yet in any project: check it on the phone, cold start included.
+
+## Lessons of Nimortal, Task 27 (2027-01-01): purchases
+
+- **Do not destroy a loaded ad when a purchase completes.** On the A11 (landscape, Compatibility, Godot 4.7.2, Poing AdMob 5.1.0) the picture stayed black after Google's window closed, with the music playing. Dropping the reference, without `destroy()`, solved it. Internal reason unknown.
+- **Google Play may already be connected when the game asks** (`is_ready()` true at the start): the `connected` signal then never comes. Ask for products and purchases after checking `is_ready()`, not only from the signal.
+- **Testing purchases by USB:** a release build signed with the upload key works, but Google Play uses the first Google account of the phone. That account must be a license tester and a tester of the track; otherwise "item not found".
+- **Repeating a test purchase:** refund the order in Play Console with "Remove access".

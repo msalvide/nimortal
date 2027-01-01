@@ -193,3 +193,7 @@ The entire app is subject to review and potential complete restructuring. The fo
 - Later the same day: Google approved version 0.9.1, with ads; it is published on the closed test (15:45). Google Play Games on PC is now removed; Android XR stays active for the moment.
 - The ads work in the version from Google Play (A11, checked by the owner): the ad comes on the fourth reset, and the music stops and comes back. Task 26 is completed.
 - Version 0.9.2, with the purchase that removes the ads, is on the internal test only. The first test purchase on the A11 was registered, but the screen stayed black afterwards (cause not known yet) and the price was missing on the button (fixed, for the next build). The closed test stays on version 0.9.1.
+
+### Update 01/01/2027 (Task 27)
+
+- Version 0.9.2 (4) is on the internal test. The black screen after a purchase is fixed (the game no longer destroys its loaded ad at that moment) and the price appears on the button from the start. Checked on the A11 with the version from Google Play: test purchase, picture correct, no ads afterwards. The closed test stays on version 0.9.1 until the remaining forms in Play Console are done.
