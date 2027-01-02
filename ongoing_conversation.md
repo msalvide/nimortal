@@ -1264,3 +1264,14 @@ User: the console steps above, then bundle 4 from the library to the Alpha, all 
 - Order agreed by the user: 1) Git for *Join the Points!*; 2) its metrics, then its Tasks 44 and 45; 3) `APPS.md`, shared playbook and general `CLAUDE.md` in `apps_projects`; 4) ideas for the next app.
 - `apps_projects` now holds only `JointThePoints` (moved and reduced by the user) and `Nim`. Step 1: local Git repository made there (`9b043ef`), 14 tests pass, clone identical. GitHub upload pending: the user creates the empty private repository.
 - Studio name decided (user): **ElementalApps**, already the developer name on Google Play. A YouTube channel with that name will serve all the apps.
+
+**End of the session (2027-01-01)**
+- Play Console, Nimortal: closed test published, "12 testers participated for 1 day" (requirement: at least 12 testers during at least 14 days). Exactly 12, so no margin: one tester leaving would matter. If the count goes on without a break, the 14 days are complete around 2027-01-14/15.
+- *Join the Points!*: Git and GitHub, new store listing live, two Shorts public on the YouTube channel ElementalApps. Details in its own files.
+
+**Resume point (2027-01-02)**
+1. User: news of the first day of testing at Fourteen; number of testers and days in the Control Panel.
+2. Forms for 0.9.2, then the Alpha release a few days after the start (see "Open items" above).
+3. Claude: check the two purchase bugs (ad destroyed on purchase, price when already connected) in *Join the Points!*; then `APPS.md` and the shared playbook.
+4. User: draft idea of the next app; backup of the upload keys.
+5. Dates: about 2027-01-08 views of the Shorts; about 2027-01-29 store visitors (before: 3 in 28 days).
